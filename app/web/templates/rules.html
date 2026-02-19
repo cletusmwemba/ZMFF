@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>YARA Rules</h1>
+  <p>Strict rules designed to minimize false positives (unique markers + all-of-them).</p>
+  {% for r in rules %}
+    <div class="flash">
+      <b>{{r.rule_id}}</b> • <span class="tag">{{r.name}}</span> • <span class="tag">strict={{r.strict}}</span><br/>
+      <div class="small">Sample: {{r.sample_id}} • Severity: {{r.severity}}</div>
+      <pre style="white-space:pre-wrap; margin-top:8px;">{{r.yara_source}}</pre>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

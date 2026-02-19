@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="grid">
+    <div class="card">
+      <h1>Sign in</h1>
+      <p>Local authentication. Passwords are hashed using bcrypt.</p>
+      {% if error %}
+        <div class="flash"><b>Login failed:</b> {{error}}</div>
+      {% endif %}
+      <form method="post" action="/login">
+        <div class="row">
+          <div style="flex:1;">
+            <label class="small">Username</label>
+            <input name="username" placeholder="admin" value="admin"/>
+          </div>
+          <div style="flex:1;">
+            <label class="small">Password</label>
+            <input name="password" placeholder="admin123" value="admin123" type="password"/>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn" type="submit">Login</button>
+        </div>
+        <div class="small" style="margin-top:10px;">
+          Default: admin / admin123 (change later).
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>What ZMFF does</h2>
+      <div class="kpi">
+        <div class="tile"><div class="num">Static</div><div class="small">Strict YARA + IOC correlation</div></div>
+        <div class="tile"><div class="num">Dynamic</div><div class="small">Sysmon live + EVTX offline</div></div>
+        <div class="tile"><div class="num">Reports</div><div class="small">HTML + Excel output</div></div>
+        <div class="tile"><div class="num">Offline</div><div class="small">JSON “database”</div></div>
+      </div>
+      <div style="margin-top:12px;">
+        <span class="tag">Low false positives</span>
+        <span class="tag">Audit log</span>
+        <span class="tag">Role-based</span>
+      </div>
+    </div>
+  </div>
+{% endblock %}

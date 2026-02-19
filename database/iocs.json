@@ -1,0 +1,38 @@
+{
+  "file_iocs": [
+    {
+      "sample_id": "SIM-DYNAMIC-001",
+      "path_contains": "ZMFF_test_environment\\SimUpdater\\updater.bin",
+      "type": "dropped_artifact"
+    },
+    {
+      "sample_id": "SIM-DYNAMIC-001",
+      "path_contains": "ZMFF_test_environment\\beacon.log",
+      "type": "simulated_beacon_log"
+    },
+    {
+      "sample_id": "SIM-DYNAMIC-001",
+      "path_contains": "ZMFF_test_environment\\execution_trace.json",
+      "type": "execution_trace"
+    },
+    {
+      "sample_id": "SIM-STATIC-001",
+      "path_contains": "samples\\static_sample\\sim_static_001.txt",
+      "type": "static_sample_file"
+    }
+  ],
+  "registry_iocs": [],
+  "network_iocs": [
+    {
+      "sample_id": "SIM-DYNAMIC-001",
+      "indicator": "localhost:4444",
+      "type": "simulated_c2"
+    },
+    {
+      "sample_id": "SIM-STATIC-001",
+      "indicator": "localhost:4444",
+      "type": "simulated_c2_config"
+    }
+  ],
+  "process_iocs": []
+}

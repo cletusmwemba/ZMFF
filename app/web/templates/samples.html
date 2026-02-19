@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Samples</h1>
+  <p>Safe simulation samples used to tune strict YARA rules and IOC correlation.</p>
+  <table class="table">
+    <thead><tr><th>Sample</th><th>Type</th><th>Path</th></tr></thead>
+    <tbody>
+      {% for s in samples %}
+      <tr>
+        <td><b>{{s.sample_id}}</b></td>
+        <td class="small">{{s.type}}</td>
+        <td class="small"><code>{{s.path}}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

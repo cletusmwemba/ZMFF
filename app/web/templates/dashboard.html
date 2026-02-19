@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="grid">
+    <div class="card">
+      <h1>Dashboard</h1>
+      <p>Run static scans (YARA + IOC) on selected file types. Export reports instantly.</p>
+
+      <div class="row">
+        <div style="flex:1.6;">
+          <label class="small">Target path</label>
+          <input id="target" value="{{default_target}}"/>
+        </div>
+        <div style="flex:0.8;">
+          <label class="small">Mode</label>
+          <select id="mode">
+            <option value="static">Static (YARA + IOC)</option>
+            <option value="dynamic_offline">Dynamic Offline (EVTX)</option>
+            <option value="dynamic_live">Dynamic Live (Sysmon)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;" class="row">
+        <button id="scanBtn" class="btn" onclick="runScan()">Run Scan</button>
+        <a class="btn secondary" href="/samples">View Samples</a>
+        <a class="btn secondary" href="/rules">View YARA Rules</a>
+      </div>
+
+      <div id="resultBox"></div>
+
+      <div style="margin-top:14px;" class="small">
+        Static scan uses extensions from <code>database/config.json</code>.
+        Dynamic modes require Sysmon telemetry (see docs).
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Database status</h2>
+      <div class="kpi">
+        <div class="tile"><div class="num">{{status.users}}</div><div class="small">Users</div></div>
+        <div class="tile"><div class="num">{{status.rules}}</div><div class="small">YARA rules</div></div>
+        <div class="tile"><div class="num">{{status.iocs}}</div><div class="small">IOCs</div></div>
+        <div class="tile"><div class="num">{{status.scans}}</div><div class="small">Scans</div></div>
+      </div>
+
+      <h2 style="margin-top:14px;">Recent scans</h2>
+      <table class="table">
+        <thead><tr><th>Time</th><th>Scan ID</th><th>Target</th><th>Reports</th></tr></thead>
+        <tbody>
+          {% for s in recent_scans %}
+          <tr>
+            <td class="small">{{s.time_utc}}</td>
+            <td><b>{{s.scan_id}}</b></td>
+            <td class="small">{{s.target}}</td>
+            <td>
+              <a class="tag" href="/report/html/{{s.scan_id}}">HTML</a>
+              <a class="tag" href="/report/xlsx/{{s.scan_id}}">Excel</a>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if recent_scans|length == 0 %}
+          <tr><td colspan="4" class="small">No scans yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,115 @@
+from __future__ import annotations
+from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import List, Dict, Any
+from datetime import datetime, timezone
+import os
+
+from app.services.db import JsonDB
+from app.core.util import sha256_file
+from app.services.yara_engine import YaraEngine
+from app.services.ioc_engine import IocEngine
+
+@dataclass
+class Finding:
+    kind: str
+    severity: str
+    title: str
+    message: str
+    evidence: Dict[str, Any]
+    recommendation: str
+
+def severity_score(sev: str) -> int:
+    return {"low": 20, "medium": 55, "high": 85}.get(sev, 10)
+
+class StaticScanner:
+    def __init__(self, db: JsonDB):
+        self.db = db
+        cfg = db.read("config.json")
+        self.exts = set(x.lower() for x in cfg["scan"]["selected_extensions"])
+        self.max_bytes = int(cfg["scan"]["max_file_mb"]) * 1024 * 1024
+        self.exclude_dirs = set(cfg["scan"]["exclude_dirs"])
+        rules = db.read("yara_rules.json").get("rules", [])
+        sources = [r.get("yara_source","") for r in rules if r.get("yara_source")]
+        self.yara = YaraEngine(sources)
+        self.iocs = IocEngine(db.read("iocs.json"))
+
+    def _should_scan(self, path: Path) -> bool:
+        if path.suffix.lower() not in self.exts:
+            return False
+        try:
+            return path.stat().st_size <= self.max_bytes
+        except Exception:
+            return False
+
+    def scan(self, target: Path) -> Dict[str, Any]:
+        findings: List[Finding] = []
+        scanned = 0
+        yara_hits = 0
+        ioc_hits = 0
+
+        if not target.exists():
+            findings.append(Finding("error","low","Target not found","The target path does not exist.",{"target": str(target)},"Check the path and try again."))
+            return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":0,"yara_hits":0,"ioc_hits":0}, "risk_score": 10}
+
+        for root, dirs, files in os.walk(target):
+            dirs[:] = [d for d in dirs if d not in self.exclude_dirs]
+            for fn in files:
+                p = Path(root) / fn
+                if not self._should_scan(p):
+                    continue
+                scanned += 1
+                try:
+                    h = sha256_file(p)
+                except Exception:
+                    h = None
+
+                for hit in self.iocs.match_paths(p):
+                    ioc_hits += 1
+                    findings.append(Finding(
+                        "ioc","medium","IOC path match",
+                        "File path matched a known IOC pattern.",
+                        {"path": str(p), "sha256": h, "ioc": hit.get("match",{})},
+                        "Confirm whether this artifact belongs to a known profile; isolate and review provenance."
+                    ))
+
+                try:
+                    matches = self.yara.scan_file(p)
+                except Exception:
+                    matches = []
+                if matches:
+                    yara_hits += len(matches)
+                    findings.append(Finding(
+                        "yara","high","YARA match",
+                        f"Matched {len(matches)} rule(s) on {p.name}.",
+                        {"path": str(p), "sha256": h, "matches": matches},
+                        "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
+                    ))
+
+        findings.append(Finding("info","low","Static scan complete",
+            f"Scanned {scanned} selected files. YARA hits: {yara_hits}. IOC hits: {ioc_hits}.",
+            {"target": str(target)}, "Export report for documentation."
+        ))
+        risk = min(100, max([severity_score(f.severity) for f in findings] + [0]))
+        return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":scanned,"yara_hits":yara_hits,"ioc_hits":ioc_hits}, "risk_score": risk}
+
+class Scanner:
+    def __init__(self, db: JsonDB):
+        self.db = db
+        self.static = StaticScanner(db)
+
+    def run_static(self, target: Path, actor: str) -> Dict[str, Any]:
+        scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
+        result = self.static.scan(target)
+        rec = {
+            "scan_id": scan_id,
+            "time_utc": datetime.now(timezone.utc).isoformat(),
+            "actor": actor,
+            "mode": "static",
+            "target": str(target),
+            "risk_score": result.get("risk_score",0),
+            "stats": result.get("stats",{}),
+            "findings": result.get("findings",[]),
+        }
+        self.db.append_scan(rec)
+        return rec

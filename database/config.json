@@ -1,0 +1,53 @@
+{
+  "project": "ZMFF",
+  "version": "0.1.0",
+  "scan": {
+    "selected_extensions": [
+      ".exe",
+      ".dll",
+      ".sys",
+      ".scr",
+      ".ps1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".js",
+      ".hta",
+      ".msi",
+      ".docm",
+      ".xlsm",
+      ".pptm",
+      ".lnk",
+      ".txt",
+      ".json",
+      ".yar",
+      ".yara"
+    ],
+    "max_file_mb": 25,
+    "exclude_dirs": [
+      ".venv",
+      "__pycache__",
+      "node_modules",
+      ".git",
+      "reports",
+      "logs"
+    ]
+  },
+  "dynamic": {
+    "sysmon_channel": "Microsoft-Windows-Sysmon/Operational",
+    "event_ids": [
+      1,
+      3,
+      11,
+      13,
+      22
+    ],
+    "live_poll_seconds": 2,
+    "default_window_seconds": 300
+  },
+  "ui": {
+    "primary_blue": "#1E5EFF",
+    "primary_blue_dark": "#1239C7",
+    "accent": "#2DD4BF"
+  }
+}

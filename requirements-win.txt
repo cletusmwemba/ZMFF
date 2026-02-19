@@ -1,0 +1,2 @@
+pywin32>=306
+python-evtx>=0.8.1

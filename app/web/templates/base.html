@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ZMFF</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div style="font-weight:800; letter-spacing:0.3px;">ZMFF</div>
+          <div class="small">Offline Malware Forensics Framework</div>
+        </div>
+      </div>
+      <div class="row" style="align-items:center;">
+        <span class="badge">Blue UI • Offline</span>
+        {% if user %}
+          <span class="badge">User: {{user}} ({{role}})</span>
+          <a class="btn secondary" href="/logout">Logout</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <div class="footer">
+      ZMFF • Ethical simulation only • Reports saved to <code>reports/</code>
+    </div>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

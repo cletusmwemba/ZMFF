@@ -1,0 +1,20 @@
+{
+  "rules": [
+    {
+      "rule_id": "YARA-SIM-STATIC-001",
+      "name": "ZMFF_SIM_STATIC_001",
+      "sample_id": "SIM-STATIC-001",
+      "severity": "high",
+      "strict": true,
+      "yara_source": "rule ZMFF_SIM_STATIC_001\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects ZMFF safe static sample SIM-STATIC-001 (strict markers)\"\n    sample_id = \"SIM-STATIC-001\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-STATIC-001\" ascii fullword\n    $m1 = \"ZMFF_STATIC_MARKER_ALPHA_9D1C\" ascii fullword\n    $m2 = \"ZMFF_STATIC_MARKER_BETA_22F7\" ascii fullword\n    $camp = \"CAMPAIGN=ZMB-TRAINING-CAMP-2026-A\" ascii\n    $b64 = \"B64_BLOB=U0lNX1BBWUxPQURfQkxPQl9WMS0yMDI2LVpNRkYtU0FGRQ==\" ascii\n\n  condition:\n    filesize < 200KB and all of them\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-DYNAMIC-001",
+      "name": "ZMFF_SIM_DYNAMIC_001",
+      "sample_id": "SIM-DYNAMIC-001",
+      "severity": "high",
+      "strict": true,
+      "yara_source": "rule ZMFF_SIM_DYNAMIC_001\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects ZMFF safe dynamic artifacts for SIM-DYNAMIC-001 (strict markers)\"\n    sample_id = \"SIM-DYNAMIC-001\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-DYNAMIC-001\" ascii\n    $m1 = \"ZMFF_DYNAMIC_MARKER_ALPHA_61C2\" ascii fullword\n    $m2 = \"ZMFF_DYNAMIC_MARKER_BETA_0A9E\" ascii fullword\n    $m3 = \"ZMFF_DYNAMIC_MARKER_GAMMA_8B11\" ascii fullword\n    $c2 = \"CFG_C2=localhost:4444\" ascii\n\n  condition:\n    filesize < 500KB and ($id and $c2 and $m1 and $m2 and $m3)\n}"
+    }
+  ]
+}
