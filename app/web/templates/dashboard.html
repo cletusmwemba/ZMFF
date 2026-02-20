@@ -8,7 +8,10 @@
       <div class="row">
         <div style="flex:1.6;">
           <label class="small">Target path</label>
-          <input id="target" value="{{default_target}}"/>
+          <div class="row" style="align-items:center;">
+            <input id="target" value="{{default_target}}" style="flex:1;"/>
+            <button type="button" class="btn secondary" onclick="browseFolder()">Browse...</button>
+          </div>
         </div>
         <div style="flex:0.8;">
           <label class="small">Mode</label>
@@ -24,6 +27,17 @@
         <button id="scanBtn" class="btn" onclick="runScan()">Run Scan</button>
         <a class="btn secondary" href="/samples">View Samples</a>
         <a class="btn secondary" href="/rules">View YARA Rules</a>
+      </div>
+
+      <div id="progressPanel" class="flash" style="display:none;">
+        <div class="row" style="justify-content:space-between; align-items:center;">
+          <b>Scan Progress</b>
+          <span id="progressPct" class="small">0%</span>
+        </div>
+        <div style="margin-top:8px; border:1px solid var(--border); border-radius:999px; overflow:hidden; height:12px; background:rgba(8,12,26,0.8);">
+          <div id="progressBar" style="height:100%; width:0%; background:linear-gradient(135deg, var(--blue), var(--accent)); transition: width 0.2s ease;"></div>
+        </div>
+        <div id="progressText" class="small" style="margin-top:8px;">Idle.</div>
       </div>
 
       <div id="resultBox"></div>
@@ -43,9 +57,12 @@
         <div class="tile"><div class="num">{{status.scans}}</div><div class="small">Scans</div></div>
       </div>
 
-      <h2 style="margin-top:14px;">Recent scans</h2>
+      <div class="row" style="margin-top:14px; align-items:center; justify-content:space-between;">
+        <h2 style="margin:0;">Recent scans</h2>
+        <button type="button" class="btn secondary" onclick="clearScans()">Clear all scans</button>
+      </div>
       <table class="table">
-        <thead><tr><th>Time</th><th>Scan ID</th><th>Target</th><th>Reports</th></tr></thead>
+        <thead><tr><th>Time</th><th>Scan ID</th><th>Target</th><th>Reports</th><th>Manage</th></tr></thead>
         <tbody>
           {% for s in recent_scans %}
           <tr>
@@ -56,10 +73,13 @@
               <a class="tag" href="/report/html/{{s.scan_id}}">HTML</a>
               <a class="tag" href="/report/xlsx/{{s.scan_id}}">Excel</a>
             </td>
+            <td>
+              <button type="button" class="btn secondary" onclick="deleteScan('{{s.scan_id}}')">Delete</button>
+            </td>
           </tr>
           {% endfor %}
           {% if recent_scans|length == 0 %}
-          <tr><td colspan="4" class="small">No scans yet.</td></tr>
+          <tr><td colspan="5" class="small">No scans yet.</td></tr>
           {% endif %}
         </tbody>
       </table>

@@ -100,6 +100,24 @@ class JsonDB:
         scans = self.read("scan_logs.json").get("scans", [])
         return list(reversed(scans[-n:]))
 
+    def delete_scan(self, scan_id: str) -> bool:
+        data = self.read("scan_logs.json")
+        scans = data.get("scans", [])
+        before = len(scans)
+        scans = [s for s in scans if s.get("scan_id") != scan_id]
+        if len(scans) == before:
+            return False
+        data["scans"] = scans
+        self.write("scan_logs.json", data)
+        return True
+
+    def clear_scans(self) -> int:
+        data = self.read("scan_logs.json")
+        removed = len(data.get("scans", []))
+        data["scans"] = []
+        self.write("scan_logs.json", data)
+        return removed
+
     def status_counts(self) -> Dict[str, int]:
         users = self.read("users.json").get("users", [])
         rules = self.read("yara_rules.json").get("rules", [])

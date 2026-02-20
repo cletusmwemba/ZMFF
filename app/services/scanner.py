@@ -42,7 +42,17 @@ class StaticScanner:
         except Exception:
             return False
 
-    def scan(self, target: Path) -> Dict[str, Any]:
+    def _collect_files_to_scan(self, target: Path) -> List[Path]:
+        files_to_scan: List[Path] = []
+        for root, dirs, files in os.walk(target):
+            dirs[:] = [d for d in dirs if d not in self.exclude_dirs]
+            for fn in files:
+                p = Path(root) / fn
+                if self._should_scan(p):
+                    files_to_scan.append(p)
+        return files_to_scan
+
+    def scan_with_progress(self, target: Path, progress_cb=None) -> Dict[str, Any]:
         findings: List[Finding] = []
         scanned = 0
         yara_hits = 0
@@ -52,39 +62,42 @@ class StaticScanner:
             findings.append(Finding("error","low","Target not found","The target path does not exist.",{"target": str(target)},"Check the path and try again."))
             return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":0,"yara_hits":0,"ioc_hits":0}, "risk_score": 10}
 
-        for root, dirs, files in os.walk(target):
-            dirs[:] = [d for d in dirs if d not in self.exclude_dirs]
-            for fn in files:
-                p = Path(root) / fn
-                if not self._should_scan(p):
-                    continue
-                scanned += 1
-                try:
-                    h = sha256_file(p)
-                except Exception:
-                    h = None
+        files_to_scan = self._collect_files_to_scan(target)
+        total = len(files_to_scan)
 
-                for hit in self.iocs.match_paths(p):
-                    ioc_hits += 1
-                    findings.append(Finding(
-                        "ioc","medium","IOC path match",
-                        "File path matched a known IOC pattern.",
-                        {"path": str(p), "sha256": h, "ioc": hit.get("match",{})},
-                        "Confirm whether this artifact belongs to a known profile; isolate and review provenance."
-                    ))
-
+        for done, p in enumerate(files_to_scan, start=1):
+            if progress_cb:
                 try:
-                    matches = self.yara.scan_file(p)
+                    progress_cb(done, total, str(p))
                 except Exception:
-                    matches = []
-                if matches:
-                    yara_hits += len(matches)
-                    findings.append(Finding(
-                        "yara","high","YARA match",
-                        f"Matched {len(matches)} rule(s) on {p.name}.",
-                        {"path": str(p), "sha256": h, "matches": matches},
-                        "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
-                    ))
+                    pass
+            scanned += 1
+            try:
+                h = sha256_file(p)
+            except Exception:
+                h = None
+
+            for hit in self.iocs.match_paths(p):
+                ioc_hits += 1
+                findings.append(Finding(
+                    "ioc","medium","IOC path match",
+                    "File path matched a known IOC pattern.",
+                    {"path": str(p), "sha256": h, "ioc": hit.get("match",{})},
+                    "Confirm whether this artifact belongs to a known profile; isolate and review provenance."
+                ))
+
+            try:
+                matches = self.yara.scan_file(p)
+            except Exception:
+                matches = []
+            if matches:
+                yara_hits += len(matches)
+                findings.append(Finding(
+                    "yara","high","YARA match",
+                    f"Matched {len(matches)} rule(s) on {p.name}.",
+                    {"path": str(p), "sha256": h, "matches": matches},
+                    "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
+                ))
 
         findings.append(Finding("info","low","Static scan complete",
             f"Scanned {scanned} selected files. YARA hits: {yara_hits}. IOC hits: {ioc_hits}.",
@@ -92,6 +105,9 @@ class StaticScanner:
         ))
         risk = min(100, max([severity_score(f.severity) for f in findings] + [0]))
         return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":scanned,"yara_hits":yara_hits,"ioc_hits":ioc_hits}, "risk_score": risk}
+
+    def scan(self, target: Path) -> Dict[str, Any]:
+        return self.scan_with_progress(target, progress_cb=None)
 
 class Scanner:
     def __init__(self, db: JsonDB):
@@ -101,6 +117,21 @@ class Scanner:
     def run_static(self, target: Path, actor: str) -> Dict[str, Any]:
         scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
         result = self.static.scan(target)
+        rec = {
+            "scan_id": scan_id,
+            "time_utc": datetime.now(timezone.utc).isoformat(),
+            "actor": actor,
+            "mode": "static",
+            "target": str(target),
+            "risk_score": result.get("risk_score",0),
+            "stats": result.get("stats",{}),
+            "findings": result.get("findings",[]),
+        }
+        self.db.append_scan(rec)
+        return rec
+
+    def run_static_with_progress(self, target: Path, actor: str, progress_cb, scan_id: str) -> Dict[str, Any]:
+        result = self.static.scan_with_progress(target, progress_cb=progress_cb)
         rec = {
             "scan_id": scan_id,
             "time_utc": datetime.now(timezone.utc).isoformat(),
