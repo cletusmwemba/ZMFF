@@ -1,0 +1,30 @@
+@echo off
+REM ZMFF SAFE DYNAMIC SAMPLE
+REM Benign batch artifact for endpoint triage testing only.
+
+set SAMPLE_ID=SIM-DYNAMIC-003
+set CAMPAIGN=ZMB-TRAINING-CAMP-2026-E
+set CFG_C2=localhost:4666
+set CFG_REG=HKCU\Software\Microsoft\Windows\CurrentVersion\Run\WinCacheSync
+set CFG_REG_TAG=WinCacheSync
+set CFG_SERVICE=WinCacheTelemetry
+set FAMILY_CLASS=SPYWARE_STEALER_SIMULATION
+set BEHAVIOR_TAGS=autorun_registry_sim;service_bootstrap_sim;credential_collection_sim
+
+set MARKER_ALPHA=ZMFF_DYNAMIC3_MARKER_ALPHA_41BD
+set MARKER_BETA=ZMFF_DYNAMIC3_MARKER_BETA_66AC
+set MARKER_GAMMA=ZMFF_DYNAMIC3_MARKER_GAMMA_903E
+
+echo SAMPLE_ID=%SAMPLE_ID%
+echo CAMPAIGN=%CAMPAIGN%
+echo CFG_C2=%CFG_C2%
+echo CFG_REG=%CFG_REG%
+echo CFG_REG_TAG=%CFG_REG_TAG%
+echo CFG_SERVICE=%CFG_SERVICE%
+echo FAMILY_CLASS=%FAMILY_CLASS%
+echo BEHAVIOR_TAGS=%BEHAVIOR_TAGS%
+echo %MARKER_ALPHA%
+echo %MARKER_BETA%
+echo %MARKER_GAMMA%
+echo powershell wininet urlmon
+echo SIM_NOTE=SAFE_TRAINING_ONLY_NO_PAYLOAD
