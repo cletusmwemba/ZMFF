@@ -1,383 +1,62 @@
 {
   "scans": [
     {
-      "scan_id": "SCAN-20260220-110046",
-      "time_utc": "2026-02-20T11:00:56.926193+00:00",
-      "actor": "admin",
-      "mode": "static",
-      "target": "C:\\Users\\User\\Desktop",
-      "risk_score": 20,
-      "stats": {
-        "scanned_files": 260,
-        "yara_hits": 0,
-        "ioc_hits": 0
-      },
-      "findings": [
-        {
-          "kind": "info",
-          "severity": "low",
-          "title": "Static scan complete",
-          "message": "Scanned 260 selected files. YARA hits: 0. IOC hits: 0.",
-          "evidence": {
-            "target": "C:\\Users\\User\\Desktop"
-          },
-          "recommendation": "Export report for documentation."
-        }
-      ]
-    },
-    {
-      "scan_id": "SCAN-20260220-200950",
-      "time_utc": "2026-02-20T20:10:11.280410+00:00",
+      "scan_id": "SCAN-20260224-081117",
+      "time_utc": "2026-02-24T08:11:37.797839+00:00",
       "actor": "admin",
       "mode": "dynamic_live",
       "target": "Sysmon live window",
       "risk_score": 65,
       "stats": {
-        "events": 5
+        "events": 6
       },
       "findings": [
         {
           "kind": "info",
           "severity": "medium",
           "title": "Dynamic live monitoring",
-          "message": "Events captured: 5",
+          "message": "Events captured: 6",
           "evidence": {
             "events_sample": [
               {
-                "event_id": 1,
-                "time": "2026-02-20 06:52:44",
-                "message": "",
-                "ioc_hits": []
-              },
-              {
                 "event_id": 3,
-                "time": "2026-02-20 06:51:39",
+                "time": "2026-02-23 18:40:17",
                 "message": "iBtSiva Siva worker elapsed",
                 "ioc_hits": []
               },
               {
                 "event_id": 1,
-                "time": "2026-02-20 06:50:39",
+                "time": "2026-02-23 18:39:16",
+                "message": "iBtSiva Siva worker starting",
+                "ioc_hits": []
+              },
+              {
+                "event_id": 3,
+                "time": "2026-02-23 16:37:12",
+                "message": "iBtSiva Siva worker elapsed",
+                "ioc_hits": []
+              },
+              {
+                "event_id": 1,
+                "time": "2026-02-23 16:36:12",
                 "message": "iBtSiva Siva worker starting",
                 "ioc_hits": []
               },
               {
                 "event_id": 1,
-                "time": "2026-02-20 05:47:03",
+                "time": "2026-02-23 15:22:37",
                 "message": "",
                 "ioc_hits": []
               },
               {
                 "event_id": 3,
-                "time": "2026-02-20 05:45:58",
+                "time": "2026-02-23 15:21:32",
                 "message": "iBtSiva Siva worker elapsed",
                 "ioc_hits": []
               }
             ]
           },
           "recommendation": "Run Sysmon and capture endpoint telemetry; correlate with IOC markers."
-        }
-      ]
-    },
-    {
-      "scan_id": "SCAN-20260220-201651",
-      "time_utc": "2026-02-20T20:17:11.097907+00:00",
-      "actor": "admin",
-      "mode": "dynamic_live",
-      "target": "Sysmon live window",
-      "risk_score": 65,
-      "stats": {
-        "events": 5
-      },
-      "findings": [
-        {
-          "kind": "info",
-          "severity": "medium",
-          "title": "Dynamic live monitoring",
-          "message": "Events captured: 5",
-          "evidence": {
-            "events_sample": [
-              {
-                "event_id": 1,
-                "time": "2026-02-20 06:52:44",
-                "message": "",
-                "ioc_hits": []
-              },
-              {
-                "event_id": 3,
-                "time": "2026-02-20 06:51:39",
-                "message": "iBtSiva Siva worker elapsed",
-                "ioc_hits": []
-              },
-              {
-                "event_id": 1,
-                "time": "2026-02-20 06:50:39",
-                "message": "iBtSiva Siva worker starting",
-                "ioc_hits": []
-              },
-              {
-                "event_id": 1,
-                "time": "2026-02-20 05:47:03",
-                "message": "",
-                "ioc_hits": []
-              },
-              {
-                "event_id": 3,
-                "time": "2026-02-20 05:45:58",
-                "message": "iBtSiva Siva worker elapsed",
-                "ioc_hits": []
-              }
-            ]
-          },
-          "recommendation": "Run Sysmon and capture endpoint telemetry; correlate with IOC markers."
-        }
-      ]
-    },
-    {
-      "scan_id": "SCAN-20260221-131921",
-      "time_utc": "2026-02-21T13:19:21.554699+00:00",
-      "actor": "admin",
-      "mode": "static",
-      "target": "C:\\Projects\\ZMFF",
-      "risk_score": 85,
-      "stats": {
-        "scanned_files": 12,
-        "yara_hits": 5,
-        "ioc_hits": 1
-      },
-      "findings": [
-        {
-          "kind": "yara",
-          "severity": "high",
-          "title": "YARA match",
-          "message": "Matched 2 rule(s) on yara_rules.json.",
-          "evidence": {
-            "path": "C:\\Projects\\ZMFF\\database\\yara_rules.json",
-            "sha256": "d750ff2cea1b79a1ff1dea991d60c6833fac7f9d12520ef1c3c5325d91c16c02",
-            "matches": [
-              {
-                "rule": "ZMFF_SIM_STATIC_001",
-                "tags": [],
-                "meta": {
-                  "author": "ZMFF",
-                  "description": "Detects ZMFF safe static sample SIM-STATIC-001 (strict markers)",
-                  "sample_id": "SIM-STATIC-001"
-                },
-                "strings": [
-                  {
-                    "identifier": "$id",
-                    "offset": 415
-                  },
-                  {
-                    "identifier": "$m1",
-                    "offset": 470
-                  },
-                  {
-                    "identifier": "$m2",
-                    "offset": 530
-                  },
-                  {
-                    "identifier": "$camp",
-                    "offset": 591
-                  },
-                  {
-                    "identifier": "$b64",
-                    "offset": 647
-                  }
-                ]
-              },
-              {
-                "rule": "ZMFF_SIM_DYNAMIC_001",
-                "tags": [],
-                "meta": {
-                  "author": "ZMFF",
-                  "description": "Detects ZMFF safe dynamic artifacts for SIM-DYNAMIC-001 (strict markers)",
-                  "sample_id": "SIM-DYNAMIC-001"
-                },
-                "strings": [
-                  {
-                    "identifier": "$id",
-                    "offset": 1192
-                  },
-                  {
-                    "identifier": "$m1",
-                    "offset": 1239
-                  },
-                  {
-                    "identifier": "$m2",
-                    "offset": 1300
-                  },
-                  {
-                    "identifier": "$m3",
-                    "offset": 1360
-                  },
-                  {
-                    "identifier": "$c2",
-                    "offset": 1421
-                  }
-                ]
-              }
-            ]
-          },
-          "recommendation": "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
-        },
-        {
-          "kind": "yara",
-          "severity": "high",
-          "title": "YARA match",
-          "message": "Matched 1 rule(s) on rules_sim_dynamic_001.yar.",
-          "evidence": {
-            "path": "C:\\Projects\\ZMFF\\rules\\rules_sim_dynamic_001.yar",
-            "sha256": "971f389e1e5c7fd62df74e6d175009a50cc13511220ca7583b42a19002079dac",
-            "matches": [
-              {
-                "rule": "ZMFF_SIM_DYNAMIC_001",
-                "tags": [],
-                "meta": {
-                  "author": "ZMFF",
-                  "description": "Detects ZMFF safe dynamic artifacts for SIM-DYNAMIC-001 (strict markers)",
-                  "sample_id": "SIM-DYNAMIC-001"
-                },
-                "strings": [
-                  {
-                    "identifier": "$id",
-                    "offset": 206
-                  },
-                  {
-                    "identifier": "$m1",
-                    "offset": 250
-                  },
-                  {
-                    "identifier": "$m2",
-                    "offset": 308
-                  },
-                  {
-                    "identifier": "$m3",
-                    "offset": 365
-                  },
-                  {
-                    "identifier": "$c2",
-                    "offset": 423
-                  }
-                ]
-              }
-            ]
-          },
-          "recommendation": "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
-        },
-        {
-          "kind": "yara",
-          "severity": "high",
-          "title": "YARA match",
-          "message": "Matched 1 rule(s) on rules_sim_static_001.yar.",
-          "evidence": {
-            "path": "C:\\Projects\\ZMFF\\rules\\rules_sim_static_001.yar",
-            "sha256": "952c44bfcea3c42dce770103279929242528179148b8edb14e894981559476ce",
-            "matches": [
-              {
-                "rule": "ZMFF_SIM_STATIC_001",
-                "tags": [],
-                "meta": {
-                  "author": "ZMFF",
-                  "description": "Detects ZMFF safe static sample SIM-STATIC-001 (strict markers)",
-                  "sample_id": "SIM-STATIC-001"
-                },
-                "strings": [
-                  {
-                    "identifier": "$id",
-                    "offset": 195
-                  },
-                  {
-                    "identifier": "$m1",
-                    "offset": 247
-                  },
-                  {
-                    "identifier": "$m2",
-                    "offset": 304
-                  },
-                  {
-                    "identifier": "$camp",
-                    "offset": 362
-                  },
-                  {
-                    "identifier": "$b64",
-                    "offset": 415
-                  }
-                ]
-              }
-            ]
-          },
-          "recommendation": "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
-        },
-        {
-          "kind": "ioc",
-          "severity": "medium",
-          "title": "IOC path match",
-          "message": "File path matched a known IOC pattern.",
-          "evidence": {
-            "path": "C:\\Projects\\ZMFF\\samples\\static_sample\\sim_static_001.txt",
-            "sha256": "25dff13ecf58ebeb6df023f7e7d74ad40cdb4d9297b2eb0970f5953dff23eb78",
-            "ioc": {
-              "sample_id": "SIM-STATIC-001",
-              "path_contains": "samples\\static_sample\\sim_static_001.txt",
-              "type": "static_sample_file"
-            }
-          },
-          "recommendation": "Confirm whether this artifact belongs to a known profile; isolate and review provenance."
-        },
-        {
-          "kind": "yara",
-          "severity": "high",
-          "title": "YARA match",
-          "message": "Matched 1 rule(s) on sim_static_001.txt.",
-          "evidence": {
-            "path": "C:\\Projects\\ZMFF\\samples\\static_sample\\sim_static_001.txt",
-            "sha256": "25dff13ecf58ebeb6df023f7e7d74ad40cdb4d9297b2eb0970f5953dff23eb78",
-            "matches": [
-              {
-                "rule": "ZMFF_SIM_STATIC_001",
-                "tags": [],
-                "meta": {
-                  "author": "ZMFF",
-                  "description": "Detects ZMFF safe static sample SIM-STATIC-001 (strict markers)",
-                  "sample_id": "SIM-STATIC-001"
-                },
-                "strings": [
-                  {
-                    "identifier": "$id",
-                    "offset": 36
-                  },
-                  {
-                    "identifier": "$m1",
-                    "offset": 312
-                  },
-                  {
-                    "identifier": "$m2",
-                    "offset": 354
-                  },
-                  {
-                    "identifier": "$camp",
-                    "offset": 61
-                  },
-                  {
-                    "identifier": "$b64",
-                    "offset": 241
-                  }
-                ]
-              }
-            ]
-          },
-          "recommendation": "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
-        },
-        {
-          "kind": "info",
-          "severity": "low",
-          "title": "Static scan complete",
-          "message": "Scanned 12 selected files. YARA hits: 5. IOC hits: 1.",
-          "evidence": {
-            "target": "C:\\Projects\\ZMFF"
-          },
-          "recommendation": "Export report for documentation."
         }
       ]
     }
