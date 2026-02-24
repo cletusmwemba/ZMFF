@@ -1,4 +1,6 @@
 from pathlib import Path
+import argparse
+import json
 from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Prompt
@@ -9,6 +11,8 @@ from app.services.auth import AuthService
 from app.services.logger import AuditLogger
 from app.services.scanner import Scanner
 from app.services.reporting import ReportService
+from app.services.triage import TriageService
+from app.services.cases import CaseService
 
 console = Console()
 
@@ -58,6 +62,37 @@ def menu(actor: str, role: str):
             break
 
 def run():
+    parser = argparse.ArgumentParser(prog="zmff", add_help=True)
+    sub = parser.add_subparsers(dest="command")
+    triage_cmd = sub.add_parser("triage")
+    triage_cmd.add_argument("--quick", action="store_true")
+    triage_cmd.add_argument("--full", action="store_true")
+    triage_cmd.add_argument("--days", type=int, default=7)
+    triage_cmd.add_argument("--dir", action="append", dest="dirs", default=[])
+    triage_cmd.add_argument("--case", dest="case_name", default="cli_triage_case")
+    triage_cmd.add_argument("--examiner", default="cli")
+    triage_cmd.add_argument("--quarantine", action="store_true")
+    triage_cmd.add_argument("--check-signatures", action="store_true")
+    args = parser.parse_args()
+
+    if args.command == "triage":
+        db = JsonDB()
+        db.ensure_initialized()
+        triage = TriageService(db)
+        case_service = CaseService()
+        mode = "full" if args.full else "quick"
+        cfg = {"time_range_days": args.days, "directories": args.dirs, "check_signatures": bool(args.check_signatures)}
+        result = triage.run_full_scan(cfg) if mode == "full" else triage.run_quick_triage(cfg)
+        out = case_service.create_case(
+            case_name=args.case_name,
+            examiner=args.examiner,
+            scan_config={"mode": mode, **cfg},
+            triage_report=result.to_dict(),
+            quarantine=bool(args.quarantine),
+        )
+        console.print(Panel.fit(json.dumps(out, indent=2), title=f"Triage {mode} complete"))
+        return
+
     banner()
     db = JsonDB()
     db.ensure_initialized()

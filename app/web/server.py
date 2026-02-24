@@ -15,6 +15,8 @@ from app.services.logger import AuditLogger
 from app.services.scanner import Scanner
 from app.services.reporting import ReportService
 from app.services.dynamic import DynamicAnalyzer
+from app.services.triage import TriageService
+from app.services.cases import CaseService
 
 ROOT = Path(__file__).resolve().parents[2]
 templates = Jinja2Templates(directory=str(ROOT / "app" / "web" / "templates"))
@@ -28,7 +30,10 @@ logger = AuditLogger()
 scanner = Scanner(db)
 reporter = ReportService(db)
 dynamic = DynamicAnalyzer(db)
+triage = TriageService(db)
+cases = CaseService()
 SCAN_PROGRESS: Dict[str, Dict[str, Any]] = {}
+TRIAGE_PROGRESS: Dict[str, Dict[str, Any]] = {}
 
 secret = "zmff-local-dev-secret"
 ser = URLSafeSerializer(secret, salt="zmff-auth")
@@ -63,12 +68,14 @@ def root(request: Request):
         return templates.TemplateResponse("login.html", {"request": request, "error": None, "user": None})
     status = db.status_counts()
     recent = db.get_recent_scans(10)
+    recent_cases = cases.list_cases(limit=20)
     return templates.TemplateResponse("dashboard.html", {
         "request": request,
         "user": user["username"],
         "role": user["role"],
         "status": status,
         "recent_scans": recent,
+        "recent_cases": recent_cases,
         "default_target": str(ROOT),
     })
 
@@ -306,6 +313,129 @@ def scan_progress(scan_id: str):
     if not state:
         return JSONResponse({"ok": False, "message": "Scan not found"}, status_code=404)
     return state
+
+
+@app.post("/triage/start")
+def triage_start(
+    request: Request,
+    mode: str = Form("quick"),
+    case_name: str = Form("triage_case"),
+    examiner: str = Form(""),
+    days: int = Form(7),
+    directories: str = Form(""),
+    exclusions: str = Form(""),
+    quarantine: bool = Form(False),
+    check_signatures: bool = Form(False),
+):
+    user = get_user(request)
+    if not user:
+        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+
+    actor = user["username"]
+    triage_id = datetime.now(timezone.utc).strftime("TRIAGE-%Y%m%d-%H%M%S")
+    TRIAGE_PROGRESS[triage_id] = {
+        "status": "queued",
+        "progress": 0.0,
+        "done": False,
+        "case_id": None,
+        "summary": {},
+        "report_json": None,
+        "hashes_csv": None,
+        "persistence_json": None,
+    }
+
+    dir_list = [x.strip() for x in directories.split(";") if x.strip()]
+    exclusion_list = [x.strip() for x in exclusions.split(";") if x.strip()]
+    triage_config = {
+        "mode": mode,
+        "time_range_days": int(days or 0),
+        "directories": dir_list,
+        "exclusions": exclusion_list,
+        "check_signatures": bool(check_signatures),
+    }
+
+    def worker():
+        try:
+            def progress_cb(progress: float, status: str):
+                TRIAGE_PROGRESS[triage_id].update({"progress": progress, "status": status})
+
+            TRIAGE_PROGRESS[triage_id].update({"status": "running", "progress": 0.01})
+            if mode == "full":
+                report = triage.run_full_scan(config=triage_config, progress_cb=progress_cb).to_dict()
+            else:
+                report = triage.run_quick_triage(config=triage_config, progress_cb=progress_cb).to_dict()
+
+            case_out = cases.create_case(
+                case_name=case_name or "triage_case",
+                examiner=examiner or actor,
+                scan_config=triage_config,
+                triage_report=report,
+                quarantine=bool(quarantine),
+            )
+            logger.log_event(
+                actor=actor,
+                action="triage_web",
+                details={"triage_id": triage_id, "mode": mode, "case_id": case_out["case_id"]},
+            )
+            TRIAGE_PROGRESS[triage_id].update(
+                {
+                    "status": "complete",
+                    "progress": 1.0,
+                    "done": True,
+                    "case_id": case_out["case_id"],
+                    "summary": report.get("summary", {}),
+                    "report_json": f"/cases/{case_out['case_id']}/file/report.json",
+                    "hashes_csv": f"/cases/{case_out['case_id']}/file/hashes.csv",
+                    "persistence_json": f"/cases/{case_out['case_id']}/file/persistence.json",
+                }
+            )
+        except Exception as ex:
+            TRIAGE_PROGRESS[triage_id].update({"status": f"error: {ex}", "progress": 1.0, "done": True})
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"ok": True, "triage_id": triage_id}
+
+
+@app.get("/triage/progress/{triage_id}")
+def triage_progress(triage_id: str):
+    state = TRIAGE_PROGRESS.get(triage_id)
+    if not state:
+        return JSONResponse({"ok": False, "message": "Triage not found"}, status_code=404)
+    return state
+
+
+@app.get("/cases")
+def list_cases(request: Request):
+    user = get_user(request)
+    if not user:
+        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    return {"ok": True, "cases": cases.list_cases(limit=100)}
+
+
+@app.get("/cases/{case_id}/report")
+def case_report(request: Request, case_id: str):
+    user = get_user(request)
+    if not user:
+        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    payload = cases.load_case_report(case_id)
+    if not payload:
+        return JSONResponse({"ok": False, "message": "Case not found"}, status_code=404)
+    return {"ok": True, "report": payload}
+
+
+@app.get("/cases/{case_id}/file/{name}")
+def case_file(request: Request, case_id: str, name: str):
+    user = get_user(request)
+    if not user:
+        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    allowed = {"report.json", "hashes.csv", "persistence.json", "config.json", "quarantine_manifest.json"}
+    if name not in allowed:
+        return JSONResponse({"ok": False, "message": "Unsupported file"}, status_code=400)
+    path = ROOT / "cases" / case_id / name
+    if not path.exists():
+        return JSONResponse({"ok": False, "message": "File not found"}, status_code=404)
+    media = "application/json" if name.endswith(".json") else "text/csv"
+    return FileResponse(str(path), media_type=media, filename=name)
 
 @app.post("/scans/delete/{scan_id}")
 def delete_scan(request: Request, scan_id: str):

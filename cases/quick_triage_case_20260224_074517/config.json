@@ -1,0 +1,11 @@
+{
+  "mode": "quick",
+  "time_range_days": 7,
+  "directories": [],
+  "exclusions": [
+    "C:\\Windows",
+    "C:\\Program Files",
+    "C:\\Program Files (x86)"
+  ],
+  "check_signatures": false
+}

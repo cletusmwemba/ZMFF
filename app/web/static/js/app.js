@@ -1,3 +1,5 @@
+let currentCaseReport = null;
+
 async function runScan() {
   const btn = document.getElementById('scanBtn');
   const box = document.getElementById('resultBox');
@@ -34,7 +36,64 @@ async function runScan() {
     box.innerHTML = '<div class="flash"><b>Scan error:</b> ' + msg + '</div>';
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Run Scan';
+    btn.textContent = 'Scan Path/File';
+  }
+}
+
+async function runTriage(mode) {
+  const box = document.getElementById('resultBox');
+  const quickBtn = document.getElementById('quickTriageBtn');
+  const fullBtn = document.getElementById('fullTriageBtn');
+  const caseName = (document.getElementById('triageCaseName') || {}).value || 'triage_case';
+  const examiner = (document.getElementById('triageExaminer') || {}).value || '';
+  const daysInput = (document.getElementById('triageDays') || {}).value || '30';
+  const days = mode === 'quick' ? '7' : daysInput;
+  const directories = (document.getElementById('triageDirs') || {}).value || '';
+  const exclusions = (document.getElementById('triageExclusions') || {}).value || '';
+  const quarantine = ((document.getElementById('triageQuarantine') || {}).value || 'false') === 'true';
+  const checkSignatures = ((document.getElementById('triageCheckSignatures') || {}).value || 'false') === 'true';
+
+  const body = new FormData();
+  body.append('mode', mode);
+  body.append('case_name', caseName);
+  body.append('examiner', examiner);
+  body.append('days', days);
+  body.append('directories', directories);
+  body.append('exclusions', exclusions);
+  body.append('quarantine', quarantine ? 'true' : 'false');
+  body.append('check_signatures', checkSignatures ? 'true' : 'false');
+
+  showProgressPanel();
+  updateProgressUI(0, 'Starting triage...', '');
+  quickBtn.disabled = true;
+  fullBtn.disabled = true;
+  box.innerHTML = '';
+
+  try {
+    const r = await fetch('/triage/start', { method: 'POST', body });
+    const start = await safeJson(r);
+    if (!r.ok || !start.ok || !start.triage_id) {
+      throw new Error((start && start.message) || 'Could not start triage.');
+    }
+
+    const finalState = await pollTriageProgress(start.triage_id);
+    const summary = finalState.summary || {};
+    box.innerHTML = '<div class="flash"><b>Triage complete:</b> ' + start.triage_id +
+      '<br><span class="small">Case: ' + (finalState.case_id || '') +
+      ' | Findings: ' + Number(summary.scored_findings || 0) +
+      ' | High risk: ' + Number(summary.high_risk || 0) + '</span></div>';
+
+    if (finalState.case_id) {
+      await refreshCases();
+      await openCaseReport(finalState.case_id);
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Triage failed.';
+    updateProgressUI(1, 'Triage failed.', msg);
+    box.innerHTML = '<div class="flash"><b>Triage error:</b> ' + msg + '</div>';
+  } finally {
+    quickBtn.disabled = false;
+    fullBtn.disabled = false;
   }
 }
 
@@ -71,6 +130,38 @@ async function pollProgress(scanId) {
   });
 }
 
+async function pollTriageProgress(triageId) {
+  let inFlight = false;
+  return new Promise((resolve, reject) => {
+    const timer = setInterval(async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const r = await fetch('/triage/progress/' + encodeURIComponent(triageId));
+        const state = await safeJson(r);
+        if (!r.ok) {
+          throw new Error((state && state.message) || 'Failed to read triage progress.');
+        }
+
+        updateProgressUI(state.progress || 0, state.status || 'running', '');
+        if (state.done) {
+          clearInterval(timer);
+          if ((state.status || '').toLowerCase().startsWith('error:')) {
+            reject(new Error(state.status));
+            return;
+          }
+          resolve(state);
+        }
+      } catch (err) {
+        clearInterval(timer);
+        reject(err);
+      } finally {
+        inFlight = false;
+      }
+    }, 500);
+  });
+}
+
 function showProgressPanel() {
   const panel = document.getElementById('progressPanel');
   if (panel) panel.style.display = 'block';
@@ -91,6 +182,154 @@ function updateProgressUI(progress, status, currentFile) {
     }
     text.textContent = status || 'Running...';
   }
+}
+
+async function refreshCases() {
+  const table = document.getElementById('casesTable');
+  if (!table) return;
+  const tbody = table.querySelector('tbody');
+  if (!tbody) return;
+
+  try {
+    const r = await fetch('/cases');
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Failed to load cases.');
+    }
+    const rows = data.cases || [];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="small">No cases yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((c) => {
+      const summary = c.summary || {};
+      return '<tr>' +
+        '<td class="small">' + escapeHtml(c.created_at || '') + '</td>' +
+        '<td><b>' + escapeHtml(c.case_id || '') + '</b><br/><span class="small">' + escapeHtml(c.name || '') + '</span></td>' +
+        '<td>' + Number(summary.high_risk || 0) + '</td>' +
+        '<td>' + Number(summary.scored_findings || 0) + '</td>' +
+        '<td><button class="btn secondary" type="button" onclick="openCaseReport(\'' + escapeJs(c.case_id || '') + '\')">Open</button></td>' +
+        '</tr>';
+    }).join('');
+  } catch (_) {
+    tbody.innerHTML = '<tr><td colspan="5" class="small">Failed to load cases.</td></tr>';
+  }
+}
+
+async function openCaseReport(caseId) {
+  const summary = document.getElementById('reportSummary');
+  try {
+    const r = await fetch('/cases/' + encodeURIComponent(caseId) + '/report');
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok || !data.report) {
+      throw new Error((data && data.message) || 'Failed to open case report.');
+    }
+    currentCaseReport = data.report;
+    const triage = currentCaseReport.triage || {};
+    const stats = triage.summary || {};
+    if (summary) {
+      summary.textContent = 'Case ' + caseId + ': Findings ' + Number(stats.scored_findings || 0) +
+        ', High ' + Number(stats.high_risk || 0) + ', Total candidates ' + Number(stats.total_candidates || 0) + '.';
+    }
+    const reportBtn = document.getElementById('exportReportJson');
+    const hashesBtn = document.getElementById('exportHashesCsv');
+    const persBtn = document.getElementById('exportPersistenceJson');
+    if (reportBtn) {
+      reportBtn.style.display = 'inline-flex';
+      reportBtn.href = '/cases/' + encodeURIComponent(caseId) + '/file/report.json';
+    }
+    if (hashesBtn) {
+      hashesBtn.style.display = 'inline-flex';
+      hashesBtn.href = '/cases/' + encodeURIComponent(caseId) + '/file/hashes.csv';
+    }
+    if (persBtn) {
+      persBtn.style.display = 'inline-flex';
+      persBtn.href = '/cases/' + encodeURIComponent(caseId) + '/file/persistence.json';
+    }
+    renderCaseFindings();
+  } catch (err) {
+    if (summary) {
+      summary.textContent = err instanceof Error ? err.message : 'Failed to load report.';
+    }
+  }
+}
+
+function renderCaseFindings() {
+  const rowsEl = document.getElementById('reportRows');
+  if (!rowsEl) return;
+  const findings = (((currentCaseReport || {}).triage || {}).findings) || [];
+  if (!findings.length) {
+    rowsEl.innerHTML = '<tr><td colspan="6" class="small">No findings for current filters.</td></tr>';
+    return;
+  }
+
+  const risk = (document.getElementById('filterRisk') || {}).value || '';
+  const source = (document.getElementById('filterSource') || {}).value || '';
+  const yara = (document.getElementById('filterYara') || {}).value || '';
+  const query = (((document.getElementById('filterQuery') || {}).value) || '').toLowerCase();
+
+  const filtered = findings.filter((f) => {
+    const cand = f.candidate || {};
+    const score = f.score || {};
+    const analysis = f.analysis || {};
+    const sources = cand.source || [];
+    const label = score.label || '';
+    const hasYara = (analysis.yara_matches || []).length > 0;
+    const hay = ((cand.path || '') + ' ' + (cand.sha256 || '')).toLowerCase();
+
+    if (risk && label !== risk) return false;
+    if (source && sources.indexOf(source) === -1) return false;
+    if (yara === 'yes' && !hasYara) return false;
+    if (yara === 'no' && hasYara) return false;
+    if (query && hay.indexOf(query) === -1) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    rowsEl.innerHTML = '<tr><td colspan="6" class="small">No findings for current filters.</td></tr>';
+    return;
+  }
+
+  rowsEl.innerHTML = filtered.map((f, idx) => {
+    const cand = f.candidate || {};
+    const score = f.score || {};
+    const analysis = f.analysis || {};
+    const sources = (cand.source || []).join(', ');
+    return '<tr>' +
+      '<td>' + escapeHtml(score.label || '') + '</td>' +
+      '<td>' + Number(score.score || 0) + '</td>' +
+      '<td class="small">' + escapeHtml(cand.path || '') + '</td>' +
+      '<td class="small">' + escapeHtml(sources) + '</td>' +
+      '<td>' + ((analysis.yara_matches || []).length ? 'Yes' : 'No') + '</td>' +
+      '<td><button type="button" class="btn secondary" onclick="showFindingDetail(' + idx + ')">View</button></td>' +
+      '</tr>';
+  }).join('');
+
+  window.__filteredFindings = filtered;
+}
+
+function showFindingDetail(index) {
+  const details = document.getElementById('findingDetails');
+  const findings = window.__filteredFindings || [];
+  const f = findings[index];
+  if (!f || !details) return;
+  const cand = f.candidate || {};
+  const analysis = f.analysis || {};
+  const score = f.score || {};
+  const yaraList = (analysis.yara_matches || []).map((m) => m.rule).join(', ') || 'None';
+  const reasons = (score.reasons || []).join('<br/>') || 'No reasons available.';
+  const pers = (analysis.persistence_links || []).map((x) => (x.source || '') + ':' + (x.name || '')).join(', ') || 'None';
+  details.style.display = 'block';
+  details.innerHTML =
+    '<b>Score:</b> ' + Number(score.score || 0) + ' (' + escapeHtml(score.label || '') + ')<br/>' +
+    '<b>Reasons:</b><br/>' + reasons + '<br/><br/>' +
+    '<b>Path:</b> ' + escapeHtml(cand.path || '') + '<br/>' +
+    '<b>SHA256:</b> ' + escapeHtml(cand.sha256 || '') + '<br/>' +
+    '<b>Sources:</b> ' + escapeHtml((cand.source || []).join(', ')) + '<br/>' +
+    '<b>YARA:</b> ' + escapeHtml(yaraList) + '<br/>' +
+    '<b>PE Entropy:</b> ' + (analysis.entropy == null ? 'N/A' : Number(analysis.entropy).toFixed(2)) + '<br/>' +
+    '<b>Suspicious indicators:</b> ' + escapeHtml((analysis.suspicious_indicators || []).join(', ') || 'None') + '<br/>' +
+    '<b>Persistence links:</b> ' + escapeHtml(pers);
 }
 
 async function browseFolder() {
@@ -159,4 +398,17 @@ async function safeJson(response) {
   } catch (_) {
     return {};
   }
+}
+
+function escapeHtml(input) {
+  return String(input)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function escapeJs(input) {
+  return String(input).replaceAll('\\', '\\\\').replaceAll("'", "\\'");
 }

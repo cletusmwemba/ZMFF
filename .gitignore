@@ -9,3 +9,4 @@ __pycache__/
 logs/*
 reports/*
 database/*.bak
+ZMFF_test_environment/
