@@ -1,0 +1,5857 @@
+{
+  "run_keys": [
+    {
+      "category": "registry_run",
+      "name": "OneDrive",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "\"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe\" /background",
+      "resolved_paths": [
+        "C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe"
+      ],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "GoogleDriveFS",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "C:\\Program Files\\Google\\Drive File Stream\\121.0.1.0\\GoogleDriveFS.exe --startup_mode",
+      "resolved_paths": [],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "BingWallpaperDaemon",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "C:\\Users\\User\\AppData\\Local\\Temp\\bwpcca26d66-fb9c-4fc3-87d0-129d27289203\\UnInstDaemon.exe",
+      "resolved_paths": [
+        "C:\\Users\\User\\AppData\\Local\\Temp\\bwpcca26d66-fb9c-4fc3-87d0-129d27289203\\UnInstDaemon.exe"
+      ],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "com.squirrel.Teams.Teams",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "C:\\Users\\User\\AppData\\Local\\Microsoft\\Teams\\Update.exe --processStart \"Teams.exe\" --process-start-args \"--system-initiated\"",
+      "resolved_paths": [
+        "C:\\Users\\User\\AppData\\Local\\Microsoft\\Teams\\Update.exe",
+        "Teams.exe"
+      ],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "CanvaAutoLaunchAvailabilityCheckAgent",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "\"C:\\Users\\User\\AppData\\Local\\Programs\\Canva\\Canva.exe\" --start-availability-check-agent",
+      "resolved_paths": [
+        "C:\\Users\\User\\AppData\\Local\\Programs\\Canva\\Canva.exe"
+      ],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "Discord",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "\"C:\\Users\\User\\AppData\\Local\\Discord\\Update.exe\" --processStart Discord.exe",
+      "resolved_paths": [
+        "C:\\Users\\User\\AppData\\Local\\Discord\\Update.exe"
+      ],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "MicrosoftEdgeAutoLaunch_C46CFC0629905CC775E70B50EA8A519C",
+      "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" --no-startup-window --win-session-start",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+      ],
+      "context": {}
+    },
+    {
+      "category": "registry_run",
+      "name": "SecurityHealth",
+      "location": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+      "command": "%windir%\\system32\\SecurityHealthSystray.exe",
+      "resolved_paths": [],
+      "context": {}
+    }
+  ],
+  "scheduled_tasks": [
+    {
+      "category": "task",
+      "name": "OneDrive Per-Machine Standalone Update Task",
+      "location": "\\OneDrive Per-Machine Standalone Update Task",
+      "command": "C:\\Program Files\\Microsoft OneDrive\\OneDriveStandaloneUpdater.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "OneDrive Reporting Task-S-1-5-21-1773318142-2944246992-2439877177-1001",
+      "location": "\\OneDrive Reporting Task-S-1-5-21-1773318142-2944246992-2439877177-1001",
+      "command": "C:\\Program Files\\Microsoft OneDrive\\OneDriveStandaloneUpdater.exe /reporting",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "OneDrive Startup Task-S-1-5-21-1773318142-2944246992-2439877177-1001",
+      "location": "\\OneDrive Startup Task-S-1-5-21-1773318142-2944246992-2439877177-1001",
+      "command": "C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\OneDriveLauncher.exe /startInstances",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ZoomUpdateTaskUser-S-1-5-21-1773318142-2944246992-2439877177-1001",
+      "location": "\\ZoomUpdateTaskUser-S-1-5-21-1773318142-2944246992-2439877177-1001",
+      "command": "\"C:\\Users\\User\\AppData\\Roaming\\Zoom\\bin\\Zoom.exe\" --action=UpdateSchedule",
+      "resolved_paths": [
+        "C:\\Users\\User\\AppData\\Roaming\\Zoom\\bin\\Zoom.exe"
+      ],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Office Automatic Updates 2.0",
+      "location": "\\Microsoft\\Office\\Office Automatic Updates 2.0",
+      "command": "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeC2RClient.exe /frequentupdate SCHEDULEDTASK displaylevel=False",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskWeeklyTrigger | MSFT_TaskLogonTrigger | MSFT_TaskIdleTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Office ClickToRun Service Monitor",
+      "location": "\\Microsoft\\Office\\Office ClickToRun Service Monitor",
+      "command": "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeC2RClient.exe /WatchService",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Office Feature Updates",
+      "location": "\\Microsoft\\Office\\Office Feature Updates",
+      "command": "C:\\Program Files\\Microsoft Office\\root\\Office16\\sdxhelper.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger | MSFT_TaskDailyTrigger | MSFT_TaskDailyTrigger | MSFT_TaskDailyTrigger | MSFT_TaskDailyTrigger | MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Office Feature Updates Logon",
+      "location": "\\Microsoft\\Office\\Office Feature Updates Logon",
+      "command": "C:\\Program Files\\Microsoft Office\\root\\Office16\\sdxhelper.exe /onlogon",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskSessionStateChangeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": ".NET Framework NGEN v4.0.30319",
+      "location": "\\Microsoft\\Windows\\.NET Framework\\.NET Framework NGEN v4.0.30319",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": ".NET Framework NGEN v4.0.30319 64",
+      "location": "\\Microsoft\\Windows\\.NET Framework\\.NET Framework NGEN v4.0.30319 64",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": ".NET Framework NGEN v4.0.30319 64 Critical",
+      "location": "\\Microsoft\\Windows\\.NET Framework\\.NET Framework NGEN v4.0.30319 64 Critical",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskIdleTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": ".NET Framework NGEN v4.0.30319 Critical",
+      "location": "\\Microsoft\\Windows\\.NET Framework\\.NET Framework NGEN v4.0.30319 Critical",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskIdleTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "AD RMS Rights Policy Template Management (Automated)",
+      "location": "\\Microsoft\\Windows\\Active Directory Rights Management Services Client\\AD RMS Rights Policy Template Management (Automated)",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger | MSFT_TaskLogonTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "AD RMS Rights Policy Template Management (Manual)",
+      "location": "\\Microsoft\\Windows\\Active Directory Rights Management Services Client\\AD RMS Rights Policy Template Management (Manual)",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "PolicyConverter",
+      "location": "\\Microsoft\\Windows\\AppID\\PolicyConverter",
+      "command": "%windir%\\system32\\appidpolicyconverter.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "VerifiedPublisherCertStoreCheck",
+      "location": "\\Microsoft\\Windows\\AppID\\VerifiedPublisherCertStoreCheck",
+      "command": "%windir%\\system32\\appidcertstorecheck.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MareBackup",
+      "location": "\\Microsoft\\Windows\\Application Experience\\MareBackup",
+      "command": "%windir%\\system32\\compattelrunner.exe -m:aeinv.dll -f:UpdateSoftwareInventoryW invsvc | %windir%\\system32\\compattelrunner.exe -m:appraiser.dll -f:DoScheduledTelemetryRun | %windir%\\system32\\compattelrunner.exe -m:aemarebackup.dll -f:BackupMareData",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Microsoft Compatibility Appraiser",
+      "location": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+      "command": "%windir%\\system32\\compattelrunner.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "PcaPatchDbTask",
+      "location": "\\Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+      "command": "%windir%\\system32\\rundll32.exe %windir%\\system32\\PcaSvc.dll,PcaPatchSdbTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "PcaWallpaperAppDetect",
+      "location": "\\Microsoft\\Windows\\Application Experience\\PcaWallpaperAppDetect",
+      "command": "%windir%\\system32\\rundll32.exe %windir%\\system32\\PcaSvc.dll,PcaWallpaperAppDetect",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ProgramDataUpdater",
+      "location": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+      "command": "%windir%\\system32\\compattelrunner.exe -maintenance",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "StartupAppTask",
+      "location": "\\Microsoft\\Windows\\Application Experience\\StartupAppTask",
+      "command": "%windir%\\system32\\rundll32.exe Startupscan.dll,SusRunTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "appuriverifierdaily",
+      "location": "\\Microsoft\\Windows\\ApplicationData\\appuriverifierdaily",
+      "command": "%windir%\\system32\\AppHostRegistrationVerifier.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "appuriverifierinstall",
+      "location": "\\Microsoft\\Windows\\ApplicationData\\appuriverifierinstall",
+      "command": "%windir%\\system32\\AppHostRegistrationVerifier.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "CleanupTemporaryState",
+      "location": "\\Microsoft\\Windows\\ApplicationData\\CleanupTemporaryState",
+      "command": "%windir%\\system32\\rundll32.exe Windows.Storage.ApplicationData.dll,CleanupTemporaryState",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "DsSvcCleanup",
+      "location": "\\Microsoft\\Windows\\ApplicationData\\DsSvcCleanup",
+      "command": "%windir%\\system32\\dstokenclean.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Backup",
+      "location": "\\Microsoft\\Windows\\AppListBackup\\Backup",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "BackupNonMaintenance",
+      "location": "\\Microsoft\\Windows\\AppListBackup\\BackupNonMaintenance",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Pre-staged app cleanup",
+      "location": "\\Microsoft\\Windows\\AppxDeploymentClient\\Pre-staged app cleanup",
+      "command": "%windir%\\system32\\rundll32.exe %windir%\\system32\\AppxDeploymentClient.dll,AppxPreStageCleanupRunTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Proxy",
+      "location": "\\Microsoft\\Windows\\Autochk\\Proxy",
+      "command": "%windir%\\system32\\rundll32.exe /d acproxy.dll,PerformAutochkOperations",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "BitLocker Encrypt All Drives",
+      "location": "\\Microsoft\\Windows\\BitLocker\\BitLocker Encrypt All Drives",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "BitLocker MDM policy Refresh",
+      "location": "\\Microsoft\\Windows\\BitLocker\\BitLocker MDM policy Refresh",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UninstallDeviceTask",
+      "location": "\\Microsoft\\Windows\\Bluetooth\\UninstallDeviceTask",
+      "command": "BthUdTask.exe $(Arg0)",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "BgTaskRegistrationMaintenanceTask",
+      "location": "\\Microsoft\\Windows\\BrokerInfrastructure\\BgTaskRegistrationMaintenanceTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UserTask",
+      "location": "\\Microsoft\\Windows\\CertificateServicesClient\\UserTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskRegistrationTrigger | MSFT_TaskLogonTrigger | MSFT_TaskEventTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UserTask-Roam",
+      "location": "\\Microsoft\\Windows\\CertificateServicesClient\\UserTask-Roam",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskSessionStateChangeTrigger | MSFT_TaskSessionStateChangeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ProactiveScan",
+      "location": "\\Microsoft\\Windows\\Chkdsk\\ProactiveScan",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SyspartRepair",
+      "location": "\\Microsoft\\Windows\\Chkdsk\\SyspartRepair",
+      "command": "%windir%\\system32\\bcdboot.exe %windir% /sysrepair",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ClipESUConsumer",
+      "location": "\\Microsoft\\Windows\\Clip\\ClipESUConsumer",
+      "command": "%SystemRoot%\\system32\\ClipESUConsumer.exe -evaluateEligibility",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "CreateObjectTask",
+      "location": "\\Microsoft\\Windows\\CloudExperienceHost\\CreateObjectTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Backup",
+      "location": "\\Microsoft\\Windows\\CloudRestore\\Backup",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MicTray",
+      "location": "\\Microsoft\\Windows\\Conexant\\MicTray",
+      "command": "\"C:\\Windows\\System32\\MicTray64.exe\"",
+      "resolved_paths": [
+        "C:\\Windows\\System32\\MicTray64.exe"
+      ],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SA3",
+      "location": "\\Microsoft\\Windows\\Conexant\\SA3",
+      "command": "\"C:\\Program Files\\CONEXANT\\SA3\\HP-NB-AIO\\SACpl.exe\" /sa3 /nv:3.0+ /uid:HP-NB-AIO /s /dne",
+      "resolved_paths": [
+        "C:\\Program Files\\CONEXANT\\SA3\\HP-NB-AIO\\SACpl.exe"
+      ],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UnifiedConsentSyncTask",
+      "location": "\\Microsoft\\Windows\\ConsentUX\\UnifiedConsent\\UnifiedConsentSyncTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Consolidator",
+      "location": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+      "command": "%SystemRoot%\\System32\\wsqmcons.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UsbCeip",
+      "location": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Data Integrity Check And Scan",
+      "location": "\\Microsoft\\Windows\\Data Integrity Scan\\Data Integrity Check And Scan",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger | MSFT_TaskBootTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Data Integrity Scan",
+      "location": "\\Microsoft\\Windows\\Data Integrity Scan\\Data Integrity Scan",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Data Integrity Scan for Crash Recovery",
+      "location": "\\Microsoft\\Windows\\Data Integrity Scan\\Data Integrity Scan for Crash Recovery",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ScheduledDefrag",
+      "location": "\\Microsoft\\Windows\\Defrag\\ScheduledDefrag",
+      "command": "%windir%\\system32\\defrag.exe -c -h -o -$",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Device",
+      "location": "\\Microsoft\\Windows\\Device Information\\Device",
+      "command": "%windir%\\system32\\devicecensus.exe SystemCxt",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Device User",
+      "location": "\\Microsoft\\Windows\\Device Information\\Device User",
+      "command": "%windir%\\system32\\devicecensus.exe UserCxt",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RecommendedTroubleshootingScanner",
+      "location": "\\Microsoft\\Windows\\Diagnosis\\RecommendedTroubleshootingScanner",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Scheduled",
+      "location": "\\Microsoft\\Windows\\Diagnosis\\Scheduled",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "DirectXDatabaseUpdater",
+      "location": "\\Microsoft\\Windows\\DirectX\\DirectXDatabaseUpdater",
+      "command": "%windir%\\system32\\directxdatabaseupdater.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "DXGIAdapterCache",
+      "location": "\\Microsoft\\Windows\\DirectX\\DXGIAdapterCache",
+      "command": "%windir%\\system32\\dxgiadaptercache.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SilentCleanup",
+      "location": "\\Microsoft\\Windows\\DiskCleanup\\SilentCleanup",
+      "command": "%windir%\\system32\\cleanmgr.exe /autoclean /d %systemdrive%",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Microsoft-Windows-DiskDiagnosticDataCollector",
+      "location": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+      "command": "%windir%\\system32\\rundll32.exe dfdts.dll,DfdGetDefaultPolicyAndSMART",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Microsoft-Windows-DiskDiagnosticResolver",
+      "location": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticResolver",
+      "command": "%windir%\\system32\\DFDWiz.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Diagnostics",
+      "location": "\\Microsoft\\Windows\\DiskFootprint\\Diagnostics",
+      "command": "%windir%\\system32\\disksnapshot.exe -z",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "StorageSense",
+      "location": "\\Microsoft\\Windows\\DiskFootprint\\StorageSense",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "dusmtask",
+      "location": "\\Microsoft\\Windows\\DUSM\\dusmtask",
+      "command": "%SystemRoot%\\System32\\dusmtask.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "EDP App Launch Task",
+      "location": "\\Microsoft\\Windows\\EDP\\EDP App Launch Task",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "EDP Auth Task",
+      "location": "\\Microsoft\\Windows\\EDP\\EDP Auth Task",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "EDP Inaccessible Credentials Task",
+      "location": "\\Microsoft\\Windows\\EDP\\EDP Inaccessible Credentials Task",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "StorageCardEncryption Task",
+      "location": "\\Microsoft\\Windows\\EDP\\StorageCardEncryption Task",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ExploitGuard MDM policy Refresh",
+      "location": "\\Microsoft\\Windows\\ExploitGuard\\ExploitGuard MDM policy Refresh",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskBootTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "DmClient",
+      "location": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+      "command": "%windir%\\system32\\dmclient.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "DmClientOnScenarioDownload",
+      "location": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
+      "command": "%windir%\\system32\\dmclient.exe utcwnf",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Property Definition Sync",
+      "location": "\\Microsoft\\Windows\\File Classification Infrastructure\\Property Definition Sync",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "File History (maintenance mode)",
+      "location": "\\Microsoft\\Windows\\FileHistory\\File History (maintenance mode)",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ReconcileFeatures",
+      "location": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\ReconcileFeatures",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UsageDataFlushing",
+      "location": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataFlushing",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UsageDataReporting",
+      "location": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataReporting",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RefreshCache",
+      "location": "\\Microsoft\\Windows\\Flighting\\OneSettings\\RefreshCache",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "LocalUserSyncDataAvailable",
+      "location": "\\Microsoft\\Windows\\Input\\LocalUserSyncDataAvailable",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MouseSyncDataAvailable",
+      "location": "\\Microsoft\\Windows\\Input\\MouseSyncDataAvailable",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "PenSyncDataAvailable",
+      "location": "\\Microsoft\\Windows\\Input\\PenSyncDataAvailable",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "TouchpadSyncDataAvailable",
+      "location": "\\Microsoft\\Windows\\Input\\TouchpadSyncDataAvailable",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ScanForUpdates",
+      "location": "\\Microsoft\\Windows\\InstallService\\ScanForUpdates",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger | MSFT_TaskTrigger | MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ScanForUpdatesAsUser",
+      "location": "\\Microsoft\\Windows\\InstallService\\ScanForUpdatesAsUser",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WakeUpAndContinueUpdates",
+      "location": "\\Microsoft\\Windows\\InstallService\\WakeUpAndContinueUpdates",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WakeUpAndScanForUpdates",
+      "location": "\\Microsoft\\Windows\\InstallService\\WakeUpAndScanForUpdates",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Synchronize Language Settings",
+      "location": "\\Microsoft\\Windows\\International\\Synchronize Language Settings",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Installation",
+      "location": "\\Microsoft\\Windows\\LanguageComponentsInstaller\\Installation",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskIdleTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ReconcileLanguageResources",
+      "location": "\\Microsoft\\Windows\\LanguageComponentsInstaller\\ReconcileLanguageResources",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Notifications",
+      "location": "\\Microsoft\\Windows\\Location\\Notifications",
+      "command": "%windir%\\System32\\LocationNotificationWindows.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WindowsActionDialog",
+      "location": "\\Microsoft\\Windows\\Location\\WindowsActionDialog",
+      "command": "%windir%\\System32\\WindowsActionDialog.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WinSAT",
+      "location": "\\Microsoft\\Windows\\Maintenance\\WinSAT",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "DetectHardwareChange",
+      "location": "\\Microsoft\\Windows\\Management\\Autopilot\\DetectHardwareChange",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RemediateHardwareChange",
+      "location": "\\Microsoft\\Windows\\Management\\Autopilot\\RemediateHardwareChange",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Cellular",
+      "location": "\\Microsoft\\Windows\\Management\\Provisioning\\Cellular",
+      "command": "%windir%\\system32\\ProvTool.exe /turn 7 /source CellStateChangeTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Logon",
+      "location": "\\Microsoft\\Windows\\Management\\Provisioning\\Logon",
+      "command": "%windir%\\system32\\ProvTool.exe /turn 5 /source LogonIdleTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Retry",
+      "location": "\\Microsoft\\Windows\\Management\\Provisioning\\Retry",
+      "command": "%windir%\\system32\\ProvTool.exe /turn 5 /source ProvRetryTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RunOnReboot",
+      "location": "\\Microsoft\\Windows\\Management\\Provisioning\\RunOnReboot",
+      "command": "%windir%\\system32\\ProvTool.exe /turn 5 /source ContinueSessionTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MapsToastTask",
+      "location": "\\Microsoft\\Windows\\Maps\\MapsToastTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MapsUpdateTask",
+      "location": "\\Microsoft\\Windows\\Maps\\MapsUpdateTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ProcessMemoryDiagnosticEvents",
+      "location": "\\Microsoft\\Windows\\MemoryDiagnostic\\ProcessMemoryDiagnosticEvents",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskEventTrigger | MSFT_TaskEventTrigger | MSFT_TaskEventTrigger | MSFT_TaskEventTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RunFullMemoryDiagnostic",
+      "location": "\\Microsoft\\Windows\\MemoryDiagnostic\\RunFullMemoryDiagnostic",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MNO Metadata Parser",
+      "location": "\\Microsoft\\Windows\\Mobile Broadband Accounts\\MNO Metadata Parser",
+      "command": "%SystemRoot%\\System32\\MbaeParserTask.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskEventTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "LPRemove",
+      "location": "\\Microsoft\\Windows\\MUI\\LPRemove",
+      "command": "%windir%\\system32\\lpremove.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SystemSoundsService",
+      "location": "\\Microsoft\\Windows\\Multimedia\\SystemSoundsService",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Running"
+      }
+    },
+    {
+      "category": "task",
+      "name": "GatherNetworkInfo",
+      "location": "\\Microsoft\\Windows\\NetTrace\\GatherNetworkInfo",
+      "command": "%windir%\\system32\\gatherNetworkInfo.vbs",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WiFiTask",
+      "location": "\\Microsoft\\Windows\\NlaSvc\\WiFiTask",
+      "command": "%SystemRoot%\\System32\\WiFiTask.exe nla",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Background Synchronization",
+      "location": "\\Microsoft\\Windows\\Offline Files\\Background Synchronization",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Logon Synchronization",
+      "location": "\\Microsoft\\Windows\\Offline Files\\Logon Synchronization",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Device Install Group Policy",
+      "location": "\\Microsoft\\Windows\\Plug and Play\\Device Install Group Policy",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Device Install Reboot Required",
+      "location": "\\Microsoft\\Windows\\Plug and Play\\Device Install Reboot Required",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Sysprep Generalize Drivers",
+      "location": "\\Microsoft\\Windows\\Plug and Play\\Sysprep Generalize Drivers",
+      "command": "%SystemRoot%\\System32\\drvinst.exe 6",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "AnalyzeSystem",
+      "location": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "EduPrintProv",
+      "location": "\\Microsoft\\Windows\\Printing\\EduPrintProv",
+      "command": "%windir%\\system32\\eduprintprov.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "PrinterCleanupTask",
+      "location": "\\Microsoft\\Windows\\Printing\\PrinterCleanupTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "VerifyWinRE",
+      "location": "\\Microsoft\\Windows\\RecoveryEnvironment\\VerifyWinRE",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RegIdleBackup",
+      "location": "\\Microsoft\\Windows\\Registry\\RegIdleBackup",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "StartComponentCleanup",
+      "location": "\\Microsoft\\Windows\\Servicing\\StartComponentCleanup",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "BackgroundUploadTask",
+      "location": "\\Microsoft\\Windows\\SettingSync\\BackgroundUploadTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "NetworkStateChangeTask",
+      "location": "\\Microsoft\\Windows\\SettingSync\\NetworkStateChangeTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Running"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Account Cleanup",
+      "location": "\\Microsoft\\Windows\\SharedPC\\Account Cleanup",
+      "command": "%windir%\\System32\\rundll32.exe %windir%\\System32\\Windows.SharedPC.AccountManager.dll,StartMaintenance",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "CreateObjectTask",
+      "location": "\\Microsoft\\Windows\\Shell\\CreateObjectTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "FamilySafetyMonitor",
+      "location": "\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor",
+      "command": "%windir%\\System32\\wpcmon.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "FamilySafetyRefreshTask",
+      "location": "\\Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "IndexerAutomaticMaintenance",
+      "location": "\\Microsoft\\Windows\\Shell\\IndexerAutomaticMaintenance",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ThemesSyncedImageDownload",
+      "location": "\\Microsoft\\Windows\\Shell\\ThemesSyncedImageDownload",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SvcRestartTaskLogon",
+      "location": "\\Microsoft\\Windows\\SoftwareProtectionPlatform\\SvcRestartTaskLogon",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SvcTrigger",
+      "location": "\\Microsoft\\Windows\\SoftwareProtectionPlatform\\SvcTrigger",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SpaceAgentTask",
+      "location": "\\Microsoft\\Windows\\SpacePort\\SpaceAgentTask",
+      "command": "%windir%\\system32\\SpaceAgent.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SpaceManagerTask",
+      "location": "\\Microsoft\\Windows\\SpacePort\\SpaceManagerTask",
+      "command": "%windir%\\system32\\spaceman.exe /Work",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MaintenanceTasks",
+      "location": "\\Microsoft\\Windows\\StateRepository\\MaintenanceTasks",
+      "command": "%windir%\\system32\\rundll32.exe %windir%\\system32\\Windows.StateRepositoryClient.dll,StateRepositoryDoMaintenanceTasks",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Storage Tiers Management Initialization",
+      "location": "\\Microsoft\\Windows\\Storage Tiers Management\\Storage Tiers Management Initialization",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Storage Tiers Optimization",
+      "location": "\\Microsoft\\Windows\\Storage Tiers Management\\Storage Tiers Optimization",
+      "command": "%windir%\\system32\\defrag.exe -c -h -g -# -m 8 -i 13500",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "EnableLicenseAcquisition",
+      "location": "\\Microsoft\\Windows\\Subscription\\EnableLicenseAcquisition",
+      "command": "%SystemRoot%\\system32\\ClipRenew.exe -e",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskEventTrigger | MSFT_TaskEventTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "LicenseAcquisition",
+      "location": "\\Microsoft\\Windows\\Subscription\\LicenseAcquisition",
+      "command": "%SystemRoot%\\system32\\ClipRenew.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger | MSFT_TaskRegistrationTrigger | MSFT_TaskTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "HybridDriveCachePrepopulate",
+      "location": "\\Microsoft\\Windows\\Sysmain\\HybridDriveCachePrepopulate",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "HybridDriveCacheRebalance",
+      "location": "\\Microsoft\\Windows\\Sysmain\\HybridDriveCacheRebalance",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ResPriStaticDbSync",
+      "location": "\\Microsoft\\Windows\\Sysmain\\ResPriStaticDbSync",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WsSwapAssessmentTask",
+      "location": "\\Microsoft\\Windows\\Sysmain\\WsSwapAssessmentTask",
+      "command": "%windir%\\system32\\rundll32.exe sysmain.dll,PfSvWsSwapAssessmentTask",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SR",
+      "location": "\\Microsoft\\Windows\\SystemRestore\\SR",
+      "command": "%windir%\\system32\\srtasks.exe ExecuteScheduledSPPCreation",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Interactive",
+      "location": "\\Microsoft\\Windows\\Task Manager\\Interactive",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MsCtfMonitor",
+      "location": "\\Microsoft\\Windows\\TextServicesFramework\\MsCtfMonitor",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ForceSynchronizeTime",
+      "location": "\\Microsoft\\Windows\\Time Synchronization\\ForceSynchronizeTime",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SynchronizeTime",
+      "location": "\\Microsoft\\Windows\\Time Synchronization\\SynchronizeTime",
+      "command": "%windir%\\system32\\sc.exe start w32time task_started",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "SynchronizeTimeZone",
+      "location": "\\Microsoft\\Windows\\Time Zone\\SynchronizeTimeZone",
+      "command": "%windir%\\system32\\tzsync.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "RunUpdateNotificationMgr",
+      "location": "\\Microsoft\\Windows\\UNP\\RunUpdateNotificationMgr",
+      "command": "%windir%\\System32\\UNP\\UpdateNotificationMgr.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger | MSFT_TaskRegistrationTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UPnPHostConfig",
+      "location": "\\Microsoft\\Windows\\UPnP\\UPnPHostConfig",
+      "command": "sc.exe config upnphost start= auto",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Usb-Notifications",
+      "location": "\\Microsoft\\Windows\\USB\\Usb-Notifications",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "MaintenanceWork",
+      "location": "\\Microsoft\\Windows\\WaaSMedic\\MaintenanceWork",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "WiFiTask",
+      "location": "\\Microsoft\\Windows\\WCM\\WiFiTask",
+      "command": "%SystemRoot%\\System32\\WiFiTask.exe",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "ResolutionHost",
+      "location": "\\Microsoft\\Windows\\WDI\\ResolutionHost",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Windows Defender Cache Maintenance",
+      "location": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance",
+      "command": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpCmdRun.exe -IdleTask -TaskName WdCacheMaintenance",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Windows Defender Cleanup",
+      "location": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
+      "command": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpCmdRun.exe -IdleTask -TaskName WdCleanup",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Windows Defender Scheduled Scan",
+      "location": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan",
+      "command": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpCmdRun.exe Scan -ScheduleJob -ScanTrigger 55 -IdleScheduledJob",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Windows Defender Verification",
+      "location": "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Verification",
+      "command": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpCmdRun.exe -IdleTask -TaskName WdVerification",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "QueueReporting",
+      "location": "\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+      "command": "%windir%\\system32\\wermgr.exe -upload",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskBootTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "BfeOnServiceStartTypeChange",
+      "location": "\\Microsoft\\Windows\\Windows Filtering Platform\\BfeOnServiceStartTypeChange",
+      "command": "%windir%\\system32\\rundll32.exe bfe.dll,BfeOnServiceStartTypeChange",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskEventTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "UpdateLibrary",
+      "location": "\\Microsoft\\Windows\\Windows Media Sharing\\UpdateLibrary",
+      "command": "\"%ProgramFiles%\\Windows Media Player\\wmpnscfg.exe\"",
+      "resolved_paths": [
+        "%ProgramFiles%\\Windows Media Player\\wmpnscfg.exe"
+      ],
+      "context": {
+        "triggers": "MSFT_TaskEventTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Calibration Loader",
+      "location": "\\Microsoft\\Windows\\WindowsColorSystem\\Calibration Loader",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskSessionStateChangeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Scheduled Start",
+      "location": "\\Microsoft\\Windows\\WindowsUpdate\\Scheduled Start",
+      "command": "C:\\WINDOWS\\system32\\sc.exe start wuauserv",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\sc.exe"
+      ],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger | MSFT_TaskSessionStateChangeTrigger | MSFT_TaskSessionStateChangeTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "CacheTask",
+      "location": "\\Microsoft\\Windows\\Wininet\\CacheTask",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Running"
+      }
+    },
+    {
+      "category": "task",
+      "name": "CDSSync",
+      "location": "\\Microsoft\\Windows\\WlanSvc\\CDSSync",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Work Folders Logon Synchronization",
+      "location": "\\Microsoft\\Windows\\Work Folders\\Work Folders Logon Synchronization",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Work Folders Maintenance Work",
+      "location": "\\Microsoft\\Windows\\Work Folders\\Work Folders Maintenance Work",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Automatic-Device-Join",
+      "location": "\\Microsoft\\Windows\\Workplace Join\\Automatic-Device-Join",
+      "command": "%SystemRoot%\\System32\\dsregcmd.exe $(Arg0) $(Arg1) $(Arg2)",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskEventTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Device-Sync",
+      "location": "\\Microsoft\\Windows\\Workplace Join\\Device-Sync",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Recovery-Check",
+      "location": "\\Microsoft\\Windows\\Workplace Join\\Recovery-Check",
+      "command": "%SystemRoot%\\System32\\dsregcmd.exe /checkrecovery",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskLogonTrigger | MSFT_TaskSessionStateChangeTrigger",
+        "status": "Disabled"
+      }
+    },
+    {
+      "category": "task",
+      "name": "NotificationTask",
+      "location": "\\Microsoft\\Windows\\WwanSvc\\NotificationTask",
+      "command": "%SystemRoot%\\System32\\WiFiTask.exe wwan",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "OobeDiscovery",
+      "location": "\\Microsoft\\Windows\\WwanSvc\\OobeDiscovery",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTrigger | MSFT_TaskTrigger | MSFT_TaskTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "XblGameSaveTask",
+      "location": "\\Microsoft\\XblGameSave\\XblGameSaveTask",
+      "command": "%windir%\\System32\\XblGameSaveTask.exe standby",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskIdleTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Firefox Background Update S-1-5-21-1773318142-2944246992-2439877177-1001 308046B0AF4A39CB",
+      "location": "\\Mozilla\\Firefox Background Update S-1-5-21-1773318142-2944246992-2439877177-1001 308046B0AF4A39CB",
+      "command": "C:\\Program Files\\Mozilla Firefox\\firefox.exe --MOZ_LOG sync,prependheader,timestamp,append,maxsize:1,Dump:5 --MOZ_LOG_FILE C:\\ProgramData\\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38\\updates\\308046B0AF4A39CB\\backgroundupdate.moz_log --backgroundtask backgroundupdate",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskTimeTrigger",
+        "status": "Ready"
+      }
+    },
+    {
+      "category": "task",
+      "name": "Firefox Default Browser Agent 308046B0AF4A39CB",
+      "location": "\\Mozilla\\Firefox Default Browser Agent 308046B0AF4A39CB",
+      "command": "C:\\Program Files\\Mozilla Firefox\\default-browser-agent.exe do-task \"308046B0AF4A39CB\"",
+      "resolved_paths": [],
+      "context": {
+        "triggers": "MSFT_TaskDailyTrigger",
+        "status": "Ready"
+      }
+    }
+  ],
+  "services": [
+    {
+      "category": "service",
+      "name": "AdobeARMservice",
+      "location": "Adobe Acrobat Update Service",
+      "command": "\"C:\\Program Files (x86)\\Common Files\\Adobe\\ARM\\1.0\\armsvc.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Common Files\\Adobe\\ARM\\1.0\\armsvc.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AJRouter",
+      "location": "AllJoyn Router Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ALG",
+      "location": "Application Layer Gateway Service",
+      "command": "C:\\WINDOWS\\System32\\alg.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\alg.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AppIDSvc",
+      "location": "Application Identity",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Appinfo",
+      "location": "Application Information",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AppMgmt",
+      "location": "Application Management",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AppReadiness",
+      "location": "App Readiness",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k AppReadiness -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AppVClient",
+      "location": "Microsoft App-V Client",
+      "command": "C:\\WINDOWS\\system32\\AppVClient.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\AppVClient.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AppXSvc",
+      "location": "AppX Deployment Service (AppXSVC)",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k wsappx -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AssignedAccessManagerSvc",
+      "location": "AssignedAccessManager Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k AssignedAccessManagerSvc",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AudioEndpointBuilder",
+      "location": "Windows Audio Endpoint Builder",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Audiosrv",
+      "location": "Windows Audio",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "autotimesvc",
+      "location": "Cellular Time",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k autoTimeSvc",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AxInstSV",
+      "location": "ActiveX Installer (AxInstSV)",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k AxInstSVGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BDESVC",
+      "location": "BitLocker Drive Encryption Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BFE",
+      "location": "Base Filtering Engine",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNoNetworkFirewall -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BITS",
+      "location": "Background Intelligent Transfer Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "brave",
+      "location": "Brave Update Service (brave)",
+      "command": "\"C:\\Program Files (x86)\\BraveSoftware\\Update\\BraveUpdate.exe\" /svc",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\BraveSoftware\\Update\\BraveUpdate.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BraveElevationService",
+      "location": "Brave Elevation Service (BraveElevationService)",
+      "command": "\"C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\145.1.87.190\\elevation_service.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\145.1.87.190\\elevation_service.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "bravem",
+      "location": "Brave Update Service (bravem)",
+      "command": "\"C:\\Program Files (x86)\\BraveSoftware\\Update\\BraveUpdate.exe\" /medsvc",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\BraveSoftware\\Update\\BraveUpdate.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BrokerInfrastructure",
+      "location": "Background Tasks Infrastructure Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DcomLaunch -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BTAGService",
+      "location": "Bluetooth Audio Gateway Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BthAvctpSvc",
+      "location": "AVCTP service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "bthserv",
+      "location": "Bluetooth Support Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "camsvc",
+      "location": "Capability Access Manager Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k appmodel -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CDPSvc",
+      "location": "Connected Devices Platform Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CertPropSvc",
+      "location": "Certificate Propagation",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ClickToRunSvc",
+      "location": "Microsoft Office Click-to-Run Service",
+      "command": "\"C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeClickToRun.exe\" /service",
+      "resolved_paths": [
+        "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeClickToRun.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ClipSVC",
+      "location": "Client License Service (ClipSVC)",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k wsappx -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "cloudidsvc",
+      "location": "Microsoft Cloud Identity Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k CloudIdServiceGroup -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "COMSysApp",
+      "location": "COM+ System Application",
+      "command": "C:\\WINDOWS\\system32\\dllhost.exe /Processid:{02D4B3F1-FD88-11D1-960D-00805FC79235}",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\dllhost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CoreMessagingRegistrar",
+      "location": "CoreMessaging",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNoNetwork -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "cphs",
+      "location": "Intel(R) Content Protection HECI Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_51f685305808e3a5\\IntelCpHeciSvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_51f685305808e3a5\\IntelCpHeciSvc.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "cplspcon",
+      "location": "Intel(R) Content Protection HDCP Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_51f685305808e3a5\\IntelCpHDCPSvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_51f685305808e3a5\\IntelCpHDCPSvc.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CryptSvc",
+      "location": "Cryptographic Services",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CscService",
+      "location": "Offline Files",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CxMonSvc",
+      "location": "CxMonSvc",
+      "command": "\"C:\\WINDOWS\\CxSvc\\CxMonSvc.exe\"",
+      "resolved_paths": [
+        "C:\\WINDOWS\\CxSvc\\CxMonSvc.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CxUtilSvc",
+      "location": "CxUtilSvc",
+      "command": "\"C:\\WINDOWS\\CxSvc\\CxUtilSvc.exe\"",
+      "resolved_paths": [
+        "C:\\WINDOWS\\CxSvc\\CxUtilSvc.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DcomLaunch",
+      "location": "DCOM Server Process Launcher",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DcomLaunch -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "dcsvc",
+      "location": "Declared Configuration(DC) service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "defragsvc",
+      "location": "Optimise drives",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k defragsvc",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DeviceAssociationService",
+      "location": "Device Association Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DeviceInstall",
+      "location": "Device Install Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DcomLaunch -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DevQueryBroker",
+      "location": "DevQuery Background Discovery Broker",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Dhcp",
+      "location": "DHCP Client",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "diagnosticshub.standardcollector.service",
+      "location": "Microsoft (R) Diagnostics Hub Standard Collector Service",
+      "command": "C:\\WINDOWS\\system32\\DiagSvcs\\DiagnosticsHub.StandardCollector.Service.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\DiagSvcs\\DiagnosticsHub.StandardCollector.Service.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "diagsvc",
+      "location": "Diagnostic Execution Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k diagnostics",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DiagTrack",
+      "location": "Connected User Experiences and Telemetry",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k utcsvc -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DialogBlockingService",
+      "location": "DialogBlockingService",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DialogBlockingService",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DiscordSystemHelper",
+      "location": "Discord System Helper",
+      "command": "\"C:\\Program Files\\Common Files\\Discord\\Discord\\DiscordSystemHelper.exe\" service",
+      "resolved_paths": [
+        "C:\\Program Files\\Common Files\\Discord\\Discord\\DiscordSystemHelper.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DispBrokerDesktopSvc",
+      "location": "Display Policy Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DisplayEnhancementService",
+      "location": "Display Enhancement Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DmEnrollmentSvc",
+      "location": "Device Management Enrollment Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "dmwappushservice",
+      "location": "Device Management Wireless Application Protocol (WAP) Push message Routing Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Dnscache",
+      "location": "DNS Client",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DoSvc",
+      "location": "Delivery Optimization",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "dot3svc",
+      "location": "Wired AutoConfig",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DPS",
+      "location": "Diagnostic Policy Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNoNetwork -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DsmSvc",
+      "location": "Device Setup Manager",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DsSvc",
+      "location": "Data Sharing Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DusmSvc",
+      "location": "Data Usage",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Eaphost",
+      "location": "Extensible Authentication Protocol",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "edgeupdate",
+      "location": "Microsoft Edge Update Service (edgeupdate)",
+      "command": "\"C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe\" /svc",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "edgeupdatem",
+      "location": "Microsoft Edge Update Service (edgeupdatem)",
+      "command": "\"C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe\" /medsvc",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "EFS",
+      "location": "Encrypting File System (EFS)",
+      "command": "C:\\WINDOWS\\System32\\lsass.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\lsass.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "egGetSvc",
+      "location": "egGetSvc",
+      "command": "\"C:\\Program Files (x86)\\EagleGet\\EGMonitor.exe\" /svc",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\EagleGet\\EGMonitor.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "embeddedmode",
+      "location": "Embedded Mode",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "EntAppSvc",
+      "location": "Enterprise App Management Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k appmodel -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "EventLog",
+      "location": "Windows Event Log",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "EventSystem",
+      "location": "COM+ Event System",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Fax",
+      "location": "Fax",
+      "command": "C:\\WINDOWS\\system32\\fxssvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\fxssvc.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "fdPHost",
+      "location": "Function Discovery Provider Host",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "FDResPub",
+      "location": "Function Discovery Resource Publication",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "fhsvc",
+      "location": "File History Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "FileSyncHelper",
+      "location": "FileSyncHelper",
+      "command": "\"C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\FileSyncHelper.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\FileSyncHelper.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "FontCache",
+      "location": "Windows Font Cache Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "FontCache3.0.0.0",
+      "location": "Windows Presentation Foundation Font Cache 3.0.0.0",
+      "command": "C:\\WINDOWS\\Microsoft.Net\\Framework64\\v3.0\\WPF\\PresentationFontCache.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\Microsoft.Net\\Framework64\\v3.0\\WPF\\PresentationFontCache.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "fpCsEvtSvc",
+      "location": "fpCsEvtSvc",
+      "command": "C:\\WINDOWS\\System32\\fpCSEvtSvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\fpCSEvtSvc.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "FrameServer",
+      "location": "Windows Camera Frame Server",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k Camera",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "GameInputSvc",
+      "location": "GameInput Service",
+      "command": "C:\\WINDOWS\\System32\\GameInputSvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\GameInputSvc.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "GoogleChromeElevationService",
+      "location": "Google Chrome Elevation Service (GoogleChromeElevationService)",
+      "command": "\"C:\\Program Files\\Google\\Chrome\\Application\\145.0.7632.116\\elevation_service.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Google\\Chrome\\Application\\145.0.7632.116\\elevation_service.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "GoogleUpdaterInternalService144.0.7547.0",
+      "location": "Google updater internal service (GoogleUpdaterInternalService144.0.7547.0)",
+      "command": "\"C:\\Program Files (x86)\\Google\\GoogleUpdater\\144.0.7547.0\\updater.exe\" --system --windows-service --service=update-internal",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Google\\GoogleUpdater\\144.0.7547.0\\updater.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "GoogleUpdaterService144.0.7547.0",
+      "location": "Google updater service (GoogleUpdaterService144.0.7547.0)",
+      "command": "\"C:\\Program Files (x86)\\Google\\GoogleUpdater\\144.0.7547.0\\updater.exe\" --system --windows-service --service=update",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Google\\GoogleUpdater\\144.0.7547.0\\updater.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "gpsvc",
+      "location": "Group Policy Client",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "GraphicsPerfSvc",
+      "location": "GraphicsPerfSvc",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k GraphicsPerfSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "hidserv",
+      "location": "Human Interface Device Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "HotKeyServiceUWP",
+      "location": "HP Hotkey UWP Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\HotKeyServiceUWP.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\HotKeyServiceUWP.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "HPAudioAnalytics",
+      "location": "HP Audio Analytics Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\HPAudioAnalytics.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\HPAudioAnalytics.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "HvHost",
+      "location": "HV Host Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ibtsiva",
+      "location": "Intel Bluetooth Service",
+      "command": "C:\\WINDOWS\\System32\\ibtsiva",
+      "resolved_paths": [],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "icssvc",
+      "location": "Windows Mobile Hotspot Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "igccservice",
+      "location": "Intel(R) Graphics Command Center Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\igcc_dch.inf_amd64_c2ac023763d5d3ad\\OneApp.IGCC.WinService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\igcc_dch.inf_amd64_c2ac023763d5d3ad\\OneApp.IGCC.WinService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "igfxCUIService2.0.0.0",
+      "location": "Intel(R) HD Graphics Control Panel Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\cui_dch.inf_amd64_38cfab2b652e4701\\igfxCUIService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\cui_dch.inf_amd64_38cfab2b652e4701\\igfxCUIService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "IKEEXT",
+      "location": "IKE and AuthIP IPsec Keying Modules",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "InstallService",
+      "location": "Microsoft Store Install Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "IntelAudioService",
+      "location": "Intel(R) Audio Service",
+      "command": "\"C:\\WINDOWS\\system32\\cAVS\\Intel(R) Audio Service\\IntelAudioService.exe\"",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\cAVS\\Intel(R) Audio Service\\IntelAudioService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "iphlpsvc",
+      "location": "IP Helper",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetSvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "IpxlatCfgSvc",
+      "location": "IP Translation Configuration Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "KeyIso",
+      "location": "CNG Key Isolation",
+      "command": "C:\\WINDOWS\\system32\\lsass.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\lsass.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "KtmRm",
+      "location": "KtmRm for Distributed Transaction Coordinator",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "LanmanServer",
+      "location": "Server",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "LanmanWorkstation",
+      "location": "Workstation",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "LanWlanWwanSwitchingServiceUWP",
+      "location": "HP LAN/WLAN/WWAN Switching UWP Service",
+      "command": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\LanWlanWwanSwitchingServiceUWP.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\LanWlanWwanSwitchingServiceUWP.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "lfsvc",
+      "location": "Geolocation Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "LicenseManager",
+      "location": "Windows License Manager Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "lltdsvc",
+      "location": "Link-Layer Topology Discovery Mapper",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "lmhosts",
+      "location": "TCP/IP NetBIOS Helper",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "LSM",
+      "location": "LSM",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "start_mode": "Unknown",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "LxpSvc",
+      "location": "Language Experience Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MapsBroker",
+      "location": "Downloaded Maps Manager",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MBAMService",
+      "location": "Malwarebytes Service",
+      "command": "\"C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBAMService.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBAMService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MBVpnTunnelService",
+      "location": "MBVpnTunnelService",
+      "command": "\"C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBVpnTunnelService.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBVpnTunnelService.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "McpManagementService",
+      "location": "McpManagementService",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k McpManagementServiceGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MDCoreSvc",
+      "location": "MDCoreSvc",
+      "command": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpDefenderCoreService.exe\"",
+      "resolved_paths": [
+        "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpDefenderCoreService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MicrosoftEdgeElevationService",
+      "location": "Microsoft Edge Elevation Service (MicrosoftEdgeElevationService)",
+      "command": "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\145.0.3800.70\\elevation_service.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\145.0.3800.70\\elevation_service.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MixedRealityOpenXRSvc",
+      "location": "Windows Mixed Reality OpenXR Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MozillaMaintenance",
+      "location": "Mozilla Maintenance Service",
+      "command": "\"C:\\Program Files (x86)\\Mozilla Maintenance Service\\maintenanceservice.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Mozilla Maintenance Service\\maintenanceservice.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "mpssvc",
+      "location": "Windows Defender Firewall",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNoNetworkFirewall -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MSDTC",
+      "location": "Distributed Transaction Coordinator",
+      "command": "C:\\WINDOWS\\System32\\msdtc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\msdtc.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MSiSCSI",
+      "location": "Microsoft iSCSI Initiator Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "msiserver",
+      "location": "Windows Installer",
+      "command": "C:\\WINDOWS\\system32\\msiexec.exe /V",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\msiexec.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MsKeyboardFilter",
+      "location": "Microsoft Keyboard Filter",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NaturalAuthentication",
+      "location": "Natural Authentication",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NcaSvc",
+      "location": "Network Connectivity Assistant",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetSvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NcbService",
+      "location": "Network Connection Broker",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NcdAutoSetup",
+      "location": "Network Connected Devices Auto-Setup",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNoNetwork -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Netlogon",
+      "location": "Netlogon",
+      "command": "C:\\WINDOWS\\system32\\lsass.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\lsass.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Netman",
+      "location": "Network Connections",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "netprofm",
+      "location": "Network List Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NetSetupSvc",
+      "location": "NetSetupSvc",
+      "command": "",
+      "resolved_paths": [],
+      "context": {
+        "start_mode": "Unknown",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NetTcpPortSharing",
+      "location": "Net.Tcp Port Sharing Service",
+      "command": "C:\\WINDOWS\\Microsoft.NET\\Framework64\\v4.0.30319\\SMSvcHost.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\Microsoft.NET\\Framework64\\v4.0.30319\\SMSvcHost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NgcCtnrSvc",
+      "location": "Microsoft Passport Container",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NgcSvc",
+      "location": "Microsoft Passport",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "NlaSvc",
+      "location": "Network Location Awareness",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "nsi",
+      "location": "Network Store Interface Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "OneDrive Updater Service",
+      "location": "OneDrive Updater Service",
+      "command": "\"C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\OneDriveUpdaterService.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\OneDriveUpdaterService.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "p2pimsvc",
+      "location": "Peer Networking Identity Manager",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServicePeerNet",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "p2psvc",
+      "location": "Peer Networking Grouping",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServicePeerNet",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PcaSvc",
+      "location": "Program Compatibility Assistant Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PeerDistSvc",
+      "location": "BranchCache",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k PeerDist",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "perceptionsimulation",
+      "location": "Windows Perception Simulation Service",
+      "command": "C:\\WINDOWS\\system32\\PerceptionSimulation\\PerceptionSimulationService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\PerceptionSimulation\\PerceptionSimulationService.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PerfHost",
+      "location": "Performance Counter DLL Host",
+      "command": "C:\\WINDOWS\\SysWow64\\perfhost.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\SysWow64\\perfhost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PhoneSvc",
+      "location": "Phone Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "pla",
+      "location": "Performance Logs & Alerts",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNoNetwork -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PlugPlay",
+      "location": "Plug and Play",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DcomLaunch -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PNRPAutoReg",
+      "location": "PNRP Machine Name Publication Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServicePeerNet",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PNRPsvc",
+      "location": "Peer Name Resolution Protocol",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServicePeerNet",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PolicyAgent",
+      "location": "IPsec Policy Agent",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k NetworkServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Power",
+      "location": "Power",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DcomLaunch -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PrintNotify",
+      "location": "Printer Extensions and Notifications",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k print",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ProfSvc",
+      "location": "User Profile Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PushToInstall",
+      "location": "Windows PushToInstall Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "QWAVE",
+      "location": "Quality Windows Audio Video Experience",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RasAuto",
+      "location": "Remote Access Auto Connection Manager",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RasMan",
+      "location": "Remote Access Connection Manager",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RemoteAccess",
+      "location": "Routing and Remote Access",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RemoteRegistry",
+      "location": "Remote Registry",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k localService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RetailDemo",
+      "location": "Retail Demo Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k rdxgroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RmSvc",
+      "location": "Radio Management Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RpcEptMapper",
+      "location": "RPC Endpoint Mapper",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k RPCSS -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RpcLocator",
+      "location": "Remote Procedure Call (RPC) Locator",
+      "command": "C:\\WINDOWS\\system32\\locator.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\locator.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RpcSs",
+      "location": "Remote Procedure Call (RPC)",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k rpcss -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "RServer3",
+      "location": "Radmin Server V3",
+      "command": "\"C:\\WINDOWS\\SysWOW64\\rserver30\\RServer3.exe\" /service",
+      "resolved_paths": [
+        "C:\\WINDOWS\\SysWOW64\\rserver30\\RServer3.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SamSs",
+      "location": "Security Accounts Manager",
+      "command": "C:\\WINDOWS\\system32\\lsass.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\lsass.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SCardSvr",
+      "location": "Smart Card",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ScDeviceEnum",
+      "location": "Smart Card Device Enumeration Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Schedule",
+      "location": "Task Scheduler",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SCPolicySvc",
+      "location": "Smart Card Removal Policy",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SDRSVC",
+      "location": "Windows Backup",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k SDRSVC",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "seclogon",
+      "location": "Secondary Logon",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SecurityHealthService",
+      "location": "Windows Security Service",
+      "command": "C:\\WINDOWS\\system32\\SecurityHealthService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\SecurityHealthService.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SEMgrSvc",
+      "location": "Payments and NFC/SE Manager",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SENS",
+      "location": "System Event Notification Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Sense",
+      "location": "Sense",
+      "command": "\"C:\\Program Files\\Windows Defender Advanced Threat Protection\\MsSense.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Windows Defender Advanced Threat Protection\\MsSense.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SensorDataService",
+      "location": "Sensor Data Service",
+      "command": "C:\\WINDOWS\\System32\\SensorDataService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\SensorDataService.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SensorService",
+      "location": "Sensor Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SensrSvc",
+      "location": "Sensor Monitoring Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SessionEnv",
+      "location": "Remote Desktop Configuration",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SharedAccess",
+      "location": "Internet Connection Sharing (ICS)",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SharedRealitySvc",
+      "location": "Spatial Data Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ShellHWDetection",
+      "location": "Shell Hardware Detection",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "shpamsvc",
+      "location": "Shared PC Account Manager",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "smphost",
+      "location": "Microsoft Storage Spaces SMP",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k smphost",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SmsRouter",
+      "location": "Microsoft Windows SMS Router Service.",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SNMPTRAP",
+      "location": "SNMP Trap",
+      "command": "C:\\WINDOWS\\System32\\snmptrap.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\snmptrap.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "spectrum",
+      "location": "Windows Perception Service",
+      "command": "C:\\WINDOWS\\system32\\spectrum.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\spectrum.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Spooler",
+      "location": "Print Spooler",
+      "command": "C:\\WINDOWS\\System32\\spoolsv.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\spoolsv.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "sppsvc",
+      "location": "Software Protection",
+      "command": "C:\\WINDOWS\\system32\\sppsvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\sppsvc.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SSDPSRV",
+      "location": "SSDP Discovery",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ssh-agent",
+      "location": "OpenSSH Authentication Agent",
+      "command": "C:\\WINDOWS\\System32\\OpenSSH\\ssh-agent.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\OpenSSH\\ssh-agent.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SstpSvc",
+      "location": "Secure Socket Tunneling Protocol Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ss_conn_service",
+      "location": "SAMSUNG Mobile Connectivity Service",
+      "command": "\"C:\\Program Files (x86)\\Samsung\\USB Drivers\\27_ssconn\\conn\\ss_conn_service.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Samsung\\USB Drivers\\27_ssconn\\conn\\ss_conn_service.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ss_conn_service2",
+      "location": "SAMSUNG Mobile Connectivity Service V2",
+      "command": "\"C:\\Program Files (x86)\\Samsung\\USB Drivers\\28_ssconn2\\conn\\ss_conn_service2.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files (x86)\\Samsung\\USB Drivers\\28_ssconn2\\conn\\ss_conn_service2.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "StateRepository",
+      "location": "State Repository Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k appmodel -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "StiSvc",
+      "location": "Windows Image Acquisition (WIA)",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k imgsvc",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "StorSvc",
+      "location": "Storage Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "svsvc",
+      "location": "Spot Verifier",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SWNGServer",
+      "location": "Syslog Watcher NG Server",
+      "command": "\"C:\\Program Files\\Syslog Watcher NG\\SWNGServer.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Syslog Watcher NG\\SWNGServer.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "swprv",
+      "location": "Microsoft Software Shadow Copy Provider",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k swprv",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SynTPEnhService",
+      "location": "SynTPEnh Caller Service",
+      "command": "\"C:\\Program Files\\Synaptics\\SynTP\\SynTPEnhService.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Synaptics\\SynTP\\SynTPEnhService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SysMain",
+      "location": "SysMain",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "SystemEventsBroker",
+      "location": "System Events Broker",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DcomLaunch -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TabletInputService",
+      "location": "Touch Keyboard and Handwriting Panel Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TapiSrv",
+      "location": "Telephony",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TermService",
+      "location": "Remote Desktop Services",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Themes",
+      "location": "Themes",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TieringEngineService",
+      "location": "Storage Tiers Management",
+      "command": "C:\\WINDOWS\\system32\\TieringEngineService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\TieringEngineService.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TimeBrokerSvc",
+      "location": "Time Broker",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TokenBroker",
+      "location": "Web Account Manager",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TrkWks",
+      "location": "Distributed Link Tracking Client",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TroubleshootingSvc",
+      "location": "Recommended Troubleshooting Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "TrustedInstaller",
+      "location": "Windows Modules Installer",
+      "command": "C:\\WINDOWS\\servicing\\TrustedInstaller.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\servicing\\TrustedInstaller.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "tzautoupdate",
+      "location": "Auto Time Zone Updater",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UevAgentService",
+      "location": "User Experience Virtualization Service",
+      "command": "C:\\WINDOWS\\system32\\AgentService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\AgentService.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "uhssvc",
+      "location": "Microsoft Update Health Service",
+      "command": "\"C:\\Program Files\\Microsoft Update Health Tools\\uhssvc.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Microsoft Update Health Tools\\uhssvc.exe"
+      ],
+      "context": {
+        "start_mode": "Disabled",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UmRdpService",
+      "location": "Remote Desktop Services UserMode Port Redirector",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "upnphost",
+      "location": "UPnP Device Host",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UserManager",
+      "location": "User Manager",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UsoSvc",
+      "location": "Update Orchestrator Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "VacSvc",
+      "location": "Volumetric Audio Compositor Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "valWBFPolicyService",
+      "location": "Synaptics FP WBF Policy Service",
+      "command": "C:\\WINDOWS\\System32\\valWBFPolicyService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\valWBFPolicyService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "VaultSvc",
+      "location": "Credential Manager",
+      "command": "C:\\WINDOWS\\system32\\lsass.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\lsass.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "VBoxSDS",
+      "location": "VirtualBox system service",
+      "command": "\"C:\\Program Files\\Oracle\\VirtualBox\\VBoxSDS.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Oracle\\VirtualBox\\VBoxSDS.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vds",
+      "location": "Virtual Disk",
+      "command": "C:\\WINDOWS\\System32\\vds.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\vds.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmicguestinterface",
+      "location": "Hyper-V Guest Service Interface",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmicheartbeat",
+      "location": "Hyper-V Heartbeat Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k ICService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmickvpexchange",
+      "location": "Hyper-V Data Exchange Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmicrdv",
+      "location": "Hyper-V Remote Desktop Virtualization Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k ICService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmicshutdown",
+      "location": "Hyper-V Guest Shutdown Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmictimesync",
+      "location": "Hyper-V Time Synchronization Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmicvmsession",
+      "location": "Hyper-V PowerShell Direct Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "vmicvss",
+      "location": "Hyper-V Volume Shadow Copy Requestor",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "VSS",
+      "location": "Volume Shadow Copy",
+      "command": "C:\\WINDOWS\\system32\\vssvc.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\vssvc.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "W32Time",
+      "location": "Windows Time",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WaaSMedicSvc",
+      "location": "Windows Update Medic Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k wusvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WalletService",
+      "location": "WalletService",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k appmodel -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WarpJITSvc",
+      "location": "WarpJITSvc",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wbengine",
+      "location": "Block Level Backup Engine Service",
+      "command": "\"C:\\WINDOWS\\system32\\wbengine.exe\"",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\wbengine.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WbioSrvc",
+      "location": "Windows Biometric Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k WbioSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Wcmsvc",
+      "location": "Windows Connection Manager",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wcncsvc",
+      "location": "Windows Connect Now - Config Registrar",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceAndNoImpersonation -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WdiServiceHost",
+      "location": "Diagnostic Service Host",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WdiSystemHost",
+      "location": "Diagnostic System Host",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WdNisSvc",
+      "location": "Microsoft Defender Antivirus Network Inspection Service",
+      "command": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\NisSrv.exe\"",
+      "resolved_paths": [
+        "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\NisSrv.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WebClient",
+      "location": "WebClient",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Wecsvc",
+      "location": "Windows Event Collector",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WEPHOSTSVC",
+      "location": "Windows Encryption Provider Host Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k WepHostSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wercplsupport",
+      "location": "Problem Reports Control Panel Support",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WerSvc",
+      "location": "Windows Error Reporting Service",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k WerSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WFDSConMgrSvc",
+      "location": "Wi-Fi Direct Services Connection Manager Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WiaRpc",
+      "location": "Still Image Acquisition Events",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WinDefend",
+      "location": "Microsoft Defender Antivirus Service",
+      "command": "\"C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MsMpEng.exe\"",
+      "resolved_paths": [
+        "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MsMpEng.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WinHttpAutoProxySvc",
+      "location": "WinHTTP Web Proxy Auto-Discovery Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "Winmgmt",
+      "location": "Windows Management Instrumentation",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WinRM",
+      "location": "Windows Remote Management (WS-Management)",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k NetworkService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wisvc",
+      "location": "Windows Insider Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WlanSvc",
+      "location": "WLAN AutoConfig",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wlidsvc",
+      "location": "Microsoft Account Sign-in Assistant",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wlpasvc",
+      "location": "Local Profile Assistant Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WManSvc",
+      "location": "Windows Management Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wmiApSrv",
+      "location": "WMI Performance Adapter",
+      "command": "C:\\WINDOWS\\system32\\wbem\\WmiApSrv.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\wbem\\WmiApSrv.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WMPNetworkSvc",
+      "location": "Windows Media Player Network Sharing Service",
+      "command": "\"C:\\Program Files\\Windows Media Player\\wmpnetwk.exe\"",
+      "resolved_paths": [
+        "C:\\Program Files\\Windows Media Player\\wmpnetwk.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "workfolderssvc",
+      "location": "Work Folders",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WpcMonSvc",
+      "location": "Parental Controls",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WPDBusEnum",
+      "location": "Portable Device Enumerator Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WpnService",
+      "location": "Windows Push Notifications System Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wscsvc",
+      "location": "Security Center",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k LocalServiceNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WSearch",
+      "location": "Windows Search",
+      "command": "C:\\WINDOWS\\system32\\SearchIndexer.exe /Embedding",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\SearchIndexer.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "wuauserv",
+      "location": "Windows Update",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WwanSvc",
+      "location": "WWAN AutoConfig",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalSystemNetworkRestricted -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "XblAuthManager",
+      "location": "Xbox Live Auth Manager",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "XblGameSave",
+      "location": "Xbox Live Game Save",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "XboxGipSvc",
+      "location": "Xbox Accessory Management Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "XboxNetApiSvc",
+      "location": "Xbox Live Networking Service",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k netsvcs -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "XTU3SERVICE",
+      "location": "XTUOCDriverService",
+      "command": "C:\\WINDOWS\\SysWOW64\\XtuService.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\SysWOW64\\XtuService.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "AarSvc_10c835",
+      "location": "Agent Activation Runtime_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k AarSvcGroup -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BcastDVRUserService_10c835",
+      "location": "GameDVR and Broadcast User Service_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k BcastDVRUserService",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "BluetoothUserService_10c835",
+      "location": "Bluetooth User Support Service_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k BthAppGroup -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CaptureService_10c835",
+      "location": "CaptureService_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k LocalService -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "cbdhsvc_10c835",
+      "location": "Clipboard User Service_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k ClipboardSvcGroup -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CDPUserSvc_10c835",
+      "location": "Connected Devices Platform User Service_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "ConsentUxUserSvc_10c835",
+      "location": "ConsentUX_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DevicesFlow",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "CredentialEnrollmentManagerUserSvc_10c835",
+      "location": "CredentialEnrollmentManagerUserSvc_10c835",
+      "command": "C:\\WINDOWS\\system32\\CredentialEnrollmentManager.exe",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\CredentialEnrollmentManager.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DeviceAssociationBrokerSvc_10c835",
+      "location": "DeviceAssociationBroker_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DevicesFlow -p",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DevicePickerUserSvc_10c835",
+      "location": "DevicePicker_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DevicesFlow",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "DevicesFlowUserSvc_10c835",
+      "location": "DevicesFlow_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k DevicesFlow",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "MessagingService_10c835",
+      "location": "MessagingService_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "OneSyncSvc_10c835",
+      "location": "Sync Host_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PimIndexMaintenanceSvc_10c835",
+      "location": "Contact Data_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "PrintWorkflowUserSvc_10c835",
+      "location": "PrintWorkflow_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k PrintWorkflow",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UdkUserSvc_10c835",
+      "location": "Udk User Service_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UdkSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Stopped"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UnistoreSvc_10c835",
+      "location": "User Data Storage_10c835",
+      "command": "C:\\WINDOWS\\System32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\System32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "UserDataSvc_10c835",
+      "location": "User Data Access_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Manual",
+        "state": "Running"
+      }
+    },
+    {
+      "category": "service",
+      "name": "WpnUserService_10c835",
+      "location": "Windows Push Notifications User Service_10c835",
+      "command": "C:\\WINDOWS\\system32\\svchost.exe -k UnistackSvcGroup",
+      "resolved_paths": [
+        "C:\\WINDOWS\\system32\\svchost.exe"
+      ],
+      "context": {
+        "start_mode": "Auto",
+        "state": "Running"
+      }
+    }
+  ],
+  "linked_candidate_paths": [
+    "C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe",
+    "C:\\Users\\User\\AppData\\Local\\Temp\\bwpcca26d66-fb9c-4fc3-87d0-129d27289203\\UnInstDaemon.exe",
+    "C:\\Users\\User\\AppData\\Local\\Microsoft\\Teams\\Update.exe",
+    "Teams.exe",
+    "C:\\Users\\User\\AppData\\Local\\Programs\\Canva\\Canva.exe",
+    "C:\\Users\\User\\AppData\\Local\\Discord\\Update.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Users\\User\\AppData\\Roaming\\Zoom\\bin\\Zoom.exe",
+    "C:\\Windows\\System32\\MicTray64.exe",
+    "C:\\Program Files\\CONEXANT\\SA3\\HP-NB-AIO\\SACpl.exe",
+    "%ProgramFiles%\\Windows Media Player\\wmpnscfg.exe",
+    "C:\\WINDOWS\\system32\\sc.exe",
+    "C:\\Program Files (x86)\\Common Files\\Adobe\\ARM\\1.0\\armsvc.exe",
+    "C:\\WINDOWS\\system32\\svchost.exe",
+    "C:\\WINDOWS\\System32\\alg.exe",
+    "C:\\WINDOWS\\System32\\svchost.exe",
+    "C:\\WINDOWS\\system32\\AppVClient.exe",
+    "C:\\Program Files (x86)\\BraveSoftware\\Update\\BraveUpdate.exe",
+    "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\145.1.87.190\\elevation_service.exe",
+    "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeClickToRun.exe",
+    "C:\\WINDOWS\\system32\\dllhost.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_51f685305808e3a5\\IntelCpHeciSvc.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\iigd_dch.inf_amd64_51f685305808e3a5\\IntelCpHDCPSvc.exe",
+    "C:\\WINDOWS\\CxSvc\\CxMonSvc.exe",
+    "C:\\WINDOWS\\CxSvc\\CxUtilSvc.exe",
+    "C:\\WINDOWS\\system32\\DiagSvcs\\DiagnosticsHub.StandardCollector.Service.exe",
+    "C:\\Program Files\\Common Files\\Discord\\Discord\\DiscordSystemHelper.exe",
+    "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+    "C:\\WINDOWS\\System32\\lsass.exe",
+    "C:\\Program Files (x86)\\EagleGet\\EGMonitor.exe",
+    "C:\\WINDOWS\\system32\\fxssvc.exe",
+    "C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\FileSyncHelper.exe",
+    "C:\\WINDOWS\\Microsoft.Net\\Framework64\\v3.0\\WPF\\PresentationFontCache.exe",
+    "C:\\WINDOWS\\System32\\fpCSEvtSvc.exe",
+    "C:\\WINDOWS\\System32\\GameInputSvc.exe",
+    "C:\\Program Files\\Google\\Chrome\\Application\\145.0.7632.116\\elevation_service.exe",
+    "C:\\Program Files (x86)\\Google\\GoogleUpdater\\144.0.7547.0\\updater.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\HotKeyServiceUWP.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\HPAudioAnalytics.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\igcc_dch.inf_amd64_c2ac023763d5d3ad\\OneApp.IGCC.WinService.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\cui_dch.inf_amd64_38cfab2b652e4701\\igfxCUIService.exe",
+    "C:\\WINDOWS\\system32\\cAVS\\Intel(R) Audio Service\\IntelAudioService.exe",
+    "C:\\WINDOWS\\system32\\lsass.exe",
+    "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\hpqkbsoftwarecompnent.inf_amd64_5aa274f34f1f49de\\LanWlanWwanSwitchingServiceUWP.exe",
+    "C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBAMService.exe",
+    "C:\\Program Files\\Malwarebytes\\Anti-Malware\\MBVpnTunnelService.exe",
+    "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MpDefenderCoreService.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\145.0.3800.70\\elevation_service.exe",
+    "C:\\Program Files (x86)\\Mozilla Maintenance Service\\maintenanceservice.exe",
+    "C:\\WINDOWS\\System32\\msdtc.exe",
+    "C:\\WINDOWS\\system32\\msiexec.exe",
+    "C:\\WINDOWS\\Microsoft.NET\\Framework64\\v4.0.30319\\SMSvcHost.exe",
+    "C:\\Program Files\\Microsoft OneDrive\\26.012.0119.0002\\OneDriveUpdaterService.exe",
+    "C:\\WINDOWS\\system32\\PerceptionSimulation\\PerceptionSimulationService.exe",
+    "C:\\WINDOWS\\SysWow64\\perfhost.exe",
+    "C:\\WINDOWS\\system32\\locator.exe",
+    "C:\\WINDOWS\\SysWOW64\\rserver30\\RServer3.exe",
+    "C:\\WINDOWS\\system32\\SecurityHealthService.exe",
+    "C:\\Program Files\\Windows Defender Advanced Threat Protection\\MsSense.exe",
+    "C:\\WINDOWS\\System32\\SensorDataService.exe",
+    "C:\\WINDOWS\\System32\\snmptrap.exe",
+    "C:\\WINDOWS\\system32\\spectrum.exe",
+    "C:\\WINDOWS\\System32\\spoolsv.exe",
+    "C:\\WINDOWS\\system32\\sppsvc.exe",
+    "C:\\WINDOWS\\System32\\OpenSSH\\ssh-agent.exe",
+    "C:\\Program Files (x86)\\Samsung\\USB Drivers\\27_ssconn\\conn\\ss_conn_service.exe",
+    "C:\\Program Files (x86)\\Samsung\\USB Drivers\\28_ssconn2\\conn\\ss_conn_service2.exe",
+    "C:\\Program Files\\Syslog Watcher NG\\SWNGServer.exe",
+    "C:\\Program Files\\Synaptics\\SynTP\\SynTPEnhService.exe",
+    "C:\\WINDOWS\\system32\\TieringEngineService.exe",
+    "C:\\WINDOWS\\servicing\\TrustedInstaller.exe",
+    "C:\\WINDOWS\\system32\\AgentService.exe",
+    "C:\\Program Files\\Microsoft Update Health Tools\\uhssvc.exe",
+    "C:\\WINDOWS\\System32\\valWBFPolicyService.exe",
+    "C:\\Program Files\\Oracle\\VirtualBox\\VBoxSDS.exe",
+    "C:\\WINDOWS\\System32\\vds.exe",
+    "C:\\WINDOWS\\system32\\vssvc.exe",
+    "C:\\WINDOWS\\system32\\wbengine.exe",
+    "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\NisSrv.exe",
+    "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26010.5-0\\MsMpEng.exe",
+    "C:\\WINDOWS\\system32\\wbem\\WmiApSrv.exe",
+    "C:\\Program Files\\Windows Media Player\\wmpnetwk.exe",
+    "C:\\WINDOWS\\system32\\SearchIndexer.exe",
+    "C:\\WINDOWS\\SysWOW64\\XtuService.exe",
+    "C:\\WINDOWS\\system32\\CredentialEnrollmentManager.exe"
+  ]
+}
