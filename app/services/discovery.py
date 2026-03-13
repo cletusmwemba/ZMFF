@@ -12,7 +12,7 @@ import re
 import subprocess
 from functools import lru_cache
 
-from app.core.util import sha256_file
+from app.core.util import make_candidate_id, sha256_file
 
 
 INTERESTING_EXTENSIONS = {".exe", ".dll", ".sys", ".ps1", ".vbs", ".js", ".bat", ".lnk", ".scr"}
@@ -66,11 +66,6 @@ class PersistenceFindings:
 
 def _utc_iso(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
-
-
-def _candidate_id(path: str, sha256: Optional[str]) -> str:
-    payload = f"{path.lower()}::{sha256 or ''}"
-    return hashlib.sha1(payload.encode("utf-8")).hexdigest()
 
 
 def _get_env_path(name: str) -> Optional[Path]:
@@ -225,7 +220,7 @@ def discover_running_process_binaries(enable_signature_check: bool = False) -> L
 
         out.append(
             Candidate(
-                id=_candidate_id(path, sha),
+                id=make_candidate_id(path, sha),
                 type="process",
                 path=path,
                 sha256=sha,
@@ -465,7 +460,7 @@ def discover_common_drop_locations(
                     flags.append("hash_failed")
                 out.append(
                     Candidate(
-                        id=_candidate_id(str(p), sha),
+                        id=make_candidate_id(str(p), sha),
                         type="file",
                         path=str(p),
                         sha256=sha,

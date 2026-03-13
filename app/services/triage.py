@@ -5,10 +5,10 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional
-import hashlib
 import math
 import os
 
+from app.core.util import make_candidate_id
 from app.services.db import JsonDB
 from app.services.discovery import (
     INTERESTING_EXTENSIONS,
@@ -120,12 +120,12 @@ def _is_recent(candidate: Candidate, days: int) -> bool:
 def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
     out: Dict[str, Any] = {"imports": [], "sections": [], "suspicious_indicators": [], "entropy": None}
     try:
-        raw = path.read_bytes()
+        with path.open("rb") as handle:
+            sample = handle.read(4 * 1024 * 1024)
     except Exception as ex:
         out["errors"] = [f"read_error: {ex}"]
         return out
 
-    sample = raw[: 4 * 1024 * 1024]
     out["entropy"] = _entropy(sample)
     lower = sample.lower()
     suspicious: List[str] = []
@@ -139,7 +139,7 @@ def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
             suspicious.append(indicator.lower())
     out["suspicious_indicators"] = list(dict.fromkeys(suspicious))
 
-    if raw[:2] == b"MZ":
+    if sample[:2] == b"MZ":
         out["sections"] = [".pe"]
         out["imports"] = out["suspicious_indicators"][:]
 
@@ -151,11 +151,6 @@ def _candidate_key(c: Candidate) -> str:
     if not path and not c.sha256:
         return c.id or f"missing::{id(c)}"
     return f"{path}::{c.sha256 or ''}"
-
-
-def _candidate_id(path: str, sha256: Optional[str]) -> str:
-    payload = f"{path.lower()}::{sha256 or ''}"
-    return hashlib.sha1(payload.encode("utf-8")).hexdigest()
 
 
 def _dedupe(candidates: Iterable[Candidate]) -> List[Candidate]:
@@ -220,7 +215,7 @@ def _scan_directory(
                 flags.append("hash_failed")
             out.append(
                 Candidate(
-                    id=_candidate_id(str(p), sha),
+                    id=make_candidate_id(str(p), sha),
                     type="file",
                     path=str(p),
                     sha256=sha,
@@ -345,7 +340,7 @@ class TriageService:
                 flags.append("path_missing")
             linked_candidates.append(
                 Candidate(
-                    id=_candidate_id(path, sha),
+                    id=make_candidate_id(path, sha),
                     type="persistence",
                     path=path,
                     sha256=sha,

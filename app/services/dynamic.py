@@ -49,11 +49,12 @@ class DynamicAnalyzer:
 
         server = "localhost"
         hand = win32evtlog.OpenEventLog(server, self.channel)
-        flags = win32evtlog.EVENTLOG_BACKWARDS_READ | win32evtlog.EVENTLOG_SEQUENTIAL_READ
+        flags = win32evtlog.EVENTLOG_FORWARDS_READ | win32evtlog.EVENTLOG_SEQUENTIAL_READ
 
         import time
         end = time.time() + seconds
         events: List[Dict[str, Any]] = []
+        seen_records = set()
 
         while time.time() < end:
             try:
@@ -61,6 +62,11 @@ class DynamicAnalyzer:
             except Exception:
                 recs = []
             for r in recs or []:
+                record_number = getattr(r, "RecordNumber", None)
+                if record_number in seen_records:
+                    continue
+                if record_number is not None:
+                    seen_records.add(record_number)
                 eid = int(r.EventID & 0xFFFF)
                 if eid not in self.event_ids:
                     continue

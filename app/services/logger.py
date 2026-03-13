@@ -1,3 +1,4 @@
+from collections import deque
 import json
 from pathlib import Path
 from datetime import datetime, timezone
@@ -24,9 +25,10 @@ class AuditLogger:
     def tail(self, n: int = 10) -> List[Dict[str, Any]]:
         if not AUDIT_LOG.exists():
             return []
-        lines = AUDIT_LOG.read_text(encoding="utf-8").splitlines()
         out = []
-        for line in lines[-n:]:
+        with AUDIT_LOG.open("r", encoding="utf-8") as handle:
+            lines = deque(handle, maxlen=max(0, n))
+        for line in lines:
             try:
                 out.append(json.loads(line))
             except Exception:

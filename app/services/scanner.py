@@ -26,9 +26,14 @@ class StaticScanner:
     def __init__(self, db: JsonDB):
         self.db = db
         cfg = db.read("config.json")
-        self.exts = set(x.lower() for x in cfg["scan"]["selected_extensions"])
-        self.max_bytes = int(cfg["scan"]["max_file_mb"]) * 1024 * 1024
-        self.exclude_dirs = set(cfg["scan"]["exclude_dirs"])
+        scan_cfg = cfg.get("scan", {})
+        selected_extensions = scan_cfg.get(
+            "selected_extensions",
+            [".exe", ".dll", ".sys", ".scr", ".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".msi", ".docm", ".xlsm", ".pptm", ".lnk", ".txt", ".json", ".yar", ".yara"],
+        )
+        self.exts = set(str(x).lower() for x in selected_extensions)
+        self.max_bytes = int(scan_cfg.get("max_file_mb", 25)) * 1024 * 1024
+        self.exclude_dirs = set(str(x) for x in scan_cfg.get("exclude_dirs", []))
         rules = db.read("yara_rules.json").get("rules", [])
         sources = [r.get("yara_source","") for r in rules if r.get("yara_source")]
         self.yara = YaraEngine(sources)
