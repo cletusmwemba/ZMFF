@@ -243,9 +243,14 @@ async function openCaseReport(caseId) {
     currentCaseReport = data.report;
     const triage = currentCaseReport.triage || {};
     const stats = triage.summary || {};
+    const malwareTypes = stats.malware_types || {};
+    const malwareSummary = Object.keys(malwareTypes).length
+      ? ' Types ' + Object.entries(malwareTypes).map(([name, count]) => name + ': ' + Number(count || 0)).join(', ')
+      : '';
     if (summary) {
       summary.textContent = 'Case ' + caseId + ': Findings ' + Number(stats.scored_findings || 0) +
         ', High ' + Number(stats.high_risk || 0) + ', Total candidates ' + Number(stats.total_candidates || 0) + '.';
+      summary.textContent += malwareSummary;
     }
     const reportBtn = document.getElementById('exportReportJson');
     const hashesBtn = document.getElementById('exportHashesCsv');
@@ -310,13 +315,13 @@ function renderCaseFindings() {
     const cand = f.candidate || {};
     const score = f.score || {};
     const analysis = f.analysis || {};
-    const sources = (cand.source || []).join(', ');
+    const classification = analysis.classification || {};
     return '<tr>' +
       '<td>' + escapeHtml(score.label || '') + '</td>' +
+      '<td>' + escapeHtml(classification.malware_type || 'unknown') + '</td>' +
+      '<td class="small">' + escapeHtml(classification.family_label || 'UNCLASSIFIED') + '</td>' +
       '<td>' + Number(score.score || 0) + '</td>' +
       '<td class="small">' + escapeHtml(cand.path || '') + '</td>' +
-      '<td class="small">' + escapeHtml(sources) + '</td>' +
-      '<td>' + ((analysis.yara_matches || []).length ? 'Yes' : 'No') + '</td>' +
       '<td><button type="button" class="btn secondary" onclick="showFindingDetail(' + idx + ')">View</button></td>' +
       '</tr>';
   }).join('');
@@ -332,17 +337,29 @@ function showFindingDetail(index) {
   const cand = f.candidate || {};
   const analysis = f.analysis || {};
   const score = f.score || {};
+  const classification = analysis.classification || {};
   const yaraList = (analysis.yara_matches || []).map((m) => m.rule).join(', ') || 'None';
   const reasons = (score.reasons || []).map((item) => escapeHtml(item)).join('<br/>') || 'No reasons available.';
   const pers = (analysis.persistence_links || []).map((x) => (x.source || '') + ':' + (x.name || '')).join(', ') || 'None';
+  const iocSummary = (analysis.ioc_hits || []).map((hit) => {
+    const match = hit.match || {};
+    return match.indicator || match.path_contains || match.type || hit.type || '';
+  }).filter((item) => item).join(', ') || 'None';
+  const classificationReasons = (classification.rationale || []).map((item) => escapeHtml(item)).join('<br/>') || 'No classification rationale available.';
   details.style.display = 'block';
   details.innerHTML =
     '<b>Score:</b> ' + Number(score.score || 0) + ' (' + escapeHtml(score.label || '') + ')<br/>' +
+    '<b>Malware type:</b> ' + escapeHtml(classification.malware_type || 'unknown') + '<br/>' +
+    '<b>Family label:</b> ' + escapeHtml(classification.family_label || 'UNCLASSIFIED') + '<br/>' +
+    '<b>Profile:</b> ' + escapeHtml(classification.profile_name || 'None') + '<br/>' +
+    '<b>Confidence:</b> ' + escapeHtml(classification.confidence || 'unknown') + '<br/>' +
+    '<b>Classification rationale:</b><br/>' + classificationReasons + '<br/><br/>' +
     '<b>Reasons:</b><br/>' + reasons + '<br/><br/>' +
     '<b>Path:</b> ' + escapeHtml(cand.path || '') + '<br/>' +
     '<b>SHA256:</b> ' + escapeHtml(cand.sha256 || '') + '<br/>' +
     '<b>Sources:</b> ' + escapeHtml((cand.source || []).join(', ')) + '<br/>' +
     '<b>YARA:</b> ' + escapeHtml(yaraList) + '<br/>' +
+    '<b>IOCs:</b> ' + escapeHtml(iocSummary) + '<br/>' +
     '<b>PE Entropy:</b> ' + (analysis.entropy == null ? 'N/A' : Number(analysis.entropy).toFixed(2)) + '<br/>' +
     '<b>Suspicious indicators:</b> ' + escapeHtml((analysis.suspicious_indicators || []).join(', ') || 'None') + '<br/>' +
     '<b>Persistence links:</b> ' + escapeHtml(pers);

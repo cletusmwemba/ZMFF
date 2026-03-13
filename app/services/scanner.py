@@ -7,6 +7,7 @@ import os
 
 from app.services.db import JsonDB
 from app.core.util import sha256_file
+from app.services.classification import MalwareClassifier
 from app.services.yara_engine import YaraEngine
 from app.services.ioc_engine import IocEngine
 
@@ -38,6 +39,7 @@ class StaticScanner:
         sources = [r.get("yara_source","") for r in rules if r.get("yara_source")]
         self.yara = YaraEngine(sources)
         self.iocs = IocEngine(db.read("iocs.json"))
+        self.classifier = MalwareClassifier(db.read("malware_profiles.json").get("profiles", []))
 
     def _should_scan(self, path: Path) -> bool:
         if path.suffix.lower() not in self.exts:
@@ -84,10 +86,11 @@ class StaticScanner:
 
             for hit in self.iocs.match_paths(p):
                 ioc_hits += 1
+                classification = self.classifier.classify(path=p, ioc_hits=[hit]).to_dict()
                 findings.append(Finding(
                     "ioc","medium","IOC path match",
-                    "File path matched a known IOC pattern.",
-                    {"path": str(p), "sha256": h, "ioc": hit.get("match",{})},
+                    f"File path matched a known IOC pattern. Classified as {classification['malware_type']} / {classification['family_label']}.",
+                    {"path": str(p), "sha256": h, "ioc": hit.get("match",{}), "classification": classification},
                     "Confirm whether this artifact belongs to a known profile; isolate and review provenance."
                 ))
 
@@ -97,10 +100,11 @@ class StaticScanner:
                 matches = []
             if matches:
                 yara_hits += len(matches)
+                classification = self.classifier.classify(path=p, yara_matches=matches).to_dict()
                 findings.append(Finding(
                     "yara","high","YARA match",
-                    f"Matched {len(matches)} rule(s) on {p.name}.",
-                    {"path": str(p), "sha256": h, "matches": matches},
+                    f"Matched {len(matches)} rule(s) on {p.name}. Classified as {classification['malware_type']} / {classification['family_label']}.",
+                    {"path": str(p), "sha256": h, "matches": matches, "classification": classification},
                     "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
                 ))
 

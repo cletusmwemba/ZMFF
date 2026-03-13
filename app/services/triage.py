@@ -9,6 +9,7 @@ import math
 import os
 
 from app.core.util import make_candidate_id
+from app.services.classification import MalwareClassifier
 from app.services.db import JsonDB
 from app.services.discovery import (
     INTERESTING_EXTENSIONS,
@@ -40,6 +41,8 @@ SUSPICIOUS_TERMS = [
 class AnalysisResult:
     candidate_id: str
     yara_matches: List[Dict[str, Any]] = field(default_factory=list)
+    ioc_hits: List[Dict[str, Any]] = field(default_factory=list)
+    classification: Dict[str, Any] = field(default_factory=dict)
     suspicious_indicators: List[str] = field(default_factory=list)
     entropy: Optional[float] = None
     imports: List[str] = field(default_factory=list)
@@ -118,7 +121,7 @@ def _is_recent(candidate: Candidate, days: int) -> bool:
 
 
 def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
-    out: Dict[str, Any] = {"imports": [], "sections": [], "suspicious_indicators": [], "entropy": None}
+    out: Dict[str, Any] = {"imports": [], "sections": [], "suspicious_indicators": [], "entropy": None, "ioc_hits": []}
     try:
         with path.open("rb") as handle:
             sample = handle.read(4 * 1024 * 1024)
@@ -133,6 +136,7 @@ def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
         if term in lower:
             suspicious.append(term.decode("ascii"))
     text_hits = ioc_engine.match_text(lower.decode("latin-1", errors="ignore"))
+    out["ioc_hits"] = text_hits
     for hit in text_hits:
         indicator = str(hit.get("match", {}).get("indicator", "")).strip()
         if indicator:
@@ -235,6 +239,7 @@ class TriageService:
         self.db = db
         self.yara = YaraEngine(_load_yara_sources(db))
         self.ioc_engine = IocEngine(db.read("iocs.json"))
+        self.classifier = MalwareClassifier(db.read("malware_profiles.json").get("profiles", []))
 
     def run_quick_triage(
         self,
@@ -399,6 +404,7 @@ class TriageService:
             analysis.signature_status = str(candidate.context.get("signature_status", "unknown"))
             analysis.recent_within_days = _is_recent(candidate, int(config.get("time_range_days", 7)))
             analysis.persistence_links = candidate.context.get("persistence_links", []) or persistence_path_map.get(candidate.path.lower(), [])
+            analysis.ioc_hits = self.ioc_engine.match_paths(Path(candidate.path)) if candidate.path else []
 
             p = Path(candidate.path) if candidate.path else None
             if p and p.exists() and p.is_file():
@@ -416,12 +422,20 @@ class TriageService:
                     analysis.imports = pe.get("imports", [])
                     analysis.sections = pe.get("sections", [])
                     analysis.entropy = pe.get("entropy")
+                    analysis.ioc_hits.extend(pe.get("ioc_hits", []))
                     analysis.suspicious_indicators = pe.get("suspicious_indicators", [])
                     analysis.errors.extend(pe.get("errors", []))
                 except Exception as ex:
                     analysis.errors.append(f"binary_analysis_error: {ex}")
             else:
                 analysis.errors.append("file_not_accessible")
+
+            analysis.classification = self.classifier.classify(
+                path=candidate.path,
+                yara_matches=analysis.yara_matches,
+                ioc_hits=analysis.ioc_hits,
+                suspicious_indicators=analysis.suspicious_indicators,
+            ).to_dict()
 
             score: ScoreResult = score_candidate(
                 candidate.to_dict(),
@@ -454,6 +468,7 @@ class TriageService:
             "scored_findings": len(findings),
             "labels": summarize_scores(score_tuples),
             "high_risk": len([f for f in findings if f.score.get("label") == "High"]),
+            "malware_types": _summarize_malware_types(findings),
         }
         if progress_cb:
             progress_cb(1.0, "Triage complete")
@@ -468,3 +483,12 @@ class TriageService:
             summary=summary,
             errors=errors,
         )
+
+
+def _summarize_malware_types(findings: List[TriageFinding]) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for finding in findings:
+        classification = finding.analysis.get("classification", {}) if isinstance(finding.analysis, dict) else {}
+        malware_type = str(classification.get("malware_type", "unknown")).strip().lower() or "unknown"
+        out[malware_type] = out.get(malware_type, 0) + 1
+    return out
