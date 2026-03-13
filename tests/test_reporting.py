@@ -2,6 +2,8 @@ import shutil
 import uuid
 from pathlib import Path
 
+from openpyxl import load_workbook
+
 from app.services.db import JsonDB
 from app.services.reporting import ReportService
 
@@ -34,7 +36,14 @@ def test_export_html_escapes_untrusted_fields():
                 "kind": "yara",
                 "title": "<img src=x onerror=alert(1)>",
                 "message": "<b>bad</b>",
-                "evidence": {"raw": "<script>alert(2)</script>"},
+                "evidence": {
+                    "raw": "<script>alert(2)</script>",
+                    "classification": {
+                        "malware_type": "ransomware",
+                        "family_label": "RANSOMWARE_SIMULATION",
+                        "confidence": "high",
+                    },
+                },
                 "recommendation": "<script>alert(3)</script>",
             }
         ],
@@ -47,3 +56,50 @@ def test_export_html_escapes_untrusted_fields():
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "&lt;img src=x onerror=alert(1)&gt;" in html
     assert "&lt;b&gt;bad&lt;/b&gt;" in html
+    assert "ransomware" in html
+    assert "RANSOMWARE_SIMULATION" in html
+
+
+def test_export_xlsx_includes_classification_columns():
+    root = _workspace_tmp("reporting_xlsx")
+    db = JsonDB(root / "db")
+    db.ensure_initialized()
+    service = ReportService(db)
+    out_path = root / "report.xlsx"
+
+    scan = {
+        "scan_id": "SCAN-2",
+        "mode": "static",
+        "risk_score": 80,
+        "time_utc": "2026-03-13T00:00:00+00:00",
+        "actor": "admin",
+        "target": "samples/static_sample/sim_static_002.ps1",
+        "findings": [
+            {
+                "severity": "high",
+                "kind": "yara",
+                "title": "YARA match",
+                "message": "classified sample",
+                "evidence": {
+                    "classification": {
+                        "malware_type": "ransomware",
+                        "family_label": "RANSOMWARE_SIMULATION",
+                        "confidence": "high",
+                    }
+                },
+                "recommendation": "review",
+            }
+        ],
+    }
+
+    service._export_xlsx(scan, out_path)
+    wb = load_workbook(out_path)
+    ws = wb["Findings"]
+
+    header = [ws.cell(row=8, column=idx).value for idx in range(1, 10)]
+    row = [ws.cell(row=9, column=idx).value for idx in range(1, 10)]
+
+    assert header == ["Severity", "Kind", "Type", "Family", "Confidence", "Title", "Message", "Evidence", "Recommendation"]
+    assert row[2] == "ransomware"
+    assert row[3] == "RANSOMWARE_SIMULATION"
+    assert row[4] == "high"
