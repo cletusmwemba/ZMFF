@@ -58,6 +58,11 @@ DEFAULT_FILES = {
     "live_poll_seconds": 2,
     "default_window_seconds": 300
   },
+  "auth": {
+    "session_secret": "",
+    "session_max_age_seconds": 43200,
+    "reset_token_max_age_seconds": 900
+  },
   "ui": {
     "primary_blue": "#1E5EFF",
     "primary_blue_dark": "#1239C7",

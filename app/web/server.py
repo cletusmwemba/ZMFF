@@ -1,13 +1,17 @@
 from __future__ import annotations
-from pathlib import Path
-from datetime import datetime, timezone
+
+import os
+import secrets
 import threading
-from typing import Dict, Any
-from fastapi import FastAPI, Request, Form
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from itsdangerous import URLSafeSerializer, BadSignature
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from app.services.db import JsonDB
 from app.services.auth import AuthService
@@ -24,7 +28,8 @@ templates = Jinja2Templates(directory=str(ROOT / "app" / "web" / "templates"))
 app = FastAPI(title="ZMFF")
 app.mount("/static", StaticFiles(directory=str(ROOT / "app" / "web" / "static")), name="static")
 
-db = JsonDB(); db.ensure_initialized()
+db = JsonDB()
+db.ensure_initialized()
 auth = AuthService(db)
 logger = AuditLogger()
 scanner = Scanner(db)
@@ -35,17 +40,118 @@ cases = CaseService()
 SCAN_PROGRESS: Dict[str, Dict[str, Any]] = {}
 TRIAGE_PROGRESS: Dict[str, Dict[str, Any]] = {}
 
-secret = "zmff-local-dev-secret"
-ser = URLSafeSerializer(secret, salt="zmff-auth")
+def _ensure_auth_config() -> Dict[str, Any]:
+    config = db.read("config.json")
+    auth_cfg = config.get("auth", {})
+    changed = False
+    if not auth_cfg.get("session_secret"):
+        auth_cfg["session_secret"] = secrets.token_urlsafe(32)
+        changed = True
+    if "session_max_age_seconds" not in auth_cfg:
+        auth_cfg["session_max_age_seconds"] = 43200
+        changed = True
+    if "reset_token_max_age_seconds" not in auth_cfg:
+        auth_cfg["reset_token_max_age_seconds"] = 900
+        changed = True
+    if changed:
+        config["auth"] = auth_cfg
+        db.write("config.json", config)
+    return auth_cfg
 
-def get_user(request: Request):
+
+AUTH_CONFIG = _ensure_auth_config()
+SECRET_KEY = os.environ.get("ZMFF_SESSION_SECRET", AUTH_CONFIG["session_secret"])
+SESSION_MAX_AGE = int(AUTH_CONFIG.get("session_max_age_seconds", 43200))
+RESET_TOKEN_MAX_AGE = int(AUTH_CONFIG.get("reset_token_max_age_seconds", 900))
+SESSION_SERIALIZER = URLSafeTimedSerializer(SECRET_KEY, salt="zmff-auth")
+RESET_SERIALIZER = URLSafeTimedSerializer(SECRET_KEY, salt="zmff-reset")
+
+
+def _render_login(
+    request: Request,
+    *,
+    error: Optional[str] = None,
+    message: Optional[str] = None,
+    reset_required: bool = False,
+    reset_token: str = "",
+    username: str = "admin",
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        "login.html",
+        {
+            "request": request,
+            "error": error,
+            "message": message,
+            "reset_required": reset_required,
+            "reset_token": reset_token,
+            "username": username,
+            "user": None,
+            "role": None,
+        },
+    )
+
+
+def _build_session_payload(username: str, role: str) -> Dict[str, str]:
+    return {
+        "username": username,
+        "role": role,
+        "csrf_token": secrets.token_urlsafe(24),
+    }
+
+
+def _set_session_cookie(request: Request, response: RedirectResponse, username: str, role: str) -> None:
+    token = SESSION_SERIALIZER.dumps(_build_session_payload(username, role))
+    response.set_cookie(
+        "zmff_session",
+        token,
+        httponly=True,
+        samesite="lax",
+        secure=request.url.scheme == "https",
+        max_age=SESSION_MAX_AGE,
+    )
+
+
+def _clear_session_cookie(response: RedirectResponse) -> None:
+    response.delete_cookie("zmff_session", httponly=True, samesite="lax")
+
+
+def get_user(request: Request) -> Optional[Dict[str, Any]]:
     token = request.cookies.get("zmff_session")
     if not token:
         return None
     try:
-        return ser.loads(token)
-    except BadSignature:
+        payload = SESSION_SERIALIZER.loads(token, max_age=SESSION_MAX_AGE)
+    except (BadSignature, SignatureExpired):
         return None
+
+    username = str(payload.get("username", "")).strip()
+    if not username:
+        return None
+
+    user = auth.get_user(username)
+    if not user or not user.get("is_active", True) or user.get("password_reset_required", False):
+        return None
+
+    return {
+        "username": username,
+        "role": user.get("role", "user"),
+        "csrf_token": str(payload.get("csrf_token", "")),
+    }
+
+
+def _csrf_valid(request: Request, user: Dict[str, Any]) -> bool:
+    token = request.headers.get("X-CSRF-Token", "")
+    expected = str(user.get("csrf_token", ""))
+    return bool(token and expected and secrets.compare_digest(token, expected))
+
+
+def _require_auth_with_csrf(request: Request) -> Optional[JSONResponse]:
+    user = get_user(request)
+    if not user:
+        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    if not _csrf_valid(request, user):
+        return JSONResponse({"ok": False, "message": "Invalid CSRF token"}, status_code=403)
+    return None
 
 def _delete_report_files(scan_id: str) -> None:
     html_path = ROOT / "reports" / f"scan_report_{scan_id}.html"
@@ -65,42 +171,94 @@ def _delete_report_files(scan_id: str) -> None:
 def root(request: Request):
     user = get_user(request)
     if not user:
-        return templates.TemplateResponse("login.html", {"request": request, "error": None, "user": None})
+        return _render_login(request)
     status = db.status_counts()
     recent = db.get_recent_scans(10)
     recent_cases = cases.list_cases(limit=20)
-    return templates.TemplateResponse("dashboard.html", {
-        "request": request,
-        "user": user["username"],
-        "role": user["role"],
-        "status": status,
-        "recent_scans": recent,
-        "recent_cases": recent_cases,
-        "default_target": str(ROOT),
-    })
+    return templates.TemplateResponse(
+        "dashboard.html",
+        {
+            "request": request,
+            "user": user["username"],
+            "role": user["role"],
+            "csrf_token": user["csrf_token"],
+            "status": status,
+            "recent_scans": recent,
+            "recent_cases": recent_cases,
+            "default_target": str(ROOT),
+        },
+    )
 
 @app.post("/login")
 def do_login(request: Request, username: str = Form(...), password: str = Form(...)):
     res = auth.login(username, password)
     if not res.get("ok"):
-        return templates.TemplateResponse("login.html", {"request": request, "error": res.get("message","Login failed"), "user": None})
+        return _render_login(request, error=res.get("message", "Login failed"), username=username)
+    if res.get("password_reset_required"):
+        logger.log_event(actor=username, action="login_reset_required_web", details={})
+        reset_token = RESET_SERIALIZER.dumps({"username": username})
+        return _render_login(
+            request,
+            message="Password reset required before you can use the system.",
+            reset_required=True,
+            reset_token=reset_token,
+            username=username,
+        )
     logger.log_event(actor=username, action="login_web", details={"role": res["role"]})
-    token = ser.dumps({"username": username, "role": res["role"]})
     resp = RedirectResponse("/", status_code=303)
-    resp.set_cookie("zmff_session", token, httponly=True)
+    _set_session_cookie(request, resp, username, str(res["role"]))
+    return resp
+
+@app.post("/reset-password")
+def reset_password(
+    request: Request,
+    reset_token: str = Form(...),
+    new_password: str = Form(...),
+    confirm_password: str = Form(...),
+):
+    if new_password != confirm_password:
+        return _render_login(
+            request,
+            error="New password and confirmation do not match",
+            reset_required=True,
+            reset_token=reset_token,
+        )
+    try:
+        payload = RESET_SERIALIZER.loads(reset_token, max_age=RESET_TOKEN_MAX_AGE)
+    except SignatureExpired:
+        return _render_login(request, error="Reset token expired. Sign in again to request a new reset token.")
+    except BadSignature:
+        return _render_login(request, error="Invalid reset token. Sign in again.")
+
+    username = str(payload.get("username", "")).strip()
+    result = auth.reset_password(username, new_password)
+    if not result.get("ok"):
+        return _render_login(
+            request,
+            error=result.get("message", "Password reset failed"),
+            reset_required=True,
+            reset_token=reset_token,
+            username=username,
+        )
+
+    logger.log_event(actor=username, action="password_reset_web", details={})
+    resp = RedirectResponse("/", status_code=303)
+    _set_session_cookie(request, resp, username, str(result["role"]))
     return resp
 
 @app.get("/logout")
 def logout():
     resp = RedirectResponse("/", status_code=303)
-    resp.delete_cookie("zmff_session")
+    _clear_session_cookie(resp)
     return resp
 
 @app.post("/scan")
 def scan(request: Request, target: str = Form(...), mode: str = Form("static")):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
     user = get_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    assert user is not None
 
     actor = user["username"]
     p = Path(target).expanduser()
@@ -166,9 +324,9 @@ def scan(request: Request, target: str = Form(...), mode: str = Form("static")):
 
 @app.post("/browse")
 def browse(request: Request):
-    user = get_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
 
     try:
         import tkinter as tk
@@ -187,9 +345,11 @@ def browse(request: Request):
 
 @app.post("/scan/start")
 def scan_start(request: Request, target: str = Form(...), mode: str = Form("static")):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
     user = get_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    assert user is not None
 
     actor = user["username"]
     p = Path(target).expanduser()
@@ -327,9 +487,11 @@ def triage_start(
     quarantine: bool = Form(False),
     check_signatures: bool = Form(False),
 ):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
     user = get_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    assert user is not None
 
     actor = user["username"]
     triage_id = datetime.now(timezone.utc).strftime("TRIAGE-%Y%m%d-%H%M%S")
@@ -439,9 +601,11 @@ def case_file(request: Request, case_id: str, name: str):
 
 @app.post("/scans/delete/{scan_id}")
 def delete_scan(request: Request, scan_id: str):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
     user = get_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    assert user is not None
 
     deleted = db.delete_scan(scan_id)
     if not deleted:
@@ -454,9 +618,11 @@ def delete_scan(request: Request, scan_id: str):
 
 @app.post("/scans/clear")
 def clear_scans(request: Request):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
     user = get_user(request)
-    if not user:
-        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    assert user is not None
 
     scan_ids = [s.get("scan_id") for s in db.read("scan_logs.json").get("scans", []) if s.get("scan_id")]
     removed = db.clear_scans()

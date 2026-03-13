@@ -1,5 +1,21 @@
 let currentCaseReport = null;
 
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute('content') || '' : '';
+}
+
+function csrfFetch(url, options) {
+  const next = options || {};
+  const headers = new Headers(next.headers || {});
+  const token = getCsrfToken();
+  if (token) {
+    headers.set('X-CSRF-Token', token);
+  }
+  next.headers = headers;
+  return fetch(url, next);
+}
+
 async function runScan() {
   const btn = document.getElementById('scanBtn');
   const box = document.getElementById('resultBox');
@@ -16,7 +32,7 @@ async function runScan() {
   btn.textContent = 'Scanning...';
 
   try {
-    const r = await fetch('/scan/start', { method: 'POST', body });
+    const r = await csrfFetch('/scan/start', { method: 'POST', body });
     const start = await safeJson(r);
     if (!r.ok || !start.ok || !start.scan_id) {
       throw new Error((start && start.message) || 'Could not start scan.');
@@ -70,7 +86,7 @@ async function runTriage(mode) {
   box.innerHTML = '';
 
   try {
-    const r = await fetch('/triage/start', { method: 'POST', body });
+    const r = await csrfFetch('/triage/start', { method: 'POST', body });
     const start = await safeJson(r);
     if (!r.ok || !start.ok || !start.triage_id) {
       throw new Error((start && start.message) || 'Could not start triage.');
@@ -317,7 +333,7 @@ function showFindingDetail(index) {
   const analysis = f.analysis || {};
   const score = f.score || {};
   const yaraList = (analysis.yara_matches || []).map((m) => m.rule).join(', ') || 'None';
-  const reasons = (score.reasons || []).join('<br/>') || 'No reasons available.';
+  const reasons = (score.reasons || []).map((item) => escapeHtml(item)).join('<br/>') || 'No reasons available.';
   const pers = (analysis.persistence_links || []).map((x) => (x.source || '') + ':' + (x.name || '')).join(', ') || 'None';
   details.style.display = 'block';
   details.innerHTML =
@@ -335,7 +351,7 @@ function showFindingDetail(index) {
 async function browseFolder() {
   const box = document.getElementById('resultBox');
   try {
-    const r = await fetch('/browse', { method: 'POST' });
+    const r = await csrfFetch('/browse', { method: 'POST' });
     const data = await safeJson(r);
     if (!r.ok || !data.ok || !data.path) {
       throw new Error((data && data.message) || 'Browse failed.');
@@ -357,7 +373,7 @@ async function deleteScan(scanId) {
   }
 
   try {
-    const r = await fetch('/scans/delete/' + encodeURIComponent(scanId), { method: 'POST' });
+    const r = await csrfFetch('/scans/delete/' + encodeURIComponent(scanId), { method: 'POST' });
     const data = await safeJson(r);
     if (!r.ok || !data.ok) {
       throw new Error((data && data.message) || 'Delete failed.');
@@ -378,7 +394,7 @@ async function clearScans() {
   }
 
   try {
-    const r = await fetch('/scans/clear', { method: 'POST' });
+    const r = await csrfFetch('/scans/clear', { method: 'POST' });
     const data = await safeJson(r);
     if (!r.ok || !data.ok) {
       throw new Error((data && data.message) || 'Clear failed.');

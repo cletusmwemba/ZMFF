@@ -28,7 +28,7 @@ def menu(actor: str, role: str):
 
     while True:
         console.print()
-        t = Table(title=f"Main Menu — {actor} ({role})")
+        t = Table(title=f"Main Menu - {actor} ({role})")
         t.add_column("Option", style="bold")
         t.add_column("Action")
         t.add_row("1", "Static scan (YARA + IOC)")
@@ -104,6 +104,20 @@ def run():
     if not res.get("ok"):
         console.print(Panel.fit(f"[red]{res.get('message','Login failed')}[/red]", title="Denied"))
         return
+    if res.get("password_reset_required"):
+        console.print(Panel.fit("Password reset is required before continuing.", title="Reset Required"))
+        while True:
+            new_password = Prompt.ask("New password", password=True)
+            confirm_password = Prompt.ask("Confirm new password", password=True)
+            if new_password != confirm_password:
+                console.print("[red]Passwords do not match.[/red]")
+                continue
+            reset_result = auth.reset_password(u, new_password)
+            if reset_result.get("ok"):
+                res = {"ok": True, "role": reset_result["role"]}
+                AuditLogger().log_event(actor=u, action="password_reset_cli", details={})
+                break
+            console.print(Panel.fit(f"[red]{reset_result.get('message', 'Password reset failed')}[/red]", title="Denied"))
     AuditLogger().log_event(actor=u, action="login_cli", details={"role": res["role"]})
     menu(u, res["role"])
 
