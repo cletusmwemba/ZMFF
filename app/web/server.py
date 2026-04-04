@@ -719,10 +719,18 @@ def samples(request: Request):
     display = []
     for p in prof:
         sid = p.get("sample_id")
-        if p.get("type") == "static":
-            display.append({"sample_id": sid, "type":"static", "path":"samples/static_sample/sim_static_001.txt"})
-        else:
-            display.append({"sample_id": sid, "type":"dynamic", "path":"samples/dynamic_sample/sim_dynamic_001.py"})
+        # Show the actual registered artifact path for each sample instead of a generic placeholder.
+        expected_artifacts = p.get("expected_artifacts", []) or []
+        display.append(
+            {
+                "sample_id": sid,
+                "type": p.get("type", "unknown"),
+                "path": expected_artifacts[0] if expected_artifacts else "",
+                "classification": p.get("classification", "unknown"),
+                "family_label": p.get("family_label", ""),
+                "name": p.get("name", sid),
+            }
+        )
     return templates.TemplateResponse(
         "samples.html",
         {

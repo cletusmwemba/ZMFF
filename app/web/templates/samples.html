@@ -9,12 +9,14 @@
     <p class="section-copy">Safe simulation samples used to tune strict YARA rules and IOC correlation.</p>
   </div>
   <table class="table">
-    <thead><tr><th>Sample</th><th>Type</th><th>Path</th></tr></thead>
+    <thead><tr><th>Sample</th><th>Name</th><th>Type</th><th>Classification</th><th>Path</th></tr></thead>
     <tbody>
       {% for s in samples %}
       <tr>
         <td><b>{{s.sample_id}}</b></td>
+        <td class="small">{{s.name}}</td>
         <td class="small">{{s.type}}</td>
+        <td class="small">{{s.classification}}{% if s.family_label %}<br/><span class="small">{{s.family_label}}</span>{% endif %}</td>
         <td class="small"><code>{{s.path}}</code></td>
       </tr>
       {% endfor %}
