@@ -15,12 +15,14 @@ DEFAULT_ADMIN_PASSWORD = "admin123"
 class AuthService:
     def __init__(self, db: JsonDB):
         self.db = db
+        # Make sure a usable admin account always exists in the local JSON database.
         self._ensure_default_admin()
 
     def _ensure_default_admin(self) -> None:
         data = self.db.read("users.json")
         users = data.get("users", [])
         changed = False
+        # Allow the initial admin password to be overridden from the environment on first setup.
         admin_password = os.environ.get("ZMFF_INITIAL_ADMIN_PASSWORD", DEFAULT_ADMIN_PASSWORD)
 
         for user in users:
@@ -55,6 +57,7 @@ class AuthService:
 
     @staticmethod
     def hash_password(password: str) -> str:
+        # Passwords are never stored in plain text.
         return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
     @staticmethod
@@ -71,6 +74,7 @@ class AuthService:
         return None
 
     def login(self, username: str, password: str) -> Dict[str, Any]:
+        # Login only succeeds for active users with a valid bcrypt password match.
         user = self.get_user(username)
         if not user or not user.get("is_active", True):
             return {"ok": False, "message": "User not found or inactive"}
@@ -84,6 +88,7 @@ class AuthService:
         }
 
     def reset_password(self, username: str, new_password: str) -> Dict[str, Any]:
+        # Reset clears the forced-reset flag and records when the password changed.
         new_password = str(new_password or "")
         if len(new_password) < 12:
             return {"ok": False, "message": "New password must be at least 12 characters long"}

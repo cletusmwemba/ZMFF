@@ -33,6 +33,7 @@ class CaseService:
         self.base_dir.mkdir(parents=True, exist_ok=True)
 
     def _case_dir(self, case_name: str) -> Path:
+        # Case directories are timestamped so each run gets its own forensic bundle.
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         safe_name = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in case_name).strip("_") or "case"
         return self.base_dir / f"{safe_name}_{stamp}"
@@ -47,6 +48,8 @@ class CaseService:
         quarantine: bool = False,
         quarantine_min_score: int = 70,
     ) -> Dict[str, Any]:
+        # A case bundle is the portable output of triage: metadata, findings, persistence, hashes,
+        # and optionally copies of high-scoring files.
         case_dir = self._case_dir(case_name)
         case_dir.mkdir(parents=True, exist_ok=True)
         quarantine_dir = case_dir / "quarantine"
@@ -74,6 +77,7 @@ class CaseService:
             "scan_config": scan_config,
             "triage": triage_report,
         }
+        # Save both machine-readable JSON and a simple hash summary for later review.
         (case_dir / "config.json").write_text(json.dumps(scan_config, indent=2, ensure_ascii=False), encoding="utf-8")
         (case_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         (case_dir / "persistence.json").write_text(
@@ -102,6 +106,7 @@ class CaseService:
         }
 
     def list_cases(self, limit: int = 100) -> List[Dict[str, Any]]:
+        # The UI uses this to build the case list without reading every file in detail.
         items: List[Dict[str, Any]] = []
         if not self.base_dir.exists():
             return []
@@ -132,6 +137,7 @@ class CaseService:
         return items
 
     def load_case_report(self, case_id: str) -> Optional[Dict[str, Any]]:
+        # Load the full saved case bundle for the reports viewer.
         p = self.base_dir / case_id / "report.json"
         if not p.exists():
             return None
@@ -142,6 +148,7 @@ class CaseService:
 
     @staticmethod
     def _write_hashes_csv(path: Path, findings: List[Dict[str, Any]]) -> None:
+        # This CSV gives a quick analyst-friendly export of paths, hashes, and scores.
         with path.open("w", encoding="utf-8", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["path", "sha256", "score", "label"])
@@ -152,6 +159,7 @@ class CaseService:
 
     @staticmethod
     def _quarantine_files(findings: List[Dict[str, Any]], quarantine_dir: Path, min_score: int) -> List[Dict[str, Any]]:
+        # Quarantine copies the original file rather than moving it, so source evidence remains intact.
         out: List[Dict[str, Any]] = []
         for item in findings:
             cand = item.get("candidate", {})
@@ -166,4 +174,3 @@ class CaseService:
             except Exception as ex:
                 out.append({"source_path": str(src), "error": str(ex), "score": score})
         return out
-

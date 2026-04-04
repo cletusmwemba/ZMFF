@@ -9,12 +9,14 @@ class DynamicAnalyzer:
     def __init__(self, db: JsonDB):
         self.db = db
         self.iocs = IocEngine(db.read("iocs.json"))
+        # Dynamic mode relies on Sysmon event configuration stored in config.json.
         cfg = db.read("config.json")["dynamic"]
         self.channel = cfg["sysmon_channel"]
         self.event_ids = set(cfg["event_ids"])
         self.poll = int(cfg["live_poll_seconds"])
 
     def analyze_offline_evtx(self, evtx_path: Path) -> Dict[str, Any]:
+        # Offline mode reads a saved EVTX file instead of monitoring a live system.
         try:
             from Evtx.Evtx import Evtx  # type: ignore
             import xml.etree.ElementTree as ET
@@ -25,6 +27,7 @@ class DynamicAnalyzer:
         with Evtx(str(evtx_path)) as log:
             for rec in log.records():
                 try:
+                    # Keep only the Sysmon event IDs configured as relevant to malware analysis.
                     xml = rec.xml()
                     root = ET.fromstring(xml)
                     sys = root.find("./System")
@@ -40,6 +43,7 @@ class DynamicAnalyzer:
         return {"ok": True, "events": events, "stats": {"events": len(events)}}
 
     def monitor_live_sysmon(self, seconds: int = 20) -> Dict[str, Any]:
+        # Live mode polls the local Sysmon event channel for a short monitoring window.
         if not platform.system().lower().startswith("win"):
             return {"ok": False, "message": "Live Sysmon monitoring is Windows-only.", "events": []}
         try:
@@ -62,6 +66,7 @@ class DynamicAnalyzer:
             except Exception:
                 recs = []
             for r in recs or []:
+                # Deduplicate records because polling can surface the same event more than once.
                 record_number = getattr(r, "RecordNumber", None)
                 if record_number in seen_records:
                     continue

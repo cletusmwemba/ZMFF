@@ -21,6 +21,7 @@ class Finding:
     recommendation: str
 
 def severity_score(sev: str) -> int:
+    # A simple severity-to-score mapping used for the overall scan summary.
     return {"low": 20, "medium": 55, "high": 85}.get(sev, 10)
 
 class StaticScanner:
@@ -37,6 +38,8 @@ class StaticScanner:
         self.exclude_dirs = set(str(x) for x in scan_cfg.get("exclude_dirs", []))
         rules = db.read("yara_rules.json").get("rules", [])
         sources = [r.get("yara_source","") for r in rules if r.get("yara_source")]
+        # Static scanning combines three evidence sources:
+        # YARA rules, IOC matching, and malware-family classification.
         self.yara = YaraEngine(sources)
         self.iocs = IocEngine(db.read("iocs.json"))
         self.classifier = MalwareClassifier(db.read("malware_profiles.json").get("profiles", []))
@@ -50,6 +53,7 @@ class StaticScanner:
             return False
 
     def _collect_files_to_scan(self, target: Path) -> List[Path]:
+        # Walk the target tree once and keep only files that fit the configured filters.
         files_to_scan: List[Path] = []
         for root, dirs, files in os.walk(target):
             dirs[:] = [d for d in dirs if d not in self.exclude_dirs]
@@ -73,6 +77,7 @@ class StaticScanner:
         total = len(files_to_scan)
 
         for done, p in enumerate(files_to_scan, start=1):
+            # The optional callback lets the web UI show file-by-file progress.
             if progress_cb:
                 try:
                     progress_cb(done, total, str(p))
@@ -86,6 +91,8 @@ class StaticScanner:
 
             for hit in self.iocs.match_paths(p):
                 ioc_hits += 1
+                # IOC-only classification still helps the user understand what family
+                # the matched artifact is most likely related to.
                 classification = self.classifier.classify(path=p, ioc_hits=[hit]).to_dict()
                 findings.append(Finding(
                     "ioc","medium","IOC path match",
@@ -100,6 +107,7 @@ class StaticScanner:
                 matches = []
             if matches:
                 yara_hits += len(matches)
+                # YARA matches are treated as stronger evidence and classified separately.
                 classification = self.classifier.classify(path=p, yara_matches=matches).to_dict()
                 findings.append(Finding(
                     "yara","high","YARA match",
@@ -124,6 +132,7 @@ class Scanner:
         self.static = StaticScanner(db)
 
     def run_static(self, target: Path, actor: str) -> Dict[str, Any]:
+        # Wrap raw static scan results in a stored scan record for reporting/history.
         scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
         result = self.static.scan(target)
         rec = {
@@ -140,6 +149,7 @@ class Scanner:
         return rec
 
     def run_static_with_progress(self, target: Path, actor: str, progress_cb, scan_id: str) -> Dict[str, Any]:
+        # The web UI supplies the scan ID up front so it can poll status while work runs.
         result = self.static.scan_with_progress(target, progress_cb=progress_cb)
         rec = {
             "scan_id": scan_id,

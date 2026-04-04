@@ -28,6 +28,7 @@ templates = Jinja2Templates(directory=str(ROOT / "app" / "web" / "templates"))
 app = FastAPI(title="ZMFF")
 app.mount("/static", StaticFiles(directory=str(ROOT / "app" / "web" / "static")), name="static")
 
+# These shared service instances are created once and reused by incoming requests.
 db = JsonDB()
 db.ensure_initialized()
 auth = AuthService(db)
@@ -41,6 +42,7 @@ SCAN_PROGRESS: Dict[str, Dict[str, Any]] = {}
 TRIAGE_PROGRESS: Dict[str, Dict[str, Any]] = {}
 
 def _ensure_auth_config() -> Dict[str, Any]:
+    # Persist auth defaults in config.json so sessions survive restarts consistently.
     config = db.read("config.json")
     auth_cfg = config.get("auth", {})
     changed = False
@@ -87,8 +89,60 @@ def _render_login(
             "username": username,
             "user": None,
             "role": None,
+            "active_nav": "login",
         },
     )
+
+
+def _build_workspace_context(request: Request, user: Dict[str, Any], active_view: str) -> Dict[str, Any]:
+    # Gather the dashboard data that multiple workspace pages need.
+    status = db.status_counts()
+    recent_scans = db.get_recent_scans(10)
+    recent_cases = cases.list_cases(limit=100)
+    yara_rules = db.read("yara_rules.json").get("rules", [])
+    config = db.read("config.json")
+
+    total_findings = sum(int((case.get("summary") or {}).get("scored_findings", 0)) for case in recent_cases)
+    total_high = sum(int((case.get("summary") or {}).get("high_risk", 0)) for case in recent_cases)
+
+    return {
+        "request": request,
+        "user": user["username"],
+        "role": user["role"],
+        "csrf_token": user["csrf_token"],
+        "status": status,
+        "recent_scans": recent_scans,
+        "recent_cases": recent_cases,
+        "yara_rules": yara_rules,
+        "config": config,
+        "default_target": str(ROOT),
+        "active_view": active_view,
+        "active_nav": "rules" if active_view == "rules" else active_view,
+        "summary_metrics": {
+            "total_scans": status["scans"],
+            "total_rules": status["rules"],
+            "total_iocs": status["iocs"],
+            "total_findings": total_findings,
+            "total_high": total_high,
+            "total_cases": len(recent_cases),
+        },
+    }
+
+
+def _render_workspace(request: Request, active_view: str = "dashboard") -> HTMLResponse:
+    # All main screens share the same auth gate and context builder.
+    user = get_user(request)
+    if not user:
+        return _render_login(request)
+    template_map = {
+        "dashboard": "dashboard_view.html",
+        "scan": "scan_view.html",
+        "cases": "cases_view.html",
+        "reports": "reports_view.html",
+        "settings": "settings_view.html",
+    }
+    template_name = template_map.get(active_view, "dashboard_view.html")
+    return templates.TemplateResponse(template_name, _build_workspace_context(request, user, active_view))
 
 
 def _build_session_payload(username: str, role: str) -> Dict[str, str]:
@@ -116,6 +170,7 @@ def _clear_session_cookie(response: RedirectResponse) -> None:
 
 
 def get_user(request: Request) -> Optional[Dict[str, Any]]:
+    # Session cookies only identify users who are still active and not awaiting a password reset.
     token = request.cookies.get("zmff_session")
     if not token:
         return None
@@ -146,6 +201,7 @@ def _csrf_valid(request: Request, user: Dict[str, Any]) -> bool:
 
 
 def _require_auth_with_csrf(request: Request) -> Optional[JSONResponse]:
+    # Mutation endpoints use both session auth and CSRF validation.
     user = get_user(request)
     if not user:
         return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
@@ -169,25 +225,32 @@ def _delete_report_files(scan_id: str) -> None:
 
 @app.get("/", response_class=HTMLResponse)
 def root(request: Request):
-    user = get_user(request)
-    if not user:
-        return _render_login(request)
-    status = db.status_counts()
-    recent = db.get_recent_scans(10)
-    recent_cases = cases.list_cases(limit=20)
-    return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
-            "user": user["username"],
-            "role": user["role"],
-            "csrf_token": user["csrf_token"],
-            "status": status,
-            "recent_scans": recent,
-            "recent_cases": recent_cases,
-            "default_target": str(ROOT),
-        },
-    )
+    return _render_workspace(request, "dashboard")
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard_view(request: Request):
+    return _render_workspace(request, "dashboard")
+
+
+@app.get("/scan", response_class=HTMLResponse)
+def scan_view(request: Request):
+    return _render_workspace(request, "scan")
+
+
+@app.get("/cases-ui", response_class=HTMLResponse)
+def cases_view(request: Request):
+    return _render_workspace(request, "cases")
+
+
+@app.get("/reports", response_class=HTMLResponse)
+def reports_view(request: Request):
+    return _render_workspace(request, "reports")
+
+
+@app.get("/settings", response_class=HTMLResponse)
+def settings_view(request: Request):
+    return _render_workspace(request, "settings")
 
 @app.post("/login")
 def do_login(request: Request, username: str = Form(...), password: str = Form(...)):
@@ -264,6 +327,7 @@ def scan(request: Request, target: str = Form(...), mode: str = Form("static")):
     p = Path(target).expanduser()
 
     if mode == "static":
+        # Synchronous scan route used when the caller wants an immediate result.
         rec = scanner.run_static(p, actor=actor)
         reporter.export_scan(rec["scan_id"])
         logger.log_event(actor=actor, action="scan_static_web", details={"scan_id": rec["scan_id"], "target": target})
@@ -365,6 +429,7 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
     }
 
     def worker():
+        # Long-running scans are pushed to a background thread so the UI can poll progress.
         try:
             if mode == "static":
                 def progress_cb(done: int, total: int, current_file: str):
@@ -517,6 +582,7 @@ def triage_start(
     }
 
     def worker():
+        # Triage is also backgrounded because discovery and analysis can take longer than a normal scan.
         try:
             def progress_cb(progress: float, status: str):
                 TRIAGE_PROGRESS[triage_id].update({"progress": progress, "status": status})
@@ -648,6 +714,7 @@ def samples(request: Request):
     user = get_user(request)
     if not user:
         return RedirectResponse("/", status_code=303)
+    # This page exposes the sample catalog stored in the malware profile database.
     prof = db.read("malware_profiles.json").get("profiles", [])
     display = []
     for p in prof:
@@ -656,7 +723,16 @@ def samples(request: Request):
             display.append({"sample_id": sid, "type":"static", "path":"samples/static_sample/sim_static_001.txt"})
         else:
             display.append({"sample_id": sid, "type":"dynamic", "path":"samples/dynamic_sample/sim_dynamic_001.py"})
-    return templates.TemplateResponse("samples.html", {"request": request, "user": user["username"], "role": user["role"], "samples": display})
+    return templates.TemplateResponse(
+        "samples.html",
+        {
+            "request": request,
+            "user": user["username"],
+            "role": user["role"],
+            "samples": display,
+            "active_nav": "samples",
+        },
+    )
 
 @app.get("/rules", response_class=HTMLResponse)
 def rules(request: Request):
@@ -664,7 +740,16 @@ def rules(request: Request):
     if not user:
         return RedirectResponse("/", status_code=303)
     rules = db.read("yara_rules.json").get("rules", [])
-    return templates.TemplateResponse("rules.html", {"request": request, "user": user["username"], "role": user["role"], "rules": rules})
+    return templates.TemplateResponse(
+        "rules_workspace.html",
+        {
+            "request": request,
+            "user": user["username"],
+            "role": user["role"],
+            "rules": rules,
+            "active_nav": "rules",
+        },
+    )
 
 def main():
     import uvicorn

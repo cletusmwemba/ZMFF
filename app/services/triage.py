@@ -89,6 +89,7 @@ def _load_yara_sources(db: JsonDB) -> List[str]:
 
 
 def _entropy(data: bytes) -> Optional[float]:
+    # Higher entropy can suggest packing, compression, or obfuscation.
     if not data:
         return None
     counts = [0] * 256
@@ -121,6 +122,7 @@ def _is_recent(candidate: Candidate, days: int) -> bool:
 
 
 def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
+    # This is a lightweight binary/text inspection pass, not a full disassembler.
     out: Dict[str, Any] = {"imports": [], "sections": [], "suspicious_indicators": [], "entropy": None, "ioc_hits": []}
     try:
         with path.open("rb") as handle:
@@ -158,6 +160,8 @@ def _candidate_key(c: Candidate) -> str:
 
 
 def _dedupe(candidates: Iterable[Candidate]) -> List[Candidate]:
+    # The same file can be found through multiple discovery paths
+    # (for example process + persistence + drop location).
     merged: Dict[str, Candidate] = {}
     for c in candidates:
         key = _candidate_key(c)
@@ -190,6 +194,7 @@ def _scan_directory(
 ) -> List[Candidate]:
     from app.core.util import sha256_file
 
+    # Full triage can add user-selected folders on top of the default discovery sources.
     exts = {e.lower() for e in extensions}
     cutoff = datetime.now(timezone.utc) - timedelta(days=time_range_days) if time_range_days > 0 else None
     out: List[Candidate] = []
@@ -237,6 +242,7 @@ def _scan_directory(
 class TriageService:
     def __init__(self, db: JsonDB):
         self.db = db
+        # Triage combines endpoint discovery, YARA, IOC correlation, scoring, and classification.
         self.yara = YaraEngine(_load_yara_sources(db))
         self.ioc_engine = IocEngine(db.read("iocs.json"))
         self.classifier = MalwareClassifier(db.read("malware_profiles.json").get("profiles", []))
@@ -290,6 +296,7 @@ class TriageService:
     ) -> TriageResult:
         started = datetime.now(timezone.utc).isoformat()
         errors: List[Dict[str, Any]] = []
+        # Phase 1: collect candidates from the live system and persistence locations.
         if progress_cb:
             progress_cb(0.02, "Discovering running processes")
         try:
@@ -323,6 +330,7 @@ class TriageService:
                     )
 
         linked_candidates: List[Candidate] = []
+        # Turn persistence references into candidate files that can be scored like anything else.
         for raw_path, links in persistence_path_map.items():
             path = str(Path(raw_path))
             p_obj = Path(path)
@@ -360,6 +368,7 @@ class TriageService:
 
         drop_candidates: List[Candidate] = []
         if config.get("include_drop_locations", True):
+            # Phase 2: add recently created/modified files from common suspicious locations.
             if progress_cb:
                 progress_cb(0.28, "Scanning common drop locations")
             try:
@@ -398,6 +407,7 @@ class TriageService:
         workers = int(config.get("workers", 4))
 
         def analyze_candidate(candidate: Candidate) -> TriageFinding:
+            # Phase 3: inspect one candidate and turn all evidence into a scored finding.
             analysis = AnalysisResult(candidate_id=candidate.id or "")
             analysis.path_user_writable = is_user_writable_location(candidate.path)
             analysis.is_running_process = "process" in candidate.source
@@ -447,6 +457,7 @@ class TriageService:
         if progress_cb:
             progress_cb(0.35, f"Analyzing {total} candidate(s)")
         if total:
+            # Candidate analysis is parallelized because files can be inspected independently.
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 futures = [pool.submit(analyze_candidate, c) for c in all_candidates]
                 done = 0
@@ -464,6 +475,7 @@ class TriageService:
         finished = datetime.now(timezone.utc).isoformat()
         score_tuples = [(f.candidate, f.analysis, ScoreResult(**f.score)) for f in findings]
         summary = {
+            # The summary is what the UI and report viewer use for top-level metrics.
             "total_candidates": len(all_candidates),
             "scored_findings": len(findings),
             "labels": summarize_scores(score_tuples),
@@ -486,6 +498,7 @@ class TriageService:
 
 
 def _summarize_malware_types(findings: List[TriageFinding]) -> Dict[str, int]:
+    # Count the final malware-type labels so case reports can show a family breakdown.
     out: Dict[str, int] = {}
     for finding in findings:
         classification = finding.analysis.get("classification", {}) if isinstance(finding.analysis, dict) else {}

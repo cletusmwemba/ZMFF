@@ -17,10 +17,12 @@ from app.services.cases import CaseService
 console = Console()
 
 def banner():
+    # Simple CLI splash screen shown before interactive login.
     console.clear()
     console.print(Panel.fit("[bold cyan]ZMFF[/bold cyan]\n[dim]Zambian Malware Forensics Framework (Offline)[/dim]", title="Welcome"))
 
 def menu(actor: str, role: str):
+    # The interactive CLI menu reuses the same services as the web app.
     db = JsonDB()
     scan = Scanner(db)
     rep = ReportService(db)
@@ -62,6 +64,9 @@ def menu(actor: str, role: str):
             break
 
 def run():
+    # The CLI supports two paths:
+    # 1. `zmff triage ...` for direct command-line triage runs
+    # 2. no subcommand -> interactive login + menu flow
     parser = argparse.ArgumentParser(prog="zmff", add_help=True)
     sub = parser.add_subparsers(dest="command")
     triage_cmd = sub.add_parser("triage")
@@ -76,6 +81,7 @@ def run():
     args = parser.parse_args()
 
     if args.command == "triage":
+        # Build a case directly from CLI arguments without entering the menu.
         db = JsonDB()
         db.ensure_initialized()
         triage = TriageService(db)
@@ -105,6 +111,7 @@ def run():
         console.print(Panel.fit(f"[red]{res.get('message','Login failed')}[/red]", title="Denied"))
         return
     if res.get("password_reset_required"):
+        # First-time or forced-reset users cannot continue until a new password is set.
         console.print(Panel.fit("Password reset is required before continuing.", title="Reset Required"))
         while True:
             new_password = Prompt.ask("New password", password=True)

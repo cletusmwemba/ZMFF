@@ -7,6 +7,7 @@ import re
 
 
 MALWARE_TYPE_KEYWORDS = {
+    # Fallback keywords used when no exact profile match is available.
     "ransomware": ("ransomware", "encrypt", "ransom", "shadow copy"),
     "trojan": ("trojan", "downloader", "dropper", "loader", "stager"),
     "worm": ("worm", "spread", "lateral movement", "removable media"),
@@ -33,6 +34,7 @@ class ClassificationResult:
 class MalwareClassifier:
     def __init__(self, profiles: Iterable[Dict[str, Any]]):
         self.profiles = list(profiles)
+        # Fast lookup so sample IDs found in YARA/IOC results can resolve to a profile quickly.
         self.by_sample_id = {
             str(profile.get("sample_id", "")).strip(): profile
             for profile in self.profiles
@@ -47,6 +49,8 @@ class MalwareClassifier:
         ioc_hits: Iterable[Dict[str, Any]] | None = None,
         suspicious_indicators: Iterable[str] | None = None,
     ) -> ClassificationResult:
+        # Normalize all incoming evidence into plain lists so the classifier can treat
+        # static scan results and triage results the same way.
         yara_matches = list(yara_matches or [])
         ioc_hits = list(ioc_hits or [])
         suspicious_indicators = [str(item) for item in (suspicious_indicators or []) if str(item).strip()]
@@ -83,6 +87,7 @@ class MalwareClassifier:
             )
 
         deduped_sample_ids = list(dict.fromkeys(sample_ids))
+        # Prefer an exact malware profile if any YARA/IOC evidence points to a known sample.
         profile = self._select_profile(deduped_sample_ids)
         malware_type = self._profile_type(profile) or self._infer_type(
             path=path,
@@ -120,6 +125,7 @@ class MalwareClassifier:
     def _profile_type(self, profile: Optional[Dict[str, Any]]) -> Optional[str]:
         if not profile:
             return None
+        # Use an explicit classification first, then fall back to text-based inference.
         explicit = str(profile.get("classification", "")).strip().lower()
         if explicit in MALWARE_TYPE_KEYWORDS:
             return explicit
@@ -139,6 +145,7 @@ class MalwareClassifier:
         yara_matches: Iterable[Dict[str, Any]],
         suspicious_indicators: Iterable[str],
     ) -> str:
+        # If no profile is known, infer from whatever human-readable evidence is available.
         text_parts = [str(path)]
         for match in yara_matches:
             text_parts.append(str(match.get("rule", "")))
@@ -177,6 +184,8 @@ class MalwareClassifier:
         ioc_hits: Iterable[Dict[str, Any]],
         malware_type: str,
     ) -> str:
+        # Confidence is highest when a known profile is supported by YARA,
+        # lower when the result comes from IOC-only or keyword-only inference.
         if profile and list(yara_matches):
             return "high"
         if profile and list(ioc_hits):

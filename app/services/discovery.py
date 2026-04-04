@@ -79,6 +79,7 @@ def _get_env_path(name: str) -> Optional[Path]:
 
 
 def user_writable_prefixes() -> List[Path]:
+    # Files launched from user-controlled locations are generally more suspicious than system paths.
     paths = [
         _get_env_path("APPDATA"),
         _get_env_path("LOCALAPPDATA"),
@@ -108,6 +109,7 @@ def is_user_writable_location(path: str | Path) -> bool:
 
 
 def _run_powershell_json(script: str) -> List[Dict[str, Any]]:
+    # Discovery uses PowerShell as a simple bridge into Windows system inventory commands.
     cmd = ["powershell", "-NoProfile", "-Command", script]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=35)
     if proc.returncode != 0:
@@ -128,6 +130,7 @@ def _run_powershell_json(script: str) -> List[Dict[str, Any]]:
 
 @lru_cache(maxsize=4096)
 def get_authenticode_status(path: str) -> str:
+    # Cache signature lookups because the same file can appear through multiple discovery paths.
     if not path:
         return "unknown"
     escaped = path.replace("'", "''")
@@ -160,6 +163,7 @@ def _safe_stat(path: Path) -> Dict[str, Any]:
 
 
 def _extract_paths(command: str) -> List[str]:
+    # Pull executable/script paths out of registry, task, and service command strings.
     if not command:
         return []
     parts = re.findall(r'"([^"]+\.(?:exe|dll|sys|scr|bat|cmd|ps1|vbs|js|lnk))"|([A-Za-z]:\\[^"\s]+\.(?:exe|dll|sys|scr|bat|cmd|ps1|vbs|js|lnk))', command, flags=re.IGNORECASE)
@@ -172,6 +176,7 @@ def _extract_paths(command: str) -> List[str]:
 
 
 def discover_running_process_binaries(enable_signature_check: bool = False) -> List[Candidate]:
+    # Build process candidates from live Windows process information.
     rows = _run_powershell_json(
         "Get-CimInstance Win32_Process | "
         "Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine | ConvertTo-Json -Depth 3"
@@ -316,6 +321,7 @@ def _discover_scheduled_tasks_schtasks_csv() -> List[PersistenceFinding]:
 
 
 def _discover_scheduled_tasks() -> List[PersistenceFinding]:
+    # Prefer PowerShell task discovery, with schtasks.exe as a fallback.
     tasks = _discover_scheduled_tasks_powershell()
     if tasks:
         return tasks
@@ -323,6 +329,7 @@ def _discover_scheduled_tasks() -> List[PersistenceFinding]:
 
 
 def discover_persistence() -> PersistenceFindings:
+    # Persistence discovery collects the main Windows auto-start mechanisms used by malware.
     import winreg
 
     result = PersistenceFindings()
@@ -390,6 +397,7 @@ def discover_persistence() -> PersistenceFindings:
 
 
 def _interesting_default_dirs() -> List[Path]:
+    # These are common locations where staged payloads or dropped artifacts are often found.
     dirs: List[Path] = []
     for key in ("APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "TEMP", "PUBLIC"):
         p = _get_env_path(key)
@@ -417,6 +425,7 @@ def should_include_file(
     extensions: Iterable[str],
     time_range_days: int,
 ) -> bool:
+    # File selection is intentionally simple: extension + optional recent activity window.
     ext_set = {e.lower() for e in extensions}
     if path.suffix.lower() not in ext_set:
         return False
@@ -437,6 +446,7 @@ def discover_common_drop_locations(
     extensions: Iterable[str] | None = None,
     max_files_per_dir: int = 300,
 ) -> List[Candidate]:
+    # This walk is the "drop location" half of triage: find recently touched executable/script artifacts.
     exts = list(extensions or INTERESTING_EXTENSIONS)
     now = datetime.now(timezone.utc)
     out: List[Candidate] = []
