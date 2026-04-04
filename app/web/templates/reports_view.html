@@ -1,0 +1,79 @@
+{% extends "shell.html" %}
+{% block page_title %}Reports{% endblock %}
+{% block page_intro %}Findings review{% endblock %}
+{% block content %}
+<section class="split-workspace">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Reports</div>
+        <h3 class="panel-title">Findings workspace</h3>
+      </div>
+    </div>
+
+    <div class="form-grid reports-filters">
+      <div>
+        <label class="field-label">Risk</label>
+        <select id="filterRisk" onchange="renderCaseFindings()">
+          <option value="">All</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Source</label>
+        <select id="filterSource" onchange="renderCaseFindings()">
+          <option value="">All</option>
+          <option value="process">process</option>
+          <option value="registry_run">registry_run</option>
+          <option value="task">task</option>
+          <option value="service">service</option>
+          <option value="drop_location">drop_location</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">YARA</label>
+        <select id="filterYara" onchange="renderCaseFindings()">
+          <option value="">All</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div class="span-2">
+        <label class="field-label">Path / Hash</label>
+        <input id="filterQuery" oninput="renderCaseFindings()" placeholder="Search"/>
+      </div>
+    </div>
+
+    <div id="reportSummary" class="small report-summary">Open a case</div>
+    <div class="action-row case-chip-row">
+      {% for c in recent_cases[:8] %}
+      <button type="button" class="tag tag-button" onclick="openCaseReport('{{ c.case_id }}')">{{ c.name }}</button>
+      {% endfor %}
+    </div>
+
+    <table class="table interactive-table" style="margin-top:16px;">
+      <thead><tr><th>Risk</th><th>Type</th><th>Family</th><th>Score</th><th>Path</th><th>View</th></tr></thead>
+      <tbody id="reportRows">
+        <tr><td colspan="6" class="small">No report loaded.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <aside class="panel inspector-panel detail-panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Finding</div>
+        <h3 class="panel-title">Inspector</h3>
+      </div>
+    </div>
+    <div id="findingDetails" class="flash detail-box">Select a finding</div>
+    <div class="action-row">
+      <a id="exportReportJson" class="btn secondary" href="#" style="display:none;">report.json</a>
+      <a id="exportHashesCsv" class="btn secondary" href="#" style="display:none;">hashes.csv</a>
+      <a id="exportPersistenceJson" class="btn secondary" href="#" style="display:none;">persistence.json</a>
+    </div>
+  </aside>
+</section>
+{% endblock %}

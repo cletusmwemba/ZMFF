@@ -1,8 +1,13 @@
-{% extends "base.html" %}
+{% extends "shell.html" %}
+{% block page_title %}YARA Rules{% endblock %}
+{% block page_intro %}Reference the active rule library used by the existing scan workflows.{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>YARA Rules</h1>
-  <p>Strict rules designed to minimize false positives (unique markers + all-of-them).</p>
+<div class="panel content-stack">
+  <div>
+    <div class="section-label">Rule library</div>
+    <h2 class="section-title">Strict detection content</h2>
+    <p class="section-copy">Strict rules designed to minimize false positives through unique markers and strong matching conditions.</p>
+  </div>
   {% for r in rules %}
     <div class="flash">
       <b>{{r.rule_id}}</b> • <span class="tag">{{r.name}}</span> • <span class="tag">strict={{r.strict}}</span><br/>

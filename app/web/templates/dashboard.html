@@ -1,113 +1,71 @@
-{% extends "base.html" %}
+{% extends "shell.html" %}
+{% block page_title %}
+  {% if active_view == "dashboard" %}Dashboard{% endif %}
+  {% if active_view == "scan" %}Scan{% endif %}
+  {% if active_view == "cases" %}Cases{% endif %}
+  {% if active_view == "reports" %}Reports{% endif %}
+  {% if active_view == "settings" %}Settings{% endif %}
+{% endblock %}
+{% block page_intro %}
+  {% if active_view == "dashboard" %}Overview{% endif %}
+  {% if active_view == "scan" %}Acquisition{% endif %}
+  {% if active_view == "cases" %}Case inventory{% endif %}
+  {% if active_view == "reports" %}Findings review{% endif %}
+  {% if active_view == "settings" %}System reference{% endif %}
+{% endblock %}
 {% block content %}
-  <div class="grid">
-    <div class="card">
-      <h1>Endpoint Triage</h1>
-      <p>Surface suspicious artifacts and explain why they are risky. Manual scan mode remains available below.</p>
-
-      <h2>Quick Triage (Recommended)</h2>
-      <div class="row">
-        <div style="flex:1;">
-          <label class="small">Case name</label>
-          <input id="triageCaseName" value="quick_triage_case"/>
+  {% if active_view == "dashboard" %}
+  <section class="dashboard-grid">
+    <div class="dashboard-top">
+      <div class="hero-panel">
+        <div>
+          <div class="section-label">Operations</div>
+          <h2 class="section-title">Forensics workspace</h2>
         </div>
-        <div style="flex:1;">
-          <label class="small">Examiner</label>
-          <input id="triageExaminer" value="{{user}}"/>
-        </div>
-      </div>
-      <div class="row" style="margin-top:10px;">
-        <button id="quickTriageBtn" class="btn" onclick="runTriage('quick')">Quick Triage (Recommended)</button>
-        <button id="fullTriageBtn" class="btn secondary" onclick="runTriage('full')">Full System Scan</button>
-      </div>
-
-      <h2 style="margin-top:14px;">Full Scan Configuration</h2>
-      <div class="row">
-        <div style="flex:0.6;">
-          <label class="small">Time range days</label>
-          <input id="triageDays" value="30"/>
-        </div>
-        <div style="flex:1.4;">
-          <label class="small">Extra directories (semicolon separated)</label>
-          <input id="triageDirs" placeholder="C:\Users\User\Downloads;D:\Evidence"/>
-        </div>
-      </div>
-      <div class="row" style="margin-top:10px;">
-        <div style="flex:1;">
-          <label class="small">Exclusions (semicolon separated)</label>
-          <input id="triageExclusions" value="C:\Windows;C:\Program Files;C:\Program Files (x86)"/>
-        </div>
-        <div style="flex:0.6;">
-          <label class="small">Authenticode check</label>
-          <select id="triageCheckSignatures">
-            <option value="false">Disabled (faster)</option>
-            <option value="true">Enabled</option>
-          </select>
-        </div>
-        <div style="flex:0.6;">
-          <label class="small">Optional quarantine copies</label>
-          <select id="triageQuarantine">
-            <option value="false">Disabled</option>
-            <option value="true">Enabled</option>
-          </select>
+        <div class="hero-actions">
+          <a class="btn" href="/scan">Start Scan</a>
+          <a class="btn secondary" href="/cases-ui">Cases</a>
+          <a class="btn secondary" href="/reports">Reports</a>
         </div>
       </div>
 
-      <h2 style="margin-top:14px;">Scan Path/File (Manual Mode)</h2>
-      <div class="row">
-        <div style="flex:1.6;">
-          <label class="small">Target path</label>
-          <div class="row" style="align-items:center;">
-            <input id="target" value="{{default_target}}" style="flex:1;"/>
-            <button type="button" class="btn secondary" onclick="browseFolder()">Browse...</button>
-          </div>
+      <div class="mini-stack">
+        <div class="mini-card">
+          <div class="summary-label">Cases</div>
+          <div class="summary-value">{{ summary_metrics.total_cases }}</div>
         </div>
-        <div style="flex:0.8;">
-          <label class="small">Mode</label>
-          <select id="mode">
-            <option value="static">Static (YARA + IOC)</option>
-            <option value="dynamic_offline">Dynamic Offline (EVTX)</option>
-            <option value="dynamic_live">Dynamic Live (Sysmon)</option>
-          </select>
+        <div class="mini-card">
+          <div class="summary-label">High risk</div>
+          <div class="summary-value">{{ summary_metrics.total_high }}</div>
         </div>
-      </div>
-
-      <div style="margin-top:12px;" class="row">
-        <button id="scanBtn" class="btn" onclick="runScan()">Scan Path/File</button>
-        <a class="btn secondary" href="/samples">View Samples</a>
-        <a class="btn secondary" href="/rules">View YARA Rules</a>
-      </div>
-
-      <div id="progressPanel" class="flash" style="display:none;">
-        <div class="row" style="justify-content:space-between; align-items:center;">
-          <b>Scan Progress</b>
-          <span id="progressPct" class="small">0%</span>
-        </div>
-        <div style="margin-top:8px; border:1px solid var(--border); border-radius:999px; overflow:hidden; height:12px; background:rgba(8,12,26,0.8);">
-          <div id="progressBar" style="height:100%; width:0%; background:linear-gradient(135deg, var(--blue), var(--accent)); transition: width 0.2s ease;"></div>
-        </div>
-        <div id="progressText" class="small" style="margin-top:8px;">Idle.</div>
-      </div>
-
-      <div id="resultBox"></div>
-
-      <div style="margin-top:14px;" class="small">
-        Quick triage scans running processes, persistence entries, and common drop locations.
-        Full scan expands coverage and supports custom directories.
       </div>
     </div>
 
-    <div class="card">
-      <h2>Database status</h2>
-      <div class="kpi">
-        <div class="tile"><div class="num">{{status.users}}</div><div class="small">Users</div></div>
-        <div class="tile"><div class="num">{{status.rules}}</div><div class="small">YARA rules</div></div>
-        <div class="tile"><div class="num">{{status.iocs}}</div><div class="small">IOCs</div></div>
-        <div class="tile"><div class="num">{{status.scans}}</div><div class="small">Scans</div></div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Total scans</div>
+        <div class="summary-value">{{ summary_metrics.total_scans }}</div>
       </div>
+      <div class="summary-card">
+        <div class="summary-label">YARA rules</div>
+        <div class="summary-value">{{ summary_metrics.total_rules }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">IOC indicators</div>
+        <div class="summary-value">{{ summary_metrics.total_iocs }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Findings</div>
+        <div class="summary-value">{{ summary_metrics.total_findings }}</div>
+      </div>
+    </div>
 
-      <div class="row" style="margin-top:14px; align-items:center; justify-content:space-between;">
-        <h2 style="margin:0;">Recent scans</h2>
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Recent scans</div>
+          <h3 class="panel-title">Latest scan activity</h3>
+        </div>
         <button type="button" class="btn secondary" onclick="clearScans()">Clear all scans</button>
       </div>
       <table class="table">
@@ -115,16 +73,14 @@
         <tbody>
           {% for s in recent_scans %}
           <tr>
-            <td class="small">{{s.time_utc}}</td>
-            <td><b>{{s.scan_id}}</b></td>
-            <td class="small">{{s.target}}</td>
+            <td class="small">{{ s.time_utc }}</td>
+            <td><b>{{ s.scan_id }}</b></td>
+            <td class="small">{{ s.target }}</td>
             <td>
-              <a class="tag" href="/report/html/{{s.scan_id}}">HTML</a>
-              <a class="tag" href="/report/xlsx/{{s.scan_id}}">Excel</a>
+              <a class="tag" href="/report/html/{{ s.scan_id }}">HTML</a>
+              <a class="tag" href="/report/xlsx/{{ s.scan_id }}">Excel</a>
             </td>
-            <td>
-              <button type="button" class="btn secondary" onclick="deleteScan('{{s.scan_id}}')">Delete</button>
-            </td>
+            <td><button type="button" class="btn secondary" onclick="deleteScan('{{ s.scan_id }}')">Delete</button></td>
           </tr>
           {% endfor %}
           {% if recent_scans|length == 0 %}
@@ -132,21 +88,26 @@
           {% endif %}
         </tbody>
       </table>
+    </div>
 
-      <div class="row" style="margin-top:14px; align-items:center; justify-content:space-between;">
-        <h2 style="margin:0;">Cases</h2>
-        <button type="button" class="btn secondary" onclick="refreshCases()">Refresh</button>
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Cases</div>
+          <h3 class="panel-title">Recent cases</h3>
+        </div>
+        <a class="btn secondary" href="/cases-ui">Open Cases</a>
       </div>
-      <table class="table" id="casesTable">
+      <table class="table">
         <thead><tr><th>Created</th><th>Case</th><th>High</th><th>Findings</th><th>Open</th></tr></thead>
         <tbody>
-          {% for c in recent_cases %}
+          {% for c in recent_cases[:6] %}
           <tr>
-            <td class="small">{{c.created_at}}</td>
-            <td><b>{{c.case_id}}</b><br/><span class="small">{{c.name}}</span></td>
-            <td>{{c.summary.high_risk if c.summary else 0}}</td>
-            <td>{{c.summary.scored_findings if c.summary else 0}}</td>
-            <td><button class="btn secondary" type="button" onclick="openCaseReport('{{c.case_id}}')">Open</button></td>
+            <td class="small">{{ c.created_at }}</td>
+            <td><b>{{ c.case_id }}</b><br/><span class="small">{{ c.name }}</span></td>
+            <td>{{ c.summary.high_risk if c.summary else 0 }}</td>
+            <td>{{ c.summary.scored_findings if c.summary else 0 }}</td>
+            <td><a class="btn secondary" href="/reports" onclick="sessionStorage.setItem('zmffOpenCase', '{{ c.case_id }}')">Open</a></td>
           </tr>
           {% endfor %}
           {% if recent_cases|length == 0 %}
@@ -155,56 +116,287 @@
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
+  {% endif %}
 
-  <div class="card" style="margin-top:16px;">
-    <h2>Reports Viewer</h2>
-    <div class="row">
-      <div style="flex:0.8;">
-        <label class="small">Risk label</label>
-        <select id="filterRisk" onchange="renderCaseFindings()">
-          <option value="">All</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
-        </select>
+  {% if active_view == "scan" %}
+  <section class="content-stack">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Acquisition workflow</div>
+          <h3 class="panel-title">Scan operations</h3>
+        </div>
+        <div class="pill-row">
+          <a class="tag" href="/samples">View Samples</a>
+          <a class="tag" href="/rules">View YARA Rules</a>
+        </div>
       </div>
-      <div style="flex:0.8;">
-        <label class="small">Source</label>
-        <select id="filterSource" onchange="renderCaseFindings()">
-          <option value="">All</option>
-          <option value="process">process</option>
-          <option value="registry_run">registry_run</option>
-          <option value="task">task</option>
-          <option value="service">service</option>
-          <option value="drop_location">drop_location</option>
-        </select>
+
+      <div class="scan-tabs" role="tablist" aria-label="Scan modes">
+        <button type="button" class="tab-btn active" data-scan-tab="quick" onclick="setScanTab('quick')">Quick Triage</button>
+        <button type="button" class="tab-btn" data-scan-tab="full" onclick="setScanTab('full')">Full Scan</button>
+        <button type="button" class="tab-btn" data-scan-tab="manual" onclick="setScanTab('manual')">Custom / Manual Scan</button>
       </div>
-      <div style="flex:0.8;">
-        <label class="small">YARA matched</label>
-        <select id="filterYara" onchange="renderCaseFindings()">
-          <option value="">All</option>
-          <option value="yes">Yes</option>
-          <option value="no">No</option>
-        </select>
+
+      <div class="scan-pane active" data-scan-pane="quick">
+        <div class="form-grid two">
+          <div>
+            <label class="field-label">Case name</label>
+            <input id="triageCaseName" value="quick_triage_case"/>
+          </div>
+          <div>
+            <label class="field-label">Examiner</label>
+            <input id="triageExaminer" value="{{ user }}"/>
+          </div>
+        </div>
+        <div class="action-row">
+          <button id="quickTriageBtn" class="btn" onclick="runTriage('quick')">Start Quick Triage</button>
+        </div>
       </div>
-      <div style="flex:1.4;">
-        <label class="small">Path / Hash Search</label>
-        <input id="filterQuery" oninput="renderCaseFindings()" placeholder="C:\Users\... or SHA256"/>
+
+      <div class="scan-pane" data-scan-pane="full">
+        <div class="form-grid three">
+          <div>
+            <label class="field-label">Time range days</label>
+            <input id="triageDays" value="30"/>
+          </div>
+          <div class="span-2">
+            <label class="field-label">Extra directories</label>
+            <input id="triageDirs" placeholder="C:\Users\User\Downloads;D:\Evidence"/>
+          </div>
+        </div>
+
+        <details class="expander" open>
+          <summary>Advanced scope and handling</summary>
+          <div class="expander-body">
+            <div class="form-grid three">
+              <div class="span-2">
+                <label class="field-label">Exclusions</label>
+                <input id="triageExclusions" value="C:\Windows;C:\Program Files;C:\Program Files (x86)"/>
+              </div>
+              <div>
+                <label class="field-label">Authenticode check</label>
+                <select id="triageCheckSignatures">
+                  <option value="false">Disabled (faster)</option>
+                  <option value="true">Enabled</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid three">
+              <div>
+                <label class="field-label">Quarantine copies</label>
+                <select id="triageQuarantine">
+                  <option value="false">Disabled</option>
+                  <option value="true">Enabled</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="action-row">
+          <button id="fullTriageBtn" class="btn" onclick="runTriage('full')">Start Full System Scan</button>
+        </div>
+      </div>
+
+      <div class="scan-pane" data-scan-pane="manual">
+        <div class="form-grid manual-grid">
+          <div class="span-2">
+            <label class="field-label">Target path</label>
+            <div class="input-action">
+              <input id="target" value="{{ default_target }}"/>
+              <button type="button" class="btn secondary" onclick="browseFolder()">Browse</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Scan mode</label>
+            <select id="mode">
+              <option value="static">Static (YARA + IOC)</option>
+              <option value="dynamic_offline">Dynamic Offline (EVTX)</option>
+              <option value="dynamic_live">Dynamic Live (Sysmon)</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-row">
+          <button id="scanBtn" class="btn" onclick="runScan()">Scan Path/File</button>
+          <a class="btn secondary" href="/samples">View Samples</a>
+          <a class="btn secondary" href="/rules">View YARA Rules</a>
+        </div>
+      </div>
+
+      <div id="progressPanel" class="flash progress-shell" style="display:none;">
+        <div class="progress-head">
+          <b>Scan Progress</b>
+          <span id="progressPct" class="small">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div id="progressText" class="small" style="margin-top:8px;">Idle.</div>
+      </div>
+
+      <div id="resultBox"></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if active_view == "cases" %}
+  <section class="content-stack">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Case inventory</div>
+          <h3 class="panel-title">Search and open triage cases</h3>
+        </div>
+        <div class="action-row">
+          <input id="caseSearch" class="search-input" placeholder="Search case name, examiner, or id" oninput="filterCasesTable()"/>
+          <button type="button" class="btn secondary" onclick="refreshCases()">Refresh</button>
+        </div>
+      </div>
+      <table class="table" id="casesTable">
+        <thead><tr><th>Date</th><th>Case name</th><th>Examiner</th><th>High</th><th>Findings</th><th>Open</th></tr></thead>
+        <tbody>
+          {% for c in recent_cases %}
+          <tr>
+            <td class="small">{{ c.created_at }}</td>
+            <td><b>{{ c.case_id }}</b><br/><span class="small">{{ c.name }}</span></td>
+            <td class="small">{{ c.examiner }}</td>
+            <td>{{ c.summary.high_risk if c.summary else 0 }}</td>
+            <td>{{ c.summary.scored_findings if c.summary else 0 }}</td>
+            <td><button class="btn secondary" type="button" onclick="openCaseFromWorkspace('{{ c.case_id }}')">Open</button></td>
+          </tr>
+          {% endfor %}
+          {% if recent_cases|length == 0 %}
+          <tr><td colspan="6" class="small">No cases yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if active_view == "reports" %}
+  <section class="content-stack reports-layout">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Report filters</div>
+          <h3 class="panel-title">Findings review</h3>
+        </div>
+      </div>
+      <div class="form-grid reports-filters">
+        <div>
+          <label class="field-label">Risk label</label>
+          <select id="filterRisk" onchange="renderCaseFindings()">
+            <option value="">All</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Source</label>
+          <select id="filterSource" onchange="renderCaseFindings()">
+            <option value="">All</option>
+            <option value="process">process</option>
+            <option value="registry_run">registry_run</option>
+            <option value="task">task</option>
+            <option value="service">service</option>
+            <option value="drop_location">drop_location</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">YARA matched</label>
+          <select id="filterYara" onchange="renderCaseFindings()">
+            <option value="">All</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div class="span-2">
+          <label class="field-label">Path / Hash Search</label>
+          <input id="filterQuery" oninput="renderCaseFindings()" placeholder="C:\Users\... or SHA256"/>
+        </div>
+      </div>
+      <div id="reportSummary" class="small report-summary">Open a case from the Cases page or use the quick links below.</div>
+      <div class="action-row case-chip-row">
+        {% for c in recent_cases[:8] %}
+        <button type="button" class="tag tag-button" onclick="openCaseReport('{{ c.case_id }}')">{{ c.name }}</button>
+        {% endfor %}
+      </div>
+      <table class="table" style="margin-top:16px;">
+        <thead><tr><th>Risk</th><th>Type</th><th>Family</th><th>Score</th><th>Path</th><th>Details</th></tr></thead>
+        <tbody id="reportRows">
+          <tr><td colspan="6" class="small">No report loaded.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel detail-panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Selected finding</div>
+          <h3 class="panel-title">Evidence details</h3>
+        </div>
+      </div>
+      <div id="findingDetails" class="flash detail-box">Select a finding.</div>
+      <div class="action-row">
+        <a id="exportReportJson" class="btn secondary" href="#" style="display:none;">report.json</a>
+        <a id="exportHashesCsv" class="btn secondary" href="#" style="display:none;">hashes.csv</a>
+        <a id="exportPersistenceJson" class="btn secondary" href="#" style="display:none;">persistence.json</a>
       </div>
     </div>
-    <div id="reportSummary" class="small" style="margin-top:10px;">Open a case to view findings.</div>
-    <table class="table" style="margin-top:10px;">
-      <thead><tr><th>Risk</th><th>Type</th><th>Family</th><th>Score</th><th>Path</th><th>Details</th></tr></thead>
-      <tbody id="reportRows">
-        <tr><td colspan="6" class="small">No report loaded.</td></tr>
-      </tbody>
-    </table>
-    <div id="findingDetails" class="flash" style="display:none;"></div>
-    <div class="row" style="margin-top:10px;">
-      <a id="exportReportJson" class="btn secondary" href="#" style="display:none;">report.json</a>
-      <a id="exportHashesCsv" class="btn secondary" href="#" style="display:none;">hashes.csv</a>
-      <a id="exportPersistenceJson" class="btn secondary" href="#" style="display:none;">persistence.json</a>
+  </section>
+  {% endif %}
+
+  {% if active_view == "settings" %}
+  <section class="content-stack">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Users</div>
+        <div class="summary-value">{{ status.users }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Cases</div>
+        <div class="summary-value">{{ summary_metrics.total_cases }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">High findings</div>
+        <div class="summary-value">{{ summary_metrics.total_high }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Default target</div>
+        <div class="summary-value summary-value-small">{{ default_target }}</div>
+      </div>
     </div>
-  </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Configuration reference</div>
+          <h3 class="panel-title">Current application settings</h3>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <div class="flash">
+          <div class="section-label">Project</div>
+          <div class="settings-list">
+            <div><span>Version</span><b>{{ config.version }}</b></div>
+            <div><span>Max file size</span><b>{{ config.scan.max_file_mb }} MB</b></div>
+            <div><span>Excluded directories</span><b>{{ config.scan.exclude_dirs|join(', ') }}</b></div>
+          </div>
+        </div>
+        <div class="flash">
+          <div class="section-label">Dynamic analysis</div>
+          <div class="settings-list">
+            <div><span>Sysmon channel</span><b>{{ config.dynamic.sysmon_channel }}</b></div>
+            <div><span>Event IDs</span><b>{{ config.dynamic.event_ids|join(', ') }}</b></div>
+            <div><span>Live poll seconds</span><b>{{ config.dynamic.live_poll_seconds }}</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
 {% endblock %}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ZMFF</title>
+  {% if csrf_token %}
+  <meta name="csrf-token" content="{{ csrf_token }}"/>
+  {% endif %}
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+  {% if user %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a class="brand brand-link" href="/dashboard">
+          <div class="logo"></div>
+          <div>
+            <div class="brand-title">ZMFF</div>
+            <div class="small">Offline Malware Forensics Framework</div>
+          </div>
+        </a>
+        <div class="sidebar-status">
+          <div class="status-dot"></div>
+          <div>
+            <div class="status-label">Offline node</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item {% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="/scan" class="nav-item {% if active_nav == 'scan' %}active{% endif %}">Scan</a>
+        <a href="/cases-ui" class="nav-item {% if active_nav == 'cases' %}active{% endif %}">Cases</a>
+        <a href="/reports" class="nav-item {% if active_nav == 'reports' %}active{% endif %}">Reports</a>
+        <a href="/rules" class="nav-item {% if active_nav == 'rules' %}active{% endif %}">YARA Rules</a>
+        <a href="/settings" class="nav-item {% if active_nav == 'settings' %}active{% endif %}">Settings</a>
+        <a href="/logout" class="nav-item nav-item-danger">Logout</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-meta">
+          <div class="meta-label">Operator</div>
+          <div class="meta-value">{{ user }}</div>
+        </div>
+        <div class="sidebar-meta">
+          <div class="meta-label">Role</div>
+          <div class="meta-value">{{ role }}</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">{% block page_eyebrow %}Malware Forensics Workspace{% endblock %}</div>
+          <h1 class="page-title">{% block page_title %}ZMFF{% endblock %}</h1>
+          <p class="page-subtitle">{% block page_intro %}Structured malware triage, case review, and reporting.{% endblock %}</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="badge">Offline</span>
+          <span class="badge">{{ user }}</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+  {% else %}
+  <div class="auth-shell">
+    <div class="auth-header">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="brand-title">ZMFF</div>
+          <div class="small">Offline Malware Forensics Framework</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-content">
+  {% endif %}
+      {% block content %}{% endblock %}
+  {% if user %}
+      </main>
+
+      <div class="footer">
+        ZMFF | Ethical simulation only | Reports saved to <code>reports/</code>
+      </div>
+    </div>
+  </div>
+  {% else %}
+    </div>
+  </div>
+  {% endif %}
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

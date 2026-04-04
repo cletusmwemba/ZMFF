@@ -1,0 +1,124 @@
+{% extends "shell.html" %}
+{% block page_title %}Scan{% endblock %}
+{% block page_intro %}Acquisition{% endblock %}
+{% block content %}
+<section class="workspace-page">
+  <div class="panel workspace-panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Scan workspace</div>
+        <h3 class="panel-title">Run acquisition</h3>
+      </div>
+      <div class="dropdown">
+        <button type="button" class="btn secondary dropdown-toggle" onclick="toggleMenu('scanToolsMenu')">Tools</button>
+        <div id="scanToolsMenu" class="dropdown-menu">
+          <a href="/samples">View Samples</a>
+          <a href="/rules">View YARA Rules</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scan-tabs" role="tablist" aria-label="Scan modes">
+      <button type="button" class="tab-btn active" data-scan-tab="quick" onclick="setScanTab('quick')">Quick Triage</button>
+      <button type="button" class="tab-btn" data-scan-tab="full" onclick="setScanTab('full')">Full Scan</button>
+      <button type="button" class="tab-btn" data-scan-tab="manual" onclick="setScanTab('manual')">Manual Scan</button>
+    </div>
+
+    <div class="scan-pane active" data-scan-pane="quick">
+      <div class="form-grid two">
+        <div>
+          <label class="field-label">Case</label>
+          <input id="triageCaseName" value="quick_triage_case"/>
+        </div>
+        <div>
+          <label class="field-label">Examiner</label>
+          <input id="triageExaminer" value="{{ user }}"/>
+        </div>
+      </div>
+      <div class="action-row">
+        <button id="quickTriageBtn" class="btn" onclick="runTriage('quick')">Start Quick Triage</button>
+      </div>
+    </div>
+
+    <div class="scan-pane" data-scan-pane="full">
+      <div class="form-grid three">
+        <div>
+          <label class="field-label">Days</label>
+          <input id="triageDays" value="30"/>
+        </div>
+        <div class="span-2">
+          <label class="field-label">Extra directories</label>
+          <input id="triageDirs" placeholder="C:\Users\User\Downloads;D:\Evidence"/>
+        </div>
+      </div>
+
+      <details class="expander">
+        <summary>Advanced Options</summary>
+        <div class="expander-body">
+          <div class="form-grid three">
+            <div class="span-2">
+              <label class="field-label">Exclusions</label>
+              <input id="triageExclusions" value="C:\Windows;C:\Program Files;C:\Program Files (x86)"/>
+            </div>
+            <div>
+              <label class="field-label">Signatures</label>
+              <select id="triageCheckSignatures">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Quarantine</label>
+              <select id="triageQuarantine">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="action-row">
+        <button id="fullTriageBtn" class="btn" onclick="runTriage('full')">Start Full Scan</button>
+      </div>
+    </div>
+
+    <div class="scan-pane" data-scan-pane="manual">
+      <div class="form-grid manual-grid">
+        <div class="span-2">
+          <label class="field-label">Target path</label>
+          <div class="input-action">
+            <input id="target" value="{{ default_target }}"/>
+            <button type="button" class="btn secondary" onclick="browseFolder()">Browse</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Mode</label>
+          <select id="mode">
+            <option value="static">Static (YARA + IOC)</option>
+            <option value="dynamic_offline">Dynamic Offline (EVTX)</option>
+            <option value="dynamic_live">Dynamic Live (Sysmon)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="scanBtn" class="btn" onclick="runScan()">Scan Path/File</button>
+      </div>
+    </div>
+
+    <div id="progressPanel" class="flash progress-shell" style="display:none;">
+      <div class="progress-head">
+        <b>Progress</b>
+        <span id="progressPct" class="small">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div id="progressText" class="small" style="margin-top:8px;">Idle.</div>
+    </div>
+
+    <div id="resultBox"></div>
+  </div>
+</section>
+{% endblock %}

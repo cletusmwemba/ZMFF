@@ -1,0 +1,53 @@
+{% extends "shell.html" %}
+{% block page_title %}Cases{% endblock %}
+{% block page_intro %}Case inventory{% endblock %}
+{% block content %}
+<section class="split-workspace">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Cases</div>
+        <h3 class="panel-title">Case workspace</h3>
+      </div>
+      <div class="toolbar-row">
+        <input id="caseSearch" class="search-input" placeholder="Search" oninput="filterCasesTable()"/>
+        <select id="caseRiskFilter" onchange="filterCasesTable()">
+          <option value="">All</option>
+          <option value="high">High risk</option>
+          <option value="findings">With findings</option>
+        </select>
+        <button type="button" class="btn secondary" onclick="refreshCases()">Refresh</button>
+      </div>
+    </div>
+
+    <table class="table interactive-table" id="casesTable">
+      <thead><tr><th>Date</th><th>Case</th><th>Examiner</th><th>High</th><th>Findings</th><th>Open</th></tr></thead>
+      <tbody>
+        {% for c in recent_cases %}
+        <tr class="case-row" data-case-id="{{ c.case_id }}" onclick="previewCase('{{ c.case_id }}')">
+          <td class="small">{{ c.created_at }}</td>
+          <td><b>{{ c.case_id }}</b><br/><span class="small">{{ c.name }}</span></td>
+          <td class="small">{{ c.examiner }}</td>
+          <td>{{ c.summary.high_risk if c.summary else 0 }}</td>
+          <td>{{ c.summary.scored_findings if c.summary else 0 }}</td>
+          <td><button class="btn secondary" type="button" onclick="event.stopPropagation(); openCaseFromWorkspace('{{ c.case_id }}')">Open</button></td>
+        </tr>
+        {% endfor %}
+        {% if recent_cases|length == 0 %}
+        <tr><td colspan="6" class="small">No cases yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <aside class="panel inspector-panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Selected case</div>
+        <h3 class="panel-title">Inspector</h3>
+      </div>
+    </div>
+    <div id="caseInspector" class="inspector-empty">Select a case</div>
+  </aside>
+</section>
+{% endblock %}

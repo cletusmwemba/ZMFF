@@ -1,0 +1,53 @@
+{% extends "shell.html" %}
+{% block page_title %}YARA Rules{% endblock %}
+{% block page_intro %}Rule workspace{% endblock %}
+{% block content %}
+<section class="split-workspace">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Rules</div>
+        <h3 class="panel-title">Library</h3>
+      </div>
+      <div class="toolbar-row">
+        <input id="ruleSearch" class="search-input" placeholder="Search rules" oninput="filterRuleList()"/>
+        <select id="ruleSeverityFilter" onchange="filterRuleList()">
+          <option value="">All</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="ruleList" class="rule-list">
+      {% for r in rules %}
+      <button
+        type="button"
+        class="rule-item"
+        data-rule-id="{{ r.rule_id }}"
+        data-name="{{ r.name }}"
+        data-sample="{{ r.sample_id }}"
+        data-severity="{{ r.severity }}"
+        data-strict="{{ r.strict }}"
+        data-source="{{ r.yara_source|e }}"
+        onclick="selectRule(this)"
+      >
+        <span class="rule-item-title">{{ r.name }}</span>
+        <span class="rule-item-meta">{{ r.rule_id }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside class="panel inspector-panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Selected rule</div>
+        <h3 class="panel-title">Inspector</h3>
+      </div>
+    </div>
+    <div id="ruleInspector" class="inspector-empty">Select a rule</div>
+  </aside>
+</section>
+{% endblock %}

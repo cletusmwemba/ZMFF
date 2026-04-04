@@ -1,0 +1,77 @@
+{% extends "shell.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_intro %}Overview{% endblock %}
+{% block content %}
+<section class="view-grid">
+  <div class="view-main">
+    <div class="hero-panel hero-panel-compact">
+      <div>
+        <div class="section-label">Workspace</div>
+        <h2 class="section-title">Endpoint overview</h2>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="/scan">Start Scan</a>
+        <a class="btn secondary" href="/cases-ui">Cases</a>
+        <a class="btn secondary" href="/reports">Reports</a>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">Scans</div>
+        <div class="summary-value">{{ summary_metrics.total_scans }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Cases</div>
+        <div class="summary-value">{{ summary_metrics.total_cases }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">Findings</div>
+        <div class="summary-value">{{ summary_metrics.total_findings }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">High Risk</div>
+        <div class="summary-value">{{ summary_metrics.total_high }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">YARA</div>
+        <div class="summary-value">{{ summary_metrics.total_rules }}</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">IOCs</div>
+        <div class="summary-value">{{ summary_metrics.total_iocs }}</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="view-side">
+    <div class="panel panel-tight">
+      <div class="panel-header">
+        <div>
+          <div class="section-label">Recent</div>
+          <h3 class="panel-title">Activity</h3>
+        </div>
+      </div>
+      <div class="activity-list">
+        {% for s in recent_scans[:5] %}
+        <button type="button" class="activity-item" onclick="window.location.href='/report/html/{{ s.scan_id }}'">
+          <span class="activity-kicker">Scan</span>
+          <span class="activity-title">{{ s.scan_id }}</span>
+          <span class="activity-meta">{{ s.time_utc }}</span>
+        </button>
+        {% endfor %}
+        {% for c in recent_cases[:3] %}
+        <button type="button" class="activity-item" onclick="openCaseFromWorkspace('{{ c.case_id }}')">
+          <span class="activity-kicker">Case</span>
+          <span class="activity-title">{{ c.name }}</span>
+          <span class="activity-meta">{{ c.created_at }}</span>
+        </button>
+        {% endfor %}
+        {% if recent_scans|length == 0 and recent_cases|length == 0 %}
+        <div class="empty-state small">No activity</div>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+</section>
+{% endblock %}

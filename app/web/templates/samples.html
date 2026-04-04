@@ -1,8 +1,13 @@
-{% extends "base.html" %}
+{% extends "shell.html" %}
+{% block page_title %}Samples{% endblock %}
+{% block page_intro %}Reference the safe simulation files used to tune rules and validate detections.{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>Samples</h1>
-  <p>Safe simulation samples used to tune strict YARA rules and IOC correlation.</p>
+<div class="panel content-stack">
+  <div>
+    <div class="section-label">Reference data</div>
+    <h2 class="section-title">Simulation samples</h2>
+    <p class="section-copy">Safe simulation samples used to tune strict YARA rules and IOC correlation.</p>
+  </div>
   <table class="table">
     <thead><tr><th>Sample</th><th>Type</th><th>Path</th></tr></thead>
     <tbody>

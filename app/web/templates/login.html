@@ -1,9 +1,11 @@
-{% extends "base.html" %}
+{% extends "shell.html" %}
+{% block page_title %}{% if reset_required %}Reset Password{% else %}Sign in{% endif %}{% endblock %}
+{% block page_intro %}Local authentication for the offline ZMFF workstation.{% endblock %}
 {% block content %}
-  <div class="grid">
-    <div class="card">
-      <h1>{% if reset_required %}Reset Password{% else %}Sign in{% endif %}</h1>
-      <p>Local authentication. Passwords are hashed using bcrypt.</p>
+  <div class="auth-grid">
+    <div class="panel">
+      <h2 class="section-title">{% if reset_required %}Reset Password{% else %}Sign in{% endif %}</h2>
+      <p class="section-copy">Local authentication. Passwords are hashed using bcrypt.</p>
       {% if error %}
         <div class="flash"><b>Error:</b> {{error}}</div>
       {% endif %}
@@ -57,8 +59,8 @@
         </form>
       {% endif %}
     </div>
-    <div class="card">
-      <h2>What ZMFF does</h2>
+    <div class="panel">
+      <h2 class="section-title">What ZMFF does</h2>
       <div class="kpi">
         <div class="tile"><div class="num">Static</div><div class="small">Strict YARA + IOC correlation</div></div>
         <div class="tile"><div class="num">Dynamic</div><div class="small">Sysmon live + EVTX offline</div></div>

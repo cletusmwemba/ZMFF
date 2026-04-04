@@ -1,0 +1,52 @@
+{% extends "shell.html" %}
+{% block page_title %}Settings{% endblock %}
+{% block page_intro %}System reference{% endblock %}
+{% block content %}
+<section class="workspace-page">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-label">Users</div>
+      <div class="summary-value">{{ status.users }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Cases</div>
+      <div class="summary-value">{{ summary_metrics.total_cases }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">High risk</div>
+      <div class="summary-value">{{ summary_metrics.total_high }}</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Target</div>
+      <div class="summary-value summary-value-small">{{ default_target }}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Configuration</div>
+        <h3 class="panel-title">Runtime</h3>
+      </div>
+    </div>
+    <div class="settings-grid">
+      <div class="flash">
+        <div class="section-label">Project</div>
+        <div class="settings-list">
+          <div><span>Version</span><b>{{ config.version }}</b></div>
+          <div><span>Max file size</span><b>{{ config.scan.max_file_mb }} MB</b></div>
+          <div><span>Excluded</span><b>{{ config.scan.exclude_dirs|join(', ') }}</b></div>
+        </div>
+      </div>
+      <div class="flash">
+        <div class="section-label">Dynamic</div>
+        <div class="settings-list">
+          <div><span>Sysmon</span><b>{{ config.dynamic.sysmon_channel }}</b></div>
+          <div><span>Event IDs</span><b>{{ config.dynamic.event_ids|join(', ') }}</b></div>
+          <div><span>Poll</span><b>{{ config.dynamic.live_poll_seconds }}</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

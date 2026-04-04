@@ -1,4 +1,22 @@
 let currentCaseReport = null;
+let currentCasePreviewId = null;
+
+function setScanTab(tabName) {
+  const buttons = document.querySelectorAll('[data-scan-tab]');
+  const panes = document.querySelectorAll('[data-scan-pane]');
+  buttons.forEach((button) => {
+    button.classList.toggle('active', button.getAttribute('data-scan-tab') === tabName);
+  });
+  panes.forEach((pane) => {
+    pane.classList.toggle('active', pane.getAttribute('data-scan-pane') === tabName);
+  });
+}
+
+function toggleMenu(menuId) {
+  const menu = document.getElementById(menuId);
+  if (!menu) return;
+  menu.classList.toggle('open');
+}
 
 function getCsrfToken() {
   const meta = document.querySelector('meta[name="csrf-token"]');
@@ -101,7 +119,11 @@ async function runTriage(mode) {
 
     if (finalState.case_id) {
       await refreshCases();
-      await openCaseReport(finalState.case_id);
+      if (window.location.pathname === '/reports') {
+        await openCaseReport(finalState.case_id);
+      } else {
+        openCaseFromWorkspace(finalState.case_id);
+      }
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Triage failed.';
@@ -214,7 +236,7 @@ async function refreshCases() {
     }
     const rows = data.cases || [];
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="small">No cases yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="small">No cases yet.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map((c) => {
@@ -222,18 +244,116 @@ async function refreshCases() {
       return '<tr>' +
         '<td class="small">' + escapeHtml(c.created_at || '') + '</td>' +
         '<td><b>' + escapeHtml(c.case_id || '') + '</b><br/><span class="small">' + escapeHtml(c.name || '') + '</span></td>' +
+        '<td class="small">' + escapeHtml(c.examiner || '') + '</td>' +
         '<td>' + Number(summary.high_risk || 0) + '</td>' +
         '<td>' + Number(summary.scored_findings || 0) + '</td>' +
-        '<td><button class="btn secondary" type="button" onclick="openCaseReport(\'' + escapeJs(c.case_id || '') + '\')">Open</button></td>' +
+        '<td><button class="btn secondary" type="button" onclick="openCaseFromWorkspace(\'' + escapeJs(c.case_id || '') + '\')">Open</button></td>' +
         '</tr>';
     }).join('');
+    filterCasesTable();
   } catch (_) {
-    tbody.innerHTML = '<tr><td colspan="5" class="small">Failed to load cases.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="small">Failed to load cases.</td></tr>';
   }
+}
+
+function filterCasesTable() {
+  const table = document.getElementById('casesTable');
+  const search = document.getElementById('caseSearch');
+  if (!table || !search) return;
+  const riskFilter = document.getElementById('caseRiskFilter');
+
+  const query = String(search.value || '').trim().toLowerCase();
+  const rows = Array.from(table.querySelectorAll('tbody tr'));
+  let visible = 0;
+
+  rows.forEach((row) => {
+    if (row.querySelector('td[colspan]')) {
+      row.style.display = '';
+      return;
+    }
+    const text = (row.textContent || '').toLowerCase();
+    const highCount = Number((row.children[3] || {}).textContent || '0');
+    const findingsCount = Number((row.children[4] || {}).textContent || '0');
+    const riskMatch = !riskFilter || !riskFilter.value ||
+      (riskFilter.value === 'high' && highCount > 0) ||
+      (riskFilter.value === 'findings' && findingsCount > 0);
+    const match = (!query || text.indexOf(query) !== -1) && riskMatch;
+    row.style.display = match ? '' : 'none';
+    if (match) visible += 1;
+  });
+
+  const tbody = table.querySelector('tbody');
+  if (!tbody) return;
+  let emptyRow = document.getElementById('casesEmptySearch');
+  if (!visible && rows.length) {
+    if (!emptyRow) {
+      emptyRow = document.createElement('tr');
+      emptyRow.id = 'casesEmptySearch';
+      emptyRow.innerHTML = '<td colspan="6" class="small">No cases match the current search.</td>';
+      tbody.appendChild(emptyRow);
+    }
+  } else if (emptyRow) {
+    emptyRow.remove();
+  }
+}
+
+async function previewCase(caseId) {
+  const inspector = document.getElementById('caseInspector');
+  if (!inspector) return;
+  currentCasePreviewId = caseId;
+  document.querySelectorAll('.case-row').forEach((row) => {
+    row.classList.toggle('selected', row.getAttribute('data-case-id') === caseId);
+  });
+
+  inspector.innerHTML = '<div class="small">Loading case...</div>';
+
+  try {
+    const r = await fetch('/cases/' + encodeURIComponent(caseId) + '/report');
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok || !data.report) {
+      throw new Error((data && data.message) || 'Failed to load case.');
+    }
+
+    const report = data.report;
+    const caseInfo = report.case || {};
+    const summary = ((report.triage || {}).summary) || {};
+    inspector.innerHTML =
+      '<div class="inspector-block">' +
+      '<div class="section-label">Case</div>' +
+      '<div class="inspector-title">' + escapeHtml(caseInfo.name || caseId) + '</div>' +
+      '<div class="small">' + escapeHtml(caseId) + '</div>' +
+      '</div>' +
+      '<div class="inspector-stats">' +
+      '<div><span>Examiner</span><b>' + escapeHtml(caseInfo.examiner || '-') + '</b></div>' +
+      '<div><span>Findings</span><b>' + Number(summary.scored_findings || 0) + '</b></div>' +
+      '<div><span>High risk</span><b>' + Number(summary.high_risk || 0) + '</b></div>' +
+      '<div><span>Candidates</span><b>' + Number(summary.total_candidates || 0) + '</b></div>' +
+      '</div>' +
+      '<div class="action-row">' +
+      '<button type="button" class="btn" onclick="openCaseFromWorkspace(\'' + escapeJs(caseId) + '\')">Open Report</button>' +
+      '<a class="btn secondary" href="/cases/' + encodeURIComponent(caseId) + '/file/report.json">report.json</a>' +
+      '</div>';
+  } catch (err) {
+    inspector.innerHTML = '<div class="small">' + escapeHtml(err instanceof Error ? err.message : 'Failed to load case.') + '</div>';
+  }
+}
+
+function openCaseFromWorkspace(caseId) {
+  try {
+    sessionStorage.setItem('zmffOpenCase', caseId);
+  } catch (_) {
+    // Ignore storage issues and still navigate.
+  }
+  if (window.location.pathname !== '/reports') {
+    window.location.href = '/reports';
+    return;
+  }
+  openCaseReport(caseId);
 }
 
 async function openCaseReport(caseId) {
   const summary = document.getElementById('reportSummary');
+  const details = document.getElementById('findingDetails');
   try {
     const r = await fetch('/cases/' + encodeURIComponent(caseId) + '/report');
     const data = await safeJson(r);
@@ -251,6 +371,9 @@ async function openCaseReport(caseId) {
       summary.textContent = 'Case ' + caseId + ': Findings ' + Number(stats.scored_findings || 0) +
         ', High ' + Number(stats.high_risk || 0) + ', Total candidates ' + Number(stats.total_candidates || 0) + '.';
       summary.textContent += malwareSummary;
+    }
+    if (details) {
+      details.innerHTML = 'Select a finding row to inspect classification, evidence, and persistence context.';
     }
     const reportBtn = document.getElementById('exportReportJson');
     const hashesBtn = document.getElementById('exportHashesCsv');
@@ -271,6 +394,9 @@ async function openCaseReport(caseId) {
   } catch (err) {
     if (summary) {
       summary.textContent = err instanceof Error ? err.message : 'Failed to load report.';
+    }
+    if (details) {
+      details.innerHTML = 'No finding details available.';
     }
   }
 }
@@ -322,18 +448,23 @@ function renderCaseFindings() {
       '<td class="small">' + escapeHtml(classification.family_label || 'UNCLASSIFIED') + '</td>' +
       '<td>' + Number(score.score || 0) + '</td>' +
       '<td class="small">' + escapeHtml(cand.path || '') + '</td>' +
-      '<td><button type="button" class="btn secondary" onclick="showFindingDetail(' + idx + ')">View</button></td>' +
+      '<td><button type="button" class="btn secondary" onclick="showFindingDetail(' + idx + ', this)">View</button></td>' +
       '</tr>';
   }).join('');
 
   window.__filteredFindings = filtered;
 }
 
-function showFindingDetail(index) {
+function showFindingDetail(index, button) {
   const details = document.getElementById('findingDetails');
   const findings = window.__filteredFindings || [];
   const f = findings[index];
   if (!f || !details) return;
+  if (button) {
+    document.querySelectorAll('#reportRows tr').forEach((row) => row.classList.remove('selected'));
+    const row = button.closest('tr');
+    if (row) row.classList.add('selected');
+  }
   const cand = f.candidate || {};
   const analysis = f.analysis || {};
   const score = f.score || {};
@@ -346,7 +477,6 @@ function showFindingDetail(index) {
     return match.indicator || match.path_contains || match.type || hit.type || '';
   }).filter((item) => item).join(', ') || 'None';
   const classificationReasons = (classification.rationale || []).map((item) => escapeHtml(item)).join('<br/>') || 'No classification rationale available.';
-  details.style.display = 'block';
   details.innerHTML =
     '<b>Score:</b> ' + Number(score.score || 0) + ' (' + escapeHtml(score.label || '') + ')<br/>' +
     '<b>Malware type:</b> ' + escapeHtml(classification.malware_type || 'unknown') + '<br/>' +
@@ -363,6 +493,85 @@ function showFindingDetail(index) {
     '<b>PE Entropy:</b> ' + (analysis.entropy == null ? 'N/A' : Number(analysis.entropy).toFixed(2)) + '<br/>' +
     '<b>Suspicious indicators:</b> ' + escapeHtml((analysis.suspicious_indicators || []).join(', ') || 'None') + '<br/>' +
     '<b>Persistence links:</b> ' + escapeHtml(pers);
+}
+
+function filterRuleList() {
+  const list = document.getElementById('ruleList');
+  const search = document.getElementById('ruleSearch');
+  const severity = document.getElementById('ruleSeverityFilter');
+  if (!list || !search || !severity) return;
+
+  const query = String(search.value || '').trim().toLowerCase();
+  let visible = 0;
+  list.querySelectorAll('.rule-item').forEach((item) => {
+    const text = (item.textContent || '').toLowerCase();
+    const itemSeverity = String(item.getAttribute('data-severity') || '').toLowerCase();
+    const match = (!query || text.indexOf(query) !== -1) && (!severity.value || itemSeverity === severity.value);
+    item.style.display = match ? '' : 'none';
+    if (match) visible += 1;
+  });
+
+  let empty = document.getElementById('ruleListEmpty');
+  if (!visible) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.id = 'ruleListEmpty';
+      empty.className = 'empty-state small';
+      empty.textContent = 'No rules match';
+      list.appendChild(empty);
+    }
+  } else if (empty) {
+    empty.remove();
+  }
+}
+
+function selectRule(button) {
+  const inspector = document.getElementById('ruleInspector');
+  if (!button || !inspector) return;
+  document.querySelectorAll('.rule-item').forEach((item) => item.classList.remove('active'));
+  button.classList.add('active');
+  inspector.innerHTML =
+    '<div class="inspector-block">' +
+    '<div class="section-label">Rule</div>' +
+    '<div class="inspector-title">' + escapeHtml(button.getAttribute('data-name') || '') + '</div>' +
+    '<div class="small">' + escapeHtml(button.getAttribute('data-rule-id') || '') + '</div>' +
+    '</div>' +
+    '<div class="inspector-stats">' +
+    '<div><span>Sample</span><b>' + escapeHtml(button.getAttribute('data-sample') || '-') + '</b></div>' +
+    '<div><span>Severity</span><b>' + escapeHtml(button.getAttribute('data-severity') || '-') + '</b></div>' +
+    '<div><span>Strict</span><b>' + escapeHtml(button.getAttribute('data-strict') || '-') + '</b></div>' +
+    '</div>' +
+    '<pre style="white-space:pre-wrap; margin-top:16px;">' + escapeHtml(button.getAttribute('data-source') || '') + '</pre>';
+}
+
+function initializeWorkspace() {
+  const firstTab = document.querySelector('[data-scan-tab].active');
+  if (firstTab) {
+    setScanTab(firstTab.getAttribute('data-scan-tab') || 'quick');
+  }
+
+  filterCasesTable();
+  filterRuleList();
+
+  try {
+    const pendingCase = sessionStorage.getItem('zmffOpenCase');
+    if (pendingCase && window.location.pathname === '/reports') {
+      sessionStorage.removeItem('zmffOpenCase');
+      openCaseReport(pendingCase);
+    }
+  } catch (_) {
+    // Ignore storage issues.
+  }
+
+  const firstRule = document.querySelector('.rule-item');
+  if (firstRule) {
+    selectRule(firstRule);
+  }
+
+  const firstCase = document.querySelector('.case-row');
+  if (firstCase && window.location.pathname === '/cases-ui') {
+    previewCase(firstCase.getAttribute('data-case-id') || '');
+  }
 }
 
 async function browseFolder() {
@@ -445,3 +654,5 @@ function escapeHtml(input) {
 function escapeJs(input) {
   return String(input).replaceAll('\\', '\\\\').replaceAll("'", "\\'");
 }
+
+document.addEventListener('DOMContentLoaded', initializeWorkspace);
