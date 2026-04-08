@@ -66,3 +66,35 @@ def test_classifier_falls_back_to_keyword_inference():
     assert result.malware_type == "spyware"
     assert result.family_label == "GENERIC_SPYWARE"
     assert result.confidence == "low"
+
+
+def test_classifier_uses_sha_or_content_ioc_indicators_in_rationale():
+    classifier = MalwareClassifier(
+        [
+            {
+                "sample_id": "SIM-STATIC-001",
+                "name": "Static Signature Sample",
+                "classification": "trojan",
+                "family_label": "STATIC_SIGNATURE_SAMPLE",
+            }
+        ]
+    )
+
+    result = classifier.classify(
+        path="C:/moved/sample.bin",
+        ioc_hits=[
+            {
+                "type": "file_ioc",
+                "match": {
+                    "sample_id": "SIM-STATIC-001",
+                    "sha256": "abc123",
+                    "content_contains": "ZMFF_STATIC_MARKER_ALPHA_9D1C",
+                    "type": "static_sample_file",
+                },
+            }
+        ],
+    )
+
+    assert result.malware_type == "trojan"
+    assert result.family_label == "STATIC_SIGNATURE_SAMPLE"
+    assert any("abc123" in reason for reason in result.rationale)
