@@ -69,7 +69,7 @@ python -m app.main triage --full --days 30 --dir C:\Users\User\Downloads --case 
 - Dynamic modes do not scan file content directly; they analyze Sysmon/EVTX telemetry and IOC text from event logs.
 - `dynamic_live` requires Windows, Sysmon, and `pywin32`.
 - `dynamic_offline` requires a Sysmon EVTX file and `python-evtx`.
-- Strict YARA/sample detection depends on scanning the correct directories or files; moving a sample is fine for YARA, but path-based IOC hits may no longer match.
+- IOC correlation supports `path_contains`, `sha256`, and `content_contains`; moved samples can still match when hash/content indicators are present.
 - Sample-family matches are designed for safe simulation and demonstration, not for production malware intelligence coverage.
 
 ## Screenshots

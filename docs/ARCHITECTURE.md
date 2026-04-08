@@ -9,7 +9,7 @@
   - walks selected directories
   - filters by extension and size
   - runs strict YARA matches
-  - correlates IOC path matches
+  - correlates IOC matches using path, hash, and content indicators
   - adds malware-family classification to findings
 - Endpoint triage service:
   - discovers running process binaries
@@ -23,7 +23,7 @@
 
 ## Evidence and Classification
 - YARA engine compiles strict rule content from the local rule database.
-- IOC engine matches file paths and telemetry text against stored indicators.
+- IOC engine matches file paths, file hashes, file content snippets, and telemetry text against stored indicators.
 - Malware classifier maps YARA/IOC evidence to local malware profiles and falls back to keyword inference where needed.
 - Scoring service converts collected evidence into explainable `Low`, `Medium`, and `High` risk labels.
 
