@@ -89,7 +89,7 @@ class StaticScanner:
             except Exception:
                 h = None
 
-            for hit in self.iocs.match_paths(p):
+            for hit in self.iocs.match_paths(p, sha256=h):
                 ioc_hits += 1
                 # IOC-only classification still helps the user understand what family
                 # the matched artifact is most likely related to.

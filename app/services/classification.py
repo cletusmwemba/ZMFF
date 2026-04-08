@@ -75,13 +75,26 @@ class MalwareClassifier:
             sample_id = str(match.get("sample_id", "")).strip()
             if sample_id:
                 sample_ids.append(sample_id)
-                indicator = match.get("indicator") or match.get("path_contains") or match.get("type") or sample_id
+                indicator = (
+                    match.get("indicator")
+                    or match.get("path_contains")
+                    or match.get("sha256")
+                    or match.get("content_contains")
+                    or match.get("type")
+                    or sample_id
+                )
                 rationale.append(f"IOC correlated with sample {sample_id}: {indicator}")
             matched_iocs.append(
                 {
                     "type": hit.get("type", ""),
                     "sample_id": sample_id,
-                    "indicator": match.get("indicator") or match.get("path_contains") or "",
+                    "indicator": (
+                        match.get("indicator")
+                        or match.get("path_contains")
+                        or match.get("sha256")
+                        or match.get("content_contains")
+                        or ""
+                    ),
                     "ioc_type": match.get("type", ""),
                 }
             )

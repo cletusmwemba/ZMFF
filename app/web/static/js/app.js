@@ -474,7 +474,7 @@ function showFindingDetail(index, button) {
   const pers = (analysis.persistence_links || []).map((x) => (x.source || '') + ':' + (x.name || '')).join(', ') || 'None';
   const iocSummary = (analysis.ioc_hits || []).map((hit) => {
     const match = hit.match || {};
-    return match.indicator || match.path_contains || match.type || hit.type || '';
+    return match.indicator || match.path_contains || match.sha256 || match.content_contains || match.type || hit.type || '';
   }).filter((item) => item).join(', ') || 'None';
   const classificationReasons = (classification.rationale || []).map((item) => escapeHtml(item)).join('<br/>') || 'No classification rationale available.';
   details.innerHTML =

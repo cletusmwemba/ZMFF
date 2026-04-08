@@ -414,7 +414,14 @@ class TriageService:
             analysis.signature_status = str(candidate.context.get("signature_status", "unknown"))
             analysis.recent_within_days = _is_recent(candidate, int(config.get("time_range_days", 7)))
             analysis.persistence_links = candidate.context.get("persistence_links", []) or persistence_path_map.get(candidate.path.lower(), [])
-            analysis.ioc_hits = self.ioc_engine.match_paths(Path(candidate.path)) if candidate.path else []
+            analysis.ioc_hits = (
+                self.ioc_engine.match_paths(
+                    Path(candidate.path),
+                    sha256=candidate.sha256,
+                )
+                if candidate.path
+                else []
+            )
 
             p = Path(candidate.path) if candidate.path else None
             if p and p.exists() and p.is_file():
