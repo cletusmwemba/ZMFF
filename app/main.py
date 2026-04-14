@@ -6,6 +6,7 @@ from rich.panel import Panel
 from rich.prompt import Prompt
 from rich.table import Table
 
+from app.core.paths import BUNDLED_ROOT, BUNDLED_SAMPLES_DIR, RUNTIME_HOME
 from app.services.db import JsonDB
 from app.services.auth import AuthService
 from app.services.logger import AuditLogger
@@ -15,7 +16,7 @@ from app.services.triage import TriageService
 from app.services.cases import CaseService
 
 console = Console()
-DEMO_REFERENCE_TARGET = Path(__file__).resolve().parents[1] / "samples" / "reference_evidence"
+DEMO_REFERENCE_TARGET = BUNDLED_SAMPLES_DIR / "reference_evidence"
 
 def banner():
     # Simple CLI splash screen shown before interactive login.
@@ -43,7 +44,7 @@ def menu(actor: str, role: str):
         console.print(t)
         c = Prompt.ask("Select", choices=["1","2","3","4","5","6"], default="1")
         if c == "1":
-            target = Path(Prompt.ask("Target path", default=str(Path.cwd()))).expanduser()
+            target = Path(Prompt.ask("Target path", default=str(BUNDLED_ROOT))).expanduser()
             r = scan.run_static(target, actor=actor)
             log.log_event(actor=actor, action="scan_static", details={"scan_id": r["scan_id"], "target": str(target)})
             console.print(Panel.fit(f"Scan complete. Scan ID: [bold]{r['scan_id']}[/bold]\nRisk: {r.get('risk_score',0)}/100", title="OK"))
@@ -68,7 +69,13 @@ def menu(actor: str, role: str):
             st = db.status_counts()
             console.print(Panel.fit(f"Users: {st['users']}\nRules: {st['rules']}\nIOCs: {st['iocs']}\nScans: {st['scans']}", title="DB Status"))
         elif c == "5":
-            console.print(Panel.fit("Run web UI:\n[bold]python -m app.web.server[/bold]\nOpen http://127.0.0.1:8000", title="Web UI"))
+            console.print(
+                Panel.fit(
+                    "Run web UI:\n[bold]python -m app.web.server[/bold]\nOpen http://127.0.0.1:8000\n"
+                    f"Runtime data: {RUNTIME_HOME}",
+                    title="Web UI",
+                )
+            )
         else:
             log.log_event(actor=actor, action="logout", details={})
             break

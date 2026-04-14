@@ -13,6 +13,15 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
+from app.core.paths import (
+    BUNDLED_ROOT,
+    BUNDLED_SAMPLES_DIR,
+    BUNDLED_STATIC_DIR,
+    BUNDLED_TEMPLATES_DIR,
+    RUNTIME_CASES_DIR,
+    RUNTIME_HOME,
+    RUNTIME_REPORTS_DIR,
+)
 from app.services.db import JsonDB
 from app.services.auth import AuthService
 from app.services.logger import AuditLogger
@@ -21,12 +30,12 @@ from app.services.reporting import ReportService
 from app.services.triage import TriageService
 from app.services.cases import CaseService
 
-ROOT = Path(__file__).resolve().parents[2]
-DEMO_REFERENCE_TARGET = ROOT / "samples" / "reference_evidence"
-templates = Jinja2Templates(directory=str(ROOT / "app" / "web" / "templates"))
+ROOT = BUNDLED_ROOT
+DEMO_REFERENCE_TARGET = BUNDLED_SAMPLES_DIR / "reference_evidence"
+templates = Jinja2Templates(directory=str(BUNDLED_TEMPLATES_DIR))
 
 app = FastAPI(title="ZMFF")
-app.mount("/static", StaticFiles(directory=str(ROOT / "app" / "web" / "static")), name="static")
+app.mount("/static", StaticFiles(directory=str(BUNDLED_STATIC_DIR)), name="static")
 
 # These shared service instances are created once and reused by incoming requests.
 db = JsonDB()
@@ -88,6 +97,7 @@ def _render_login(
             "username": username,
             "user": None,
             "role": None,
+            "runtime_home": str(RUNTIME_HOME),
             "active_nav": "login",
         },
     )
@@ -116,6 +126,8 @@ def _build_workspace_context(request: Request, user: Dict[str, Any], active_view
         "config": config,
         "default_target": str(ROOT),
         "demo_reference_target": str(DEMO_REFERENCE_TARGET),
+        "runtime_home": str(RUNTIME_HOME),
+        "runtime_reports_dir": str(RUNTIME_REPORTS_DIR),
         "active_view": active_view,
         "active_nav": "rules" if active_view == "rules" else active_view,
         "summary_metrics": {
@@ -210,8 +222,8 @@ def _require_auth_with_csrf(request: Request) -> Optional[JSONResponse]:
     return None
 
 def _delete_report_files(scan_id: str) -> None:
-    html_path = ROOT / "reports" / f"scan_report_{scan_id}.html"
-    xlsx_path = ROOT / "reports" / f"scan_report_{scan_id}.xlsx"
+    html_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.html"
+    xlsx_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
     try:
         if html_path.exists():
             html_path.unlink()
@@ -588,7 +600,7 @@ def case_file(request: Request, case_id: str, name: str):
     allowed = {"report.json", "hashes.csv", "persistence.json", "config.json", "quarantine_manifest.json"}
     if name not in allowed:
         return JSONResponse({"ok": False, "message": "Unsupported file"}, status_code=400)
-    path = ROOT / "cases" / case_id / name
+    path = RUNTIME_CASES_DIR / case_id / name
     if not path.exists():
         return JSONResponse({"ok": False, "message": "File not found"}, status_code=404)
     media = "application/json" if name.endswith(".json") else "text/csv"
@@ -630,12 +642,12 @@ def clear_scans(request: Request):
 
 @app.get("/report/html/{scan_id}")
 def report_html(scan_id: str):
-    path = (ROOT / "reports" / f"scan_report_{scan_id}.html")
+    path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.html"
     return FileResponse(str(path), media_type="text/html")
 
 @app.get("/report/xlsx/{scan_id}")
 def report_xlsx(scan_id: str):
-    path = (ROOT / "reports" / f"scan_report_{scan_id}.xlsx")
+    path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
     return FileResponse(str(path), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 @app.get("/samples", response_class=HTMLResponse)
@@ -665,6 +677,7 @@ def samples(request: Request):
             "user": user["username"],
             "role": user["role"],
             "samples": display,
+            "runtime_home": str(RUNTIME_HOME),
             "active_nav": "samples",
         },
     )
@@ -682,6 +695,7 @@ def rules(request: Request):
             "user": user["username"],
             "role": user["role"],
             "rules": rules,
+            "runtime_home": str(RUNTIME_HOME),
             "active_nav": "rules",
         },
     )
