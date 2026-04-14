@@ -66,6 +66,7 @@ def test_classifier_falls_back_to_keyword_inference():
     assert result.malware_type == "spyware"
     assert result.family_label == "GENERIC_SPYWARE"
     assert result.confidence == "low"
+    assert result.confidence_score < 55
 
 
 def test_classifier_uses_sha_or_content_ioc_indicators_in_rationale():
@@ -128,6 +129,7 @@ def test_classifier_uses_public_rule_metadata_without_profile_sample_id():
     assert result.malware_type == "ransomware"
     assert result.family_label == "WANNACRY"
     assert result.confidence == "high"
+    assert result.confidence_score >= 80
 
 
 def test_classifier_uses_public_ioc_metadata_for_family_inference():
@@ -151,3 +153,4 @@ def test_classifier_uses_public_ioc_metadata_for_family_inference():
     assert result.malware_type == "trojan"
     assert result.family_label == "ASYNCRAT"
     assert result.confidence == "medium"
+    assert result.confidence_score >= 70

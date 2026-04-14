@@ -32,9 +32,37 @@ SUSPICIOUS_TERMS = [
     b"wininet",
     b"urlmon",
     b"virtualalloc",
+    b"createremotethread",
+    b"openprocess",
     b"createtoolhelp32snapshot",
     b"writeprocessmemory",
+    b"frombase64string",
+    b"invoke-expression",
+    b"downloadstring",
+    b"downloadfile",
+    b"new-object net.webclient",
+    b"vssadmin delete shadows",
+    b"bcdedit /set {default} recoveryenabled no",
+    b"wbadmin delete catalog",
 ]
+
+PACKER_TERMS = {
+    b"upx!": "packer_upx",
+    b"upx0": "packer_upx",
+    b"upx1": "packer_upx",
+    b"mpress1": "packer_mpress",
+    b"mpress2": "packer_mpress",
+    b".aspack": "packer_aspack",
+    b"aspack": "packer_aspack",
+}
+
+OBFUSCATION_TERMS = {
+    b"frombase64string": "obfuscation_base64",
+    b"invoke-expression": "obfuscation_iex",
+    b" -enc ": "obfuscation_encoded_command",
+    b"downloadstring": "obfuscation_webclient",
+    b"new-object net.webclient": "obfuscation_webclient",
+}
 
 
 @dataclass
@@ -44,6 +72,8 @@ class AnalysisResult:
     ioc_hits: List[Dict[str, Any]] = field(default_factory=list)
     classification: Dict[str, Any] = field(default_factory=dict)
     suspicious_indicators: List[str] = field(default_factory=list)
+    packer_signals: List[str] = field(default_factory=list)
+    obfuscation_signals: List[str] = field(default_factory=list)
     entropy: Optional[float] = None
     imports: List[str] = field(default_factory=list)
     sections: List[str] = field(default_factory=list)
@@ -123,7 +153,15 @@ def _is_recent(candidate: Candidate, days: int) -> bool:
 
 def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
     # This is a lightweight binary/text inspection pass, not a full disassembler.
-    out: Dict[str, Any] = {"imports": [], "sections": [], "suspicious_indicators": [], "entropy": None, "ioc_hits": []}
+    out: Dict[str, Any] = {
+        "imports": [],
+        "sections": [],
+        "suspicious_indicators": [],
+        "packer_signals": [],
+        "obfuscation_signals": [],
+        "entropy": None,
+        "ioc_hits": [],
+    }
     try:
         with path.open("rb") as handle:
             sample = handle.read(4 * 1024 * 1024)
@@ -137,6 +175,16 @@ def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
     for term in SUSPICIOUS_TERMS:
         if term in lower:
             suspicious.append(term.decode("ascii"))
+    packer_signals: List[str] = []
+    for needle, label in PACKER_TERMS.items():
+        if needle in lower:
+            packer_signals.append(label)
+            suspicious.append(label)
+    obfuscation_signals: List[str] = []
+    for needle, label in OBFUSCATION_TERMS.items():
+        if needle in lower:
+            obfuscation_signals.append(label)
+            suspicious.append(label)
     text_hits = ioc_engine.match_text(lower.decode("latin-1", errors="ignore"))
     out["ioc_hits"] = text_hits
     for hit in text_hits:
@@ -144,6 +192,8 @@ def _analyze_binary(path: Path, ioc_engine: IocEngine) -> Dict[str, Any]:
         if indicator:
             suspicious.append(indicator.lower())
     out["suspicious_indicators"] = list(dict.fromkeys(suspicious))
+    out["packer_signals"] = list(dict.fromkeys(packer_signals))
+    out["obfuscation_signals"] = list(dict.fromkeys(obfuscation_signals))
 
     if sample[:2] == b"MZ":
         out["sections"] = [".pe"]
@@ -441,6 +491,8 @@ class TriageService:
                     analysis.entropy = pe.get("entropy")
                     analysis.ioc_hits.extend(pe.get("ioc_hits", []))
                     analysis.suspicious_indicators = pe.get("suspicious_indicators", [])
+                    analysis.packer_signals = pe.get("packer_signals", [])
+                    analysis.obfuscation_signals = pe.get("obfuscation_signals", [])
                     analysis.errors.extend(pe.get("errors", []))
                 except Exception as ex:
                     analysis.errors.append(f"binary_analysis_error: {ex}")

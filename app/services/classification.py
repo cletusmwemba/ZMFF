@@ -23,6 +23,7 @@ class ClassificationResult:
     profile_name: Optional[str]
     sample_ids: List[str]
     confidence: str
+    confidence_score: int
     matched_iocs: List[Dict[str, Any]]
     matched_rules: List[str]
     rationale: List[str]
@@ -153,6 +154,14 @@ class MalwareClassifier:
             family_hints=deduped_family_hints,
             malware_type_hints=deduped_type_hints,
         )
+        confidence_score = self._confidence_score(
+            profile=profile,
+            yara_matches=yara_matches,
+            ioc_hits=ioc_hits,
+            malware_type=malware_type,
+            family_hints=deduped_family_hints,
+            malware_type_hints=deduped_type_hints,
+        )
 
         if profile and not rationale:
             rationale.append(f"Matched malware profile {profile.get('name', profile.get('sample_id', 'unknown'))}")
@@ -167,6 +176,7 @@ class MalwareClassifier:
             profile_name=str(profile.get("name", "")).strip() or None if profile else None,
             sample_ids=deduped_sample_ids,
             confidence=confidence,
+            confidence_score=confidence_score,
             matched_iocs=matched_iocs,
             matched_rules=list(dict.fromkeys(matched_rules)),
             rationale=list(dict.fromkeys(rationale)),
@@ -260,17 +270,52 @@ class MalwareClassifier:
     ) -> str:
         # Confidence is highest when a known profile is supported by YARA,
         # lower when the result comes from IOC-only or keyword-only inference.
-        if profile and list(yara_matches):
+        score = self._confidence_score(
+            profile=profile,
+            yara_matches=yara_matches,
+            ioc_hits=ioc_hits,
+            malware_type=malware_type,
+            family_hints=family_hints,
+            malware_type_hints=malware_type_hints,
+        )
+        if score >= 80:
             return "high"
-        if profile and list(ioc_hits):
+        if score >= 55:
             return "medium"
-        if list(yara_matches) and (list(malware_type_hints) or list(family_hints)):
-            return "high"
-        if list(ioc_hits) and (list(malware_type_hints) or list(family_hints)):
-            return "medium"
-        if malware_type != "unknown":
+        if score >= 25:
             return "low"
         return "unknown"
+
+    def _confidence_score(
+        self,
+        *,
+        profile: Optional[Dict[str, Any]],
+        yara_matches: Iterable[Dict[str, Any]],
+        ioc_hits: Iterable[Dict[str, Any]],
+        malware_type: str,
+        family_hints: Iterable[str],
+        malware_type_hints: Iterable[str],
+    ) -> int:
+        score = 0
+        yara_matches = list(yara_matches)
+        ioc_hits = list(ioc_hits)
+        family_hints = list(family_hints)
+        malware_type_hints = list(malware_type_hints)
+        if profile and list(yara_matches):
+            score = max(score, 90)
+        if profile and list(ioc_hits):
+            score = max(score, 75)
+        if list(yara_matches) and (list(malware_type_hints) or list(family_hints)):
+            score = max(score, 85)
+        if list(ioc_hits) and (list(malware_type_hints) or list(family_hints)):
+            score = max(score, 70)
+        if malware_type != "unknown":
+            score = max(score, 35)
+        if len(yara_matches) > 1:
+            score += 5
+        if yara_matches and ioc_hits:
+            score += 10
+        return min(100, score)
 
     @staticmethod
     def _normalize_family_label(value: Any) -> Optional[str]:
