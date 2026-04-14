@@ -488,6 +488,7 @@ function showFindingDetail(index, button) {
     '<b>Family label:</b> ' + escapeHtml(classification.family_label || 'UNCLASSIFIED') + '<br/>' +
     '<b>Profile:</b> ' + escapeHtml(classification.profile_name || 'None') + '<br/>' +
     '<b>Confidence:</b> ' + escapeHtml(classification.confidence || 'unknown') + '<br/>' +
+    '<b>Confidence score:</b> ' + Number(classification.confidence_score || 0) + '/100<br/>' +
     '<b>Classification rationale:</b><br/>' + classificationReasons + '<br/><br/>' +
     '<b>Reasons:</b><br/>' + reasons + '<br/><br/>' +
     '<b>Path:</b> ' + escapeHtml(cand.path || '') + '<br/>' +

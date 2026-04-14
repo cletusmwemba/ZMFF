@@ -42,6 +42,7 @@ def test_export_html_escapes_untrusted_fields():
                         "malware_type": "ransomware",
                         "family_label": "RANSOMWARE_SIMULATION",
                         "confidence": "high",
+                        "confidence_score": 92,
                     },
                 },
                 "recommendation": "<script>alert(3)</script>",
@@ -85,6 +86,7 @@ def test_export_xlsx_includes_classification_columns():
                         "malware_type": "ransomware",
                         "family_label": "RANSOMWARE_SIMULATION",
                         "confidence": "high",
+                        "confidence_score": 92,
                     }
                 },
                 "recommendation": "review",
@@ -96,10 +98,11 @@ def test_export_xlsx_includes_classification_columns():
     wb = load_workbook(out_path)
     ws = wb["Findings"]
 
-    header = [ws.cell(row=8, column=idx).value for idx in range(1, 10)]
-    row = [ws.cell(row=9, column=idx).value for idx in range(1, 10)]
+    header = [ws.cell(row=8, column=idx).value for idx in range(1, 11)]
+    row = [ws.cell(row=9, column=idx).value for idx in range(1, 11)]
 
-    assert header == ["Severity", "Kind", "Type", "Family", "Confidence", "Title", "Message", "Evidence", "Recommendation"]
+    assert header == ["Severity", "Kind", "Type", "Family", "Confidence", "Confidence Score", "Title", "Message", "Evidence", "Recommendation"]
     assert row[2] == "ransomware"
     assert row[3] == "RANSOMWARE_SIMULATION"
     assert row[4] == "high"
+    assert row[5] == 92
