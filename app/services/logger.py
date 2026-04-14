@@ -4,12 +4,14 @@ from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-ROOT = Path(__file__).resolve().parents[2]
-LOG_DIR = ROOT / "logs"
+from app.core.paths import RUNTIME_LOGS_DIR, ensure_runtime_layout
+
+LOG_DIR = RUNTIME_LOGS_DIR
 AUDIT_LOG = LOG_DIR / "audit.jsonl"
 
 class AuditLogger:
     def __init__(self):
+        ensure_runtime_layout()
         LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     def log_event(self, actor: str, action: str, details: Dict[str, Any]) -> None:

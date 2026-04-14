@@ -10,9 +10,9 @@ import platform
 import shutil
 import socket
 
+from app.core.paths import RUNTIME_CASES_DIR, ensure_runtime_layout
 
-ROOT = Path(__file__).resolve().parents[2]
-CASES_DIR = ROOT / "cases"
+CASES_DIR = RUNTIME_CASES_DIR
 
 
 @dataclass
@@ -30,6 +30,7 @@ class CaseInfo:
 class CaseService:
     def __init__(self, base_dir: Path = CASES_DIR):
         self.base_dir = base_dir
+        ensure_runtime_layout()
         self.base_dir.mkdir(parents=True, exist_ok=True)
 
     def _case_dir(self, case_name: str) -> Path:

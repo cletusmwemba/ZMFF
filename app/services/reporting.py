@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import Dict, Any
 from openpyxl import Workbook
 from openpyxl.utils import get_column_letter
+from app.core.paths import RUNTIME_REPORTS_DIR, ensure_runtime_layout
 from app.services.db import JsonDB
 
-ROOT = Path(__file__).resolve().parents[2]
-REPORTS_DIR = ROOT / "reports"
+REPORTS_DIR = RUNTIME_REPORTS_DIR
 
 RECOMMENDATIONS = {
   "yara": [
@@ -33,6 +33,7 @@ RECOMMENDATIONS = {
 class ReportService:
     def __init__(self, db: JsonDB):
         self.db = db
+        ensure_runtime_layout()
         REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     def export_scan(self, scan_id: str) -> Dict[str, str]:

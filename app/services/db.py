@@ -2,8 +2,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Optional, List
 
-ROOT = Path(__file__).resolve().parents[2]
-DB_DIR = ROOT / "database"
+from app.core.paths import BUNDLED_DB_DIR, RUNTIME_DB_DIR, ensure_runtime_layout
 
 DEFAULT_FILES = {
     "users.json": {"users": []},
@@ -62,15 +61,20 @@ DEFAULT_FILES = {
 }
 
 class JsonDB:
-    def __init__(self, db_dir: Path = DB_DIR):
-        self.db_dir = db_dir
+    def __init__(self, db_dir: Path | None = None):
+        self.db_dir = db_dir or RUNTIME_DB_DIR
 
     def ensure_initialized(self) -> None:
+        ensure_runtime_layout()
         self.db_dir.mkdir(parents=True, exist_ok=True)
         for fname, content in DEFAULT_FILES.items():
             path = self.db_dir / fname
             if not path.exists():
-                self._write_json(path, content)
+                bundled = BUNDLED_DB_DIR / fname
+                if bundled.exists() and bundled.is_file():
+                    path.write_text(bundled.read_text(encoding="utf-8"), encoding="utf-8")
+                else:
+                    self._write_json(path, content)
 
     def read(self, filename: str) -> Dict[str, Any]:
         return self._read_json(self.db_dir / filename)
