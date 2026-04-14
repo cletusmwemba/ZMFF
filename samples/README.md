@@ -1,13 +1,10 @@
 # Samples
 
-Safe simulation samples.
+This directory is now reserved for analyst-provided evidence used in offline demos.
 
-Triage-detectable additions:
-- `samples/static_sample/sim_static_002.ps1` -> `ransomware` simulation (static config artifact)
-- `samples/dynamic_sample/sim_dynamic_002_dropper.js` -> `trojan` simulation (dynamic-style metadata artifact)
-- `samples/dynamic_sample/sim_dynamic_003_loader.bat` -> `spyware` simulation (dynamic-style metadata artifact)
-- `samples/dynamic_sample/sim_dynamic_004_file_infector.vbs` -> `virus` simulation (dynamic-style metadata artifact)
+The active ZMFF build relies on the bundled public-rule catalog in:
+- `database/yara_rules.json`
+- `database/iocs.json`
 
-To detect these with triage, run a full triage scan including:
-- `samples\static_sample`
-- `samples\dynamic_sample`
+If you place reference files here for a defense demo, keep them isolated and handle them with
+your normal malware-lab procedures.

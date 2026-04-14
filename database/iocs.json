@@ -1,87 +1,61 @@
 {
   "file_iocs": [
     {
-      "sample_id": "SIM-DYNAMIC-001",
-      "path_contains": "ZMFF_test_environment\\SimUpdater\\updater.bin",
-      "type": "dropped_artifact"
+      "sample_id": "PUBLIC-WANNACRY-2017-001",
+      "family_label": "WANNACRY",
+      "malware_type": "ransomware",
+      "sha256": "24d004a104d4d54034dbcffc2a4b19a11f39008a575aa614ea04703480b1022c",
+      "content_contains": "WanaCrypt0r",
+      "type": "public_sample_hash",
+      "source_reference": "https://congkhainguyen.github.io/malware/triage/wannacry"
     },
     {
-      "sample_id": "SIM-DYNAMIC-001",
-      "path_contains": "ZMFF_test_environment\\beacon.log",
-      "type": "simulated_beacon_log"
+      "sample_id": "PUBLIC-REDLINE-2024-001",
+      "family_label": "REDLINE_STEALER",
+      "malware_type": "spyware",
+      "sha256": "bb91e2d8dc8e0e0e0e4cb5798a2f3ba53f7dd2d564c50cef2782898b794a44ba",
+      "type": "public_sample_hash",
+      "source_reference": "https://bazaar.abuse.ch/sample/bb91e2d8dc8e0e0e0e4cb5798a2f3ba53f7dd2d564c50cef2782898b794a44ba/"
     },
     {
-      "sample_id": "SIM-DYNAMIC-001",
-      "path_contains": "ZMFF_test_environment\\execution_trace.json",
-      "type": "execution_trace"
+      "sample_id": "PUBLIC-AGENTTESLA-2024-001",
+      "family_label": "AGENT_TESLA",
+      "malware_type": "spyware",
+      "sha256": "8d841e83e1e77d865426f43b1d982d98271ac910f6efef281ce4dd5910eb9ed4",
+      "type": "public_sample_hash",
+      "source_reference": "https://bazaar.abuse.ch/sample/8d841e83e1e77d865426f43b1d982d98271ac910f6efef281ce4dd5910eb9ed4/"
     },
     {
-      "sample_id": "SIM-STATIC-001",
-      "path_contains": "samples\\static_sample\\sim_static_001.txt",
-      "sha256": "25dff13ecf58ebeb6df023f7e7d74ad40cdb4d9297b2eb0970f5953dff23eb78",
-      "content_contains": "ZMFF_STATIC_MARKER_ALPHA_9D1C",
-      "type": "static_sample_file"
+      "sample_id": "PUBLIC-ASYNCRAT-2024-001",
+      "family_label": "ASYNCRAT",
+      "malware_type": "trojan",
+      "sha256": "0c485221c7f39f4bf5e0798ac31c7bf345f64955d1f5c57b1ca8f03ce94a290b",
+      "type": "public_sample_hash",
+      "source_reference": "https://bazaar.abuse.ch/sample/0c485221c7f39f4bf5e0798ac31c7bf345f64955d1f5c57b1ca8f03ce94a290b/"
     },
     {
-      "sample_id": "SIM-STATIC-002",
-      "path_contains": "samples\\static_sample\\sim_static_002.ps1",
-      "sha256": "83395e5af202b6b3d02740a6183d52edda831d1ea4a1b87819fc59bca078f285",
-      "content_contains": "ZMFF_STATIC2_MARKER_ALPHA_7A31",
-      "type": "ransomware_config_artifact_sim"
+      "family_label": "WANNACRY",
+      "malware_type": "ransomware",
+      "content_contains": "@WanaDecryptor@.exe",
+      "type": "public_family_string",
+      "source_reference": "https://congkhainguyen.github.io/malware/triage/wannacry"
     },
     {
-      "sample_id": "SIM-DYNAMIC-002",
-      "path_contains": "samples\\dynamic_sample\\sim_dynamic_002_dropper.js",
-      "sha256": "676f321979183db1f8ce1c299fd60f73ffa39f101ba9eaac61f089820173eb3b",
-      "content_contains": "ZMFF_DYNAMIC2_MARKER_ALPHA_E12A",
-      "type": "trojan_downloader_artifact_sim"
-    },
-    {
-      "sample_id": "SIM-DYNAMIC-003",
-      "path_contains": "samples\\dynamic_sample\\sim_dynamic_003_loader.bat",
-      "sha256": "0be7139c828a4a00cdc18a39d2dc0bc0dc887d2fac1b686775195a776b1eb08c",
-      "content_contains": "ZMFF_DYNAMIC3_MARKER_ALPHA_41BD",
-      "type": "spyware_persistence_artifact_sim"
-    },
-    {
-      "sample_id": "SIM-DYNAMIC-004",
-      "path_contains": "samples\\dynamic_sample\\sim_dynamic_004_file_infector.vbs",
-      "sha256": "f9394f1fed33a25e2465386b1acade73aa8b8f234218fae67932d3ee7f3de0f8",
-      "content_contains": "ZMFF_VIRUS4_MARKER_ALPHA_A19D",
-      "type": "virus_file_infector_artifact_sim"
+      "family_label": "LOCKBIT",
+      "malware_type": "ransomware",
+      "content_contains": "Restore-My-Files.txt",
+      "type": "public_family_string",
+      "source_reference": "https://rhisac.org/threat-intelligence/lockbit-3-0-builder-code-leak-technical-analysis/"
     }
   ],
   "registry_iocs": [],
   "network_iocs": [
     {
-      "sample_id": "SIM-DYNAMIC-001",
-      "indicator": "localhost:4444",
-      "type": "simulated_c2"
-    },
-    {
-      "sample_id": "SIM-STATIC-001",
-      "indicator": "localhost:4444",
-      "type": "simulated_c2_config"
-    },
-    {
-      "sample_id": "SIM-STATIC-002",
-      "indicator": "localhost:4545",
-      "type": "ransomware_c2_profile_sim"
-    },
-    {
-      "sample_id": "SIM-DYNAMIC-002",
-      "indicator": "localhost:4555",
-      "type": "trojan_c2_profile_sim"
-    },
-    {
-      "sample_id": "SIM-DYNAMIC-003",
-      "indicator": "localhost:4666",
-      "type": "spyware_c2_profile_sim"
-    },
-    {
-      "sample_id": "SIM-DYNAMIC-004",
-      "indicator": "localhost:4777",
-      "type": "virus_c2_profile_sim"
+      "family_label": "WANNACRY",
+      "malware_type": "ransomware",
+      "indicator": "iuqerfsodp9ifjaposdfjhgosurijfaewrwergwea.com",
+      "type": "killswitch_domain",
+      "source_reference": "https://congkhainguyen.github.io/malware/triage/wannacry"
     }
   ],
   "process_iocs": []

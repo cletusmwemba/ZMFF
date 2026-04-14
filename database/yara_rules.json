@@ -1,52 +1,34 @@
 {
-  "rules": [
-    {
-      "rule_id": "YARA-SIM-STATIC-001",
-      "name": "ZMFF_SIM_STATIC_001",
-      "sample_id": "SIM-STATIC-001",
-      "severity": "high",
-      "strict": true,
-      "yara_source": "rule ZMFF_SIM_STATIC_001\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects ZMFF safe static sample SIM-STATIC-001 (strict markers)\"\n    sample_id = \"SIM-STATIC-001\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-STATIC-001\" ascii fullword\n    $m1 = \"ZMFF_STATIC_MARKER_ALPHA_9D1C\" ascii fullword\n    $m2 = \"ZMFF_STATIC_MARKER_BETA_22F7\" ascii fullword\n    $camp = \"CAMPAIGN=ZMB-TRAINING-CAMP-2026-A\" ascii\n    $b64 = \"B64_BLOB=U0lNX1BBWUxPQURfQkxPQl9WMS0yMDI2LVpNRkYtU0FGRQ==\" ascii\n\n  condition:\n    filesize < 200KB and all of them\n}"
-    },
-    {
-      "rule_id": "YARA-SIM-DYNAMIC-001",
-      "name": "ZMFF_SIM_DYNAMIC_001",
-      "sample_id": "SIM-DYNAMIC-001",
-      "severity": "high",
-      "strict": true,
-      "yara_source": "rule ZMFF_SIM_DYNAMIC_001\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects ZMFF safe dynamic artifacts for SIM-DYNAMIC-001 (strict markers)\"\n    sample_id = \"SIM-DYNAMIC-001\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-DYNAMIC-001\" ascii\n    $m1 = \"ZMFF_DYNAMIC_MARKER_ALPHA_61C2\" ascii fullword\n    $m2 = \"ZMFF_DYNAMIC_MARKER_BETA_0A9E\" ascii fullword\n    $m3 = \"ZMFF_DYNAMIC_MARKER_GAMMA_8B11\" ascii fullword\n    $c2 = \"CFG_C2=localhost:4444\" ascii\n\n  condition:\n    filesize < 500KB and ($id and $c2 and $m1 and $m2 and $m3)\n}"
-    },
-    {
-      "rule_id": "YARA-SIM-STATIC-002",
-      "name": "ZMFF_SIM_RANSOMWARE_STATIC_002",
-      "sample_id": "SIM-STATIC-002",
-      "severity": "high",
-      "strict": true,
-      "yara_source": "rule ZMFF_SIM_RANSOMWARE_STATIC_002\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects benign ransomware-family simulation SIM-STATIC-002 with strict markers\"\n    sample_id = \"SIM-STATIC-002\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-STATIC-002\" ascii fullword\n    $camp = \"CAMPAIGN=ZMB-TRAINING-CAMP-2026-C\" ascii\n    $c2 = \"CFG_C2=localhost:4545\" ascii\n    $fam = \"FAMILY_CLASS=RANSOMWARE_SIMULATION\" ascii\n    $beh = \"BEHAVIOR_TAGS=encryptor_config;shadow_copy_delete_sim;ransom_note_sim\" ascii\n    $m1 = \"ZMFF_STATIC2_MARKER_ALPHA_7A31\" ascii fullword\n    $m2 = \"ZMFF_STATIC2_MARKER_BETA_19CE\" ascii fullword\n    $m3 = \"ZMFF_STATIC2_MARKER_GAMMA_4DF2\" ascii fullword\n    $note = \"SIM_NOTE=SAFE_TRAINING_ONLY_NO_PAYLOAD\" ascii\n\n  condition:\n    filesize < 200KB and all of them\n}"
-    },
-    {
-      "rule_id": "YARA-SIM-DYNAMIC-002",
-      "name": "ZMFF_SIM_TROJAN_DYNAMIC_002",
-      "sample_id": "SIM-DYNAMIC-002",
-      "severity": "high",
-      "strict": true,
-      "yara_source": "rule ZMFF_SIM_TROJAN_DYNAMIC_002\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects benign trojan-family simulation SIM-DYNAMIC-002 with strict markers\"\n    sample_id = \"SIM-DYNAMIC-002\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-DYNAMIC-002\" ascii\n    $camp = \"CAMPAIGN=ZMB-TRAINING-CAMP-2026-D\" ascii\n    $c2 = \"CFG_C2=localhost:4555\" ascii\n    $pipe = \"CFG_PIPE_TAG=zmff_sync_4555\" ascii\n    $task = \"CFG_TASK=UpdaterHealthMonitor\" ascii\n    $fam = \"FAMILY_CLASS=TROJAN_DOWNLOADER_SIMULATION\" ascii\n    $beh = \"BEHAVIOR_TAGS=staged_fetch_sim;named_pipe_sim;task_persistence_sim\" ascii\n    $m1 = \"ZMFF_DYNAMIC2_MARKER_ALPHA_E12A\" ascii fullword\n    $m2 = \"ZMFF_DYNAMIC2_MARKER_BETA_97F0\" ascii fullword\n    $m3 = \"ZMFF_DYNAMIC2_MARKER_GAMMA_5C44\" ascii fullword\n    $note = \"SIM_NOTE=SAFE_TRAINING_ONLY_NO_PAYLOAD\" ascii\n\n  condition:\n    filesize < 300KB and all of them\n}"
-    },
-    {
-      "rule_id": "YARA-SIM-DYNAMIC-003",
-      "name": "ZMFF_SIM_SPYWARE_DYNAMIC_003",
-      "sample_id": "SIM-DYNAMIC-003",
-      "severity": "high",
-      "strict": true,
-      "yara_source": "rule ZMFF_SIM_SPYWARE_DYNAMIC_003\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects benign spyware-family simulation SIM-DYNAMIC-003 with strict markers\"\n    sample_id = \"SIM-DYNAMIC-003\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-DYNAMIC-003\" ascii\n    $camp = \"CAMPAIGN=ZMB-TRAINING-CAMP-2026-E\" ascii\n    $c2 = \"CFG_C2=localhost:4666\" ascii\n    $reg = \"CFG_REG_TAG=WinCacheSync\" ascii\n    $svc = \"CFG_SERVICE=WinCacheTelemetry\" ascii\n    $fam = \"FAMILY_CLASS=SPYWARE_STEALER_SIMULATION\" ascii\n    $beh = \"BEHAVIOR_TAGS=autorun_registry_sim;service_bootstrap_sim;credential_collection_sim\" ascii\n    $m1 = \"ZMFF_DYNAMIC3_MARKER_ALPHA_41BD\" ascii fullword\n    $m2 = \"ZMFF_DYNAMIC3_MARKER_BETA_66AC\" ascii fullword\n    $m3 = \"ZMFF_DYNAMIC3_MARKER_GAMMA_903E\" ascii fullword\n    $note = \"SIM_NOTE=SAFE_TRAINING_ONLY_NO_PAYLOAD\" ascii\n\n  condition:\n    filesize < 300KB and all of them\n}"
-    },
-    {
-      "rule_id": "YARA-SIM-DYNAMIC-004",
-      "name": "ZMFF_SIM_VIRUS_DYNAMIC_004",
-      "sample_id": "SIM-DYNAMIC-004",
-      "severity": "high",
-      "strict": true,
-      "yara_source": "rule ZMFF_SIM_VIRUS_DYNAMIC_004\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects benign virus-family simulation SIM-DYNAMIC-004 with strict markers\"\n    sample_id = \"SIM-DYNAMIC-004\"\n\n  strings:\n    $id = \"SAMPLE_ID=SIM-DYNAMIC-004\" ascii\n    $camp = \"CAMPAIGN=ZMB-TRAINING-CAMP-2026-F\" ascii\n    $c2 = \"CFG_C2=localhost:4777\" ascii\n    $prop = \"CFG_PROPAGATION=shared_drive_copy_sim\" ascii\n    $targets = \"CFG_TARGET_SET=.exe;.scr;.dll\" ascii\n    $fam = \"FAMILY_CLASS=VIRUS_FILE_INFECTOR_SIMULATION\" ascii\n    $beh = \"BEHAVIOR_TAGS=host_file_discovery_sim;append_stub_sim;removable_media_spread_sim\" ascii\n    $m1 = \"ZMFF_VIRUS4_MARKER_ALPHA_A19D\" ascii fullword\n    $m2 = \"ZMFF_VIRUS4_MARKER_BETA_5E2C\" ascii fullword\n    $m3 = \"ZMFF_VIRUS4_MARKER_GAMMA_C731\" ascii fullword\n    $note = \"SIM_NOTE=SAFE_TRAINING_ONLY_NO_PAYLOAD\" ascii\n\n  condition:\n    filesize < 300KB and all of them\n}"
-    }
-  ]
+    "rules":  [
+                  {
+                      "rule_id":  "YARA-PUBLIC-WANNACRY-001",
+                      "name":  "ZMFF_WANNACRY_PUBLIC_INDICATORS",
+                      "family_label":  "WANNACRY",
+                      "severity":  "high",
+                      "strict":  false,
+                      "source_name":  "Public reporting and YARA community references",
+                      "source_reference":  "https://github.com/Yara-Rules/rules",
+                      "yara_source":  "rule ZMFF_WANNACRY_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public WannaCry family indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"WannaCry\"\n    family_label = \"WANNACRY\"\n    reference = \"https://congkhainguyen.github.io/malware/triage/wannacry\"\n\n  strings:\n    $a = \"@WanaDecryptor@.exe\" ascii wide nocase\n    $b = \"@Please_Read_Me@.txt\" ascii wide nocase\n    $c = \"WanaCrypt0r\" ascii wide nocase\n    $d = \"mssecsvc.exe\" ascii wide nocase\n    $e = \"tasksche.exe\" ascii wide nocase\n    $f = \".wnry\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($a,$b,$c,$d,$e,$f)\n}"
+                  },
+                  {
+                      "rule_id":  "YARA-PUBLIC-LOCKBIT-001",
+                      "name":  "ZMFF_LOCKBIT_PUBLIC_INDICATORS",
+                      "family_label":  "LOCKBIT",
+                      "severity":  "high",
+                      "strict":  false,
+                      "source_name":  "Public reporting and defensive signatures",
+                      "source_reference":  "https://github.com/Neo23x0/signature-base",
+                      "yara_source":  "rule ZMFF_LOCKBIT_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public LockBit family indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"LockBit\"\n    family_label = \"LOCKBIT\"\n    reference = \"https://rhisac.org/threat-intelligence/lockbit-3-0-builder-code-leak-technical-analysis/\"\n\n  strings:\n    $a = \"Restore-My-Files.txt\" ascii wide nocase\n    $b = \"LockBit Black\" ascii wide nocase\n    $c = \"LockBit\" ascii wide nocase\n    $d = \".lockbit\" ascii wide nocase\n    $e = \"hltvwnet\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($a,$b,$c,$d,$e)\n}"
+                  },
+                  {
+                      "rule_id":  "YARA-PUBLIC-STEALER-001",
+                      "name":  "ZMFF_PUBLIC_STEALER_BEHAVIORAL_STRINGS",
+                      "family_label":  "GENERIC_STEALER",
+                      "severity":  "medium",
+                      "strict":  false,
+                      "source_name":  "Public stealer tradecraft references",
+                      "source_reference":  "https://github.com/Neo23x0/signature-base",
+                      "yara_source":  "rule ZMFF_PUBLIC_STEALER_BEHAVIORAL_STRINGS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public credential stealer tradecraft strings for triage\"\n    malware_type = \"spyware\"\n    family = \"Generic Stealer\"\n    family_label = \"GENERIC_STEALER\"\n\n  strings:\n    $a = \"Login Data\" ascii wide\n    $b = \"Local State\" ascii wide\n    $c = \"System.Net.Mail\" ascii wide\n    $d = \"Mozilla\\\\Firefox\\\\Profiles\" ascii wide\n    $e = \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Shell Folders\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
+                  }
+              ]
 }
