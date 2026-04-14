@@ -15,6 +15,7 @@ from app.services.triage import TriageService
 from app.services.cases import CaseService
 
 console = Console()
+DEMO_REFERENCE_TARGET = Path(__file__).resolve().parents[1] / "samples" / "reference_evidence"
 
 def banner():
     # Simple CLI splash screen shown before interactive login.
@@ -34,18 +35,27 @@ def menu(actor: str, role: str):
         t.add_column("Option", style="bold")
         t.add_column("Action")
         t.add_row("1", "Targeted static scan (file or directory)")
-        t.add_row("2", "Export last scan report (HTML + Excel)")
-        t.add_row("3", "Show DB status")
-        t.add_row("4", "Web UI instructions")
-        t.add_row("5", "Logout")
+        t.add_row("2", "Run demo reference scan")
+        t.add_row("3", "Export last scan report (HTML + Excel)")
+        t.add_row("4", "Show DB status")
+        t.add_row("5", "Web UI instructions")
+        t.add_row("6", "Logout")
         console.print(t)
-        c = Prompt.ask("Select", choices=["1","2","3","4","5"], default="1")
+        c = Prompt.ask("Select", choices=["1","2","3","4","5","6"], default="1")
         if c == "1":
             target = Path(Prompt.ask("Target path", default=str(Path.cwd()))).expanduser()
             r = scan.run_static(target, actor=actor)
             log.log_event(actor=actor, action="scan_static", details={"scan_id": r["scan_id"], "target": str(target)})
             console.print(Panel.fit(f"Scan complete. Scan ID: [bold]{r['scan_id']}[/bold]\nRisk: {r.get('risk_score',0)}/100", title="OK"))
         elif c == "2":
+            target = DEMO_REFERENCE_TARGET
+            r = scan.run_static(target, actor=actor)
+            log.log_event(actor=actor, action="scan_demo_reference", details={"scan_id": r["scan_id"], "target": str(target)})
+            console.print(Panel.fit(
+                f"Demo scan complete. Scan ID: [bold]{r['scan_id']}[/bold]\nTarget: {target}\nRisk: {r.get('risk_score',0)}/100",
+                title="Demo OK",
+            ))
+        elif c == "3":
             recent = db.get_recent_scans(1)
             if not recent:
                 console.print("[yellow]No scans to export yet.[yellow]")
@@ -54,10 +64,10 @@ def menu(actor: str, role: str):
             out = rep.export_scan(sid)
             log.log_event(actor=actor, action="export_report", details={"scan_id": sid, **out})
             console.print(Panel.fit(f"HTML: {out['html_path']}\nXLSX: {out['xlsx_path']}", title="Report"))
-        elif c == "3":
+        elif c == "4":
             st = db.status_counts()
             console.print(Panel.fit(f"Users: {st['users']}\nRules: {st['rules']}\nIOCs: {st['iocs']}\nScans: {st['scans']}", title="DB Status"))
-        elif c == "4":
+        elif c == "5":
             console.print(Panel.fit("Run web UI:\n[bold]python -m app.web.server[/bold]\nOpen http://127.0.0.1:8000", title="Web UI"))
         else:
             log.log_event(actor=actor, action="logout", details={})
@@ -107,6 +117,8 @@ def run():
     triage_cmd.add_argument("--examiner", default="cli")
     triage_cmd.add_argument("--quarantine", action="store_true")
     triage_cmd.add_argument("--check-signatures", action="store_true")
+    demo_scan_cmd = sub.add_parser("demo-scan")
+    demo_scan_cmd.add_argument("--actor", default="demo_cli")
     args = parser.parse_args()
 
     if args.command == "triage":
@@ -126,6 +138,14 @@ def run():
             quarantine=bool(args.quarantine),
         )
         console.print(Panel.fit(json.dumps(out, indent=2), title=f"Triage {mode} complete"))
+        return
+
+    if args.command == "demo-scan":
+        db = JsonDB()
+        db.ensure_initialized()
+        scan = Scanner(db)
+        result = scan.run_static(DEMO_REFERENCE_TARGET, actor=args.actor)
+        console.print(Panel.fit(json.dumps(result, indent=2), title="Demo Reference Scan"))
         return
 
     banner()

@@ -73,6 +73,12 @@ async function runScan() {
   }
 }
 
+function useDemoReferenceSet(target) {
+  const input = document.getElementById('target');
+  if (input) input.value = target;
+  setScanTab('manual');
+}
+
 async function runTriage(mode) {
   const box = document.getElementById('resultBox');
   const quickBtn = document.getElementById('quickTriageBtn');

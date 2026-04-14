@@ -22,6 +22,7 @@ from app.services.triage import TriageService
 from app.services.cases import CaseService
 
 ROOT = Path(__file__).resolve().parents[2]
+DEMO_REFERENCE_TARGET = ROOT / "samples" / "reference_evidence"
 templates = Jinja2Templates(directory=str(ROOT / "app" / "web" / "templates"))
 
 app = FastAPI(title="ZMFF")
@@ -114,6 +115,7 @@ def _build_workspace_context(request: Request, user: Dict[str, Any], active_view
         "yara_rules": yara_rules,
         "config": config,
         "default_target": str(ROOT),
+        "demo_reference_target": str(DEMO_REFERENCE_TARGET),
         "active_view": active_view,
         "active_nav": "rules" if active_view == "rules" else active_view,
         "summary_metrics": {
