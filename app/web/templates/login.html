@@ -15,6 +15,7 @@
       {% if reset_required %}
         <form method="post" action="/reset-password">
           <input type="hidden" name="reset_token" value="{{reset_token}}"/>
+          <input type="hidden" name="username" value="{{username}}"/>
           <div class="row">
             <div style="flex:1;">
               <label class="small">Username</label>
@@ -22,13 +23,19 @@
             </div>
             <div style="flex:1;">
               <label class="small">New password</label>
-              <input name="new_password" type="password" autocomplete="new-password"/>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input id="new-password" name="new_password" type="password" autocomplete="new-password" style="flex:1;"/>
+                <button type="button" class="btn" data-eye-toggle="new-password" aria-label="Show new password" title="Show or hide password">&#128065;</button>
+              </div>
             </div>
           </div>
           <div class="row" style="margin-top:10px;">
             <div style="flex:1;">
               <label class="small">Confirm new password</label>
-              <input name="confirm_password" type="password" autocomplete="new-password"/>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" style="flex:1;"/>
+                <button type="button" class="btn" data-eye-toggle="confirm-password" aria-label="Show confirm password" title="Show or hide password">&#128065;</button>
+              </div>
             </div>
           </div>
           <div style="margin-top:12px;">
@@ -43,11 +50,14 @@
           <div class="row">
             <div style="flex:1;">
               <label class="small">Username</label>
-              <input name="username" placeholder="admin" value="{{username or 'admin'}}" autocomplete="username"/>
+              <input name="username" placeholder="Username" value="{{username or ''}}" autocomplete="username"/>
             </div>
             <div style="flex:1;">
               <label class="small">Password</label>
-              <input name="password" placeholder="Password" type="password" autocomplete="current-password"/>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input id="login-password" name="password" placeholder="Password" type="password" autocomplete="current-password" style="flex:1;"/>
+                <button type="button" class="btn" data-eye-toggle="login-password" aria-label="Show password" title="Show or hide password">&#128065;</button>
+              </div>
             </div>
           </div>
           <div style="margin-top:12px;">
@@ -55,6 +65,17 @@
           </div>
           <div class="small" style="margin-top:10px;">
             The default administrator account must reset its password on first login.
+          </div>
+        </form>
+        <form method="post" action="/forgot-password" style="margin-top:12px;">
+          <div class="row">
+            <div style="flex:1;">
+              <label class="small">Forgot password? Enter username</label>
+              <input name="username" placeholder="Username" value="{{username or ''}}" autocomplete="username"/>
+            </div>
+            <div style="flex:0 0 auto; align-self:flex-end;">
+              <button class="btn" type="submit">Reset Password</button>
+            </div>
           </div>
         </form>
       {% endif %}
@@ -74,4 +95,15 @@
       </div>
     </div>
   </div>
+  <script>
+    document.querySelectorAll('[data-eye-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.eyeToggle;
+        const input = document.getElementById(id);
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+      });
+    });
+  </script>
 {% endblock %}

@@ -76,7 +76,7 @@ def _render_login(
     message: Optional[str] = None,
     reset_required: bool = False,
     reset_token: str = "",
-    username: str = "admin",
+    username: str = "",
 ) -> HTMLResponse:
     return templates.TemplateResponse(
         "login.html",
@@ -254,6 +254,7 @@ def settings_view(request: Request):
 
 @app.post("/login")
 def do_login(request: Request, username: str = Form(...), password: str = Form(...)):
+    username = str(username or "").strip()
     res = auth.login(username, password)
     if not res.get("ok"):
         return _render_login(request, error=res.get("message", "Login failed"), username=username)
@@ -272,41 +273,67 @@ def do_login(request: Request, username: str = Form(...), password: str = Form(.
     _set_session_cookie(request, resp, username, str(res["role"]))
     return resp
 
+
+@app.post("/forgot-password")
+def forgot_password(request: Request, username: str = Form(...)):
+    username = str(username or "").strip()
+    user = auth.get_user(username)
+    if not user or not user.get("is_active", True):
+        return _render_login(request, error="User not found or inactive", username=username or "admin")
+
+    reset_token = RESET_SERIALIZER.dumps({"username": username})
+    logger.log_event(actor=username, action="password_forgot_requested_web", details={})
+    return _render_login(
+        request,
+        message="Password reset started. Set a new password below.",
+        reset_required=True,
+        reset_token=reset_token,
+        username=username,
+    )
+
+
 @app.post("/reset-password")
 def reset_password(
     request: Request,
     reset_token: str = Form(...),
+    username: str = Form(""),
     new_password: str = Form(...),
     confirm_password: str = Form(...),
 ):
+    username = str(username or "").strip()
     if new_password != confirm_password:
         return _render_login(
             request,
             error="New password and confirmation do not match",
             reset_required=True,
             reset_token=reset_token,
+            username=username,
         )
     try:
         payload = RESET_SERIALIZER.loads(reset_token, max_age=RESET_TOKEN_MAX_AGE)
     except SignatureExpired:
-        return _render_login(request, error="Reset token expired. Sign in again to request a new reset token.")
+        return _render_login(
+            request,
+            error="Reset token expired. Sign in again to request a new reset token.",
+            username=username,
+        )
     except BadSignature:
-        return _render_login(request, error="Invalid reset token. Sign in again.")
+        return _render_login(request, error="Invalid reset token. Sign in again.", username=username)
 
-    username = str(payload.get("username", "")).strip()
-    result = auth.reset_password(username, new_password)
+    token_username = str(payload.get("username", "")).strip()
+    result = auth.reset_password(token_username, new_password)
     if not result.get("ok"):
         return _render_login(
             request,
             error=result.get("message", "Password reset failed"),
             reset_required=True,
             reset_token=reset_token,
-            username=username,
+            username=token_username or username,
         )
 
-    logger.log_event(actor=username, action="password_reset_web", details={})
+    logger.log_event(actor=token_username, action="password_reset_web", details={})
     resp = RedirectResponse("/", status_code=303)
-    _set_session_cookie(request, resp, username, str(result["role"]))
+    _set_session_cookie(request, resp, token_username, str(result["role"]))
     return resp
 
 @app.get("/logout")

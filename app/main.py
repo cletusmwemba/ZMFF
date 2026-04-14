@@ -63,6 +63,35 @@ def menu(actor: str, role: str):
             log.log_event(actor=actor, action="logout", details={})
             break
 
+
+def _ask_yes_no(prompt: str, default: str = "n") -> bool:
+    choice = Prompt.ask(prompt, choices=["y", "n"], default=default)
+    return choice == "y"
+
+
+def _prompt_password(label: str, *, default: str | None = None) -> str:
+    visible = _ask_yes_no(f"Show {label.lower()} while typing?", default="n")
+    ask_kwargs = {"password": not visible}
+    if default is not None:
+        ask_kwargs["default"] = default
+    return Prompt.ask(label, **ask_kwargs)
+
+
+def _forgot_password_flow(auth: AuthService) -> None:
+    console.print(Panel.fit("Forgot Password", title="Account Recovery"))
+    username = Prompt.ask("Username", default="admin")
+    new_password = _prompt_password("New password")
+    confirm_password = _prompt_password("Confirm new password")
+    if new_password != confirm_password:
+        console.print("[red]Passwords do not match.[/red]")
+        return
+    reset_result = auth.reset_password(username, new_password)
+    if reset_result.get("ok"):
+        AuditLogger().log_event(actor=username, action="password_forgot_reset_cli", details={})
+        console.print(Panel.fit("[green]Password updated. Please sign in with your new password.[/green]", title="Success"))
+        return
+    console.print(Panel.fit(f"[red]{reset_result.get('message', 'Password reset failed')}[/red]", title="Denied"))
+
 def run():
     # The CLI supports two paths:
     # 1. `zmff triage ...` for direct command-line triage runs
@@ -104,9 +133,23 @@ def run():
     db.ensure_initialized()
     auth = AuthService(db)
     console.print("[bold]Login[/bold]")
-    u = Prompt.ask("Username", default="admin")
-    p = Prompt.ask("Password", password=True, default="admin123")
-    res = auth.login(u,p)
+
+    while True:
+        console.print("1. Sign in")
+        console.print("2. Forgot password")
+        action = Prompt.ask(
+            "Choose action",
+            choices=["1", "2"],
+            default="1",
+        )
+        if action == "2":
+            _forgot_password_flow(auth)
+            continue
+        u = Prompt.ask("Username", default="admin")
+        p = _prompt_password("Password", default="admin123")
+        res = auth.login(u, p)
+        break
+
     if not res.get("ok"):
         console.print(Panel.fit(f"[red]{res.get('message','Login failed')}[/red]", title="Denied"))
         return
@@ -114,8 +157,8 @@ def run():
         # First-time or forced-reset users cannot continue until a new password is set.
         console.print(Panel.fit("Password reset is required before continuing.", title="Reset Required"))
         while True:
-            new_password = Prompt.ask("New password", password=True)
-            confirm_password = Prompt.ask("Confirm new password", password=True)
+            new_password = _prompt_password("New password")
+            confirm_password = _prompt_password("Confirm new password")
             if new_password != confirm_password:
                 console.print("[red]Passwords do not match.[/red]")
                 continue
