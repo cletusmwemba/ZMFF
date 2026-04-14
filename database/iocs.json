@@ -46,6 +46,42 @@
       "content_contains": "Restore-My-Files.txt",
       "type": "public_family_string",
       "source_reference": "https://rhisac.org/threat-intelligence/lockbit-3-0-builder-code-leak-technical-analysis/"
+    },
+    {
+      "sample_id": "PUBLIC-CONFICKER-2009-001",
+      "family_label": "CONFICKER",
+      "malware_type": "worm",
+      "path_contains": "svchost_patch_kb958644.bin",
+      "content_contains": "\\\\.\\pipe\\System_",
+      "type": "public_family_string",
+      "source_reference": "https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Worm%3AWin32%2FConficker.C"
+    },
+    {
+      "sample_id": "PUBLIC-SALITY-2008-001",
+      "family_label": "SALITY",
+      "malware_type": "virus",
+      "path_contains": "audio_driver_cache_48920.bin",
+      "content_contains": "vcmgcd32.dll",
+      "type": "public_family_string",
+      "source_reference": "https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Virus%3AWin32%2FSality.R"
+    },
+    {
+      "sample_id": "PUBLIC-NJRAT-2025-001",
+      "family_label": "NJRAT",
+      "malware_type": "trojan",
+      "path_contains": "firewall_policy_update_see_mask.bin",
+      "content_contains": "netsh firewall add allowedprogram ",
+      "type": "public_family_string",
+      "source_reference": "https://malpedia.caad.fkie.fraunhofer.de/details/win.njrat"
+    },
+    {
+      "sample_id": "PUBLIC-REVIL-2021-001",
+      "family_label": "REVIL",
+      "malware_type": "ransomware",
+      "path_contains": "vm_compute_service_cache.bin",
+      "content_contains": "ServicesActive",
+      "type": "public_family_string",
+      "source_reference": "https://www.intel471.com/blog/revil-ransomware-as-a-service-an-analysis-of-a-ransomware-affiliate-operation"
     }
   ],
   "registry_iocs": [],
@@ -56,6 +92,20 @@
       "indicator": "iuqerfsodp9ifjaposdfjhgosurijfaewrwergwea.com",
       "type": "killswitch_domain",
       "source_reference": "https://congkhainguyen.github.io/malware/triage/wannacry"
+    },
+    {
+      "family_label": "CONFICKER",
+      "malware_type": "worm",
+      "indicator": "downadup",
+      "type": "family_keyword",
+      "source_reference": "https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Worm%3AWin32%2FConficker.C"
+    },
+    {
+      "family_label": "REVIL",
+      "malware_type": "ransomware",
+      "indicator": "sodinokibi",
+      "type": "family_keyword",
+      "source_reference": "https://thedfirreport.com/2021/03/29/sodinokibi-aka-revil-ransomware/"
     }
   ],
   "process_iocs": []
