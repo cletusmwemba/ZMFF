@@ -38,10 +38,9 @@ async function runScan() {
   const btn = document.getElementById('scanBtn');
   const box = document.getElementById('resultBox');
   const target = document.getElementById('target').value;
-  const mode = document.getElementById('mode').value;
   const body = new FormData();
   body.append('target', target);
-  body.append('mode', mode);
+  body.append('mode', 'static');
 
   showProgressPanel();
   updateProgressUI(0, 'Starting scan...', '');
@@ -70,7 +69,7 @@ async function runScan() {
     box.innerHTML = '<div class="flash"><b>Scan error:</b> ' + msg + '</div>';
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Scan Path/File';
+    btn.textContent = 'Scan Target';
   }
 }
 
@@ -537,10 +536,11 @@ function selectRule(button) {
     '<div class="small">' + escapeHtml(button.getAttribute('data-rule-id') || '') + '</div>' +
     '</div>' +
     '<div class="inspector-stats">' +
-    '<div><span>Sample</span><b>' + escapeHtml(button.getAttribute('data-sample') || '-') + '</b></div>' +
+    '<div><span>Family</span><b>' + escapeHtml(button.getAttribute('data-sample') || '-') + '</b></div>' +
     '<div><span>Severity</span><b>' + escapeHtml(button.getAttribute('data-severity') || '-') + '</b></div>' +
     '<div><span>Strict</span><b>' + escapeHtml(button.getAttribute('data-strict') || '-') + '</b></div>' +
     '</div>' +
+    '<div class="small" style="margin-top:12px;"><b>Reference:</b> ' + escapeHtml(button.getAttribute('data-reference') || 'Not provided') + '</div>' +
     '<pre style="white-space:pre-wrap; margin-top:16px;">' + escapeHtml(button.getAttribute('data-source') || '') + '</pre>';
 }
 
@@ -577,7 +577,25 @@ function initializeWorkspace() {
 async function browseFolder() {
   const box = document.getElementById('resultBox');
   try {
-    const r = await csrfFetch('/browse', { method: 'POST' });
+    const r = await csrfFetch('/browse/folder', { method: 'POST' });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok || !data.path) {
+      throw new Error((data && data.message) || 'Browse failed.');
+    }
+    const input = document.getElementById('target');
+    if (input) input.value = data.path;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Browse failed.';
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Browse error:</b> ' + msg + '</div>';
+    }
+  }
+}
+
+async function browseFile() {
+  const box = document.getElementById('resultBox');
+  try {
+    const r = await csrfFetch('/browse/file', { method: 'POST' });
     const data = await safeJson(r);
     if (!r.ok || !data.ok || !data.path) {
       throw new Error((data && data.message) || 'Browse failed.');

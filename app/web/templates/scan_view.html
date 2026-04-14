@@ -21,7 +21,7 @@
     <div class="scan-tabs" role="tablist" aria-label="Scan modes">
       <button type="button" class="tab-btn active" data-scan-tab="quick" onclick="setScanTab('quick')">Quick Triage</button>
       <button type="button" class="tab-btn" data-scan-tab="full" onclick="setScanTab('full')">Full Scan</button>
-      <button type="button" class="tab-btn" data-scan-tab="manual" onclick="setScanTab('manual')">Manual Scan</button>
+      <button type="button" class="tab-btn" data-scan-tab="manual" onclick="setScanTab('manual')">Targeted Static Scan</button>
     </div>
 
     <div class="scan-pane active" data-scan-pane="quick">
@@ -86,24 +86,21 @@
     <div class="scan-pane" data-scan-pane="manual">
       <div class="form-grid manual-grid">
         <div class="span-2">
-          <label class="field-label">Target path</label>
+          <label class="field-label">Target file or directory</label>
           <div class="input-action">
             <input id="target" value="{{ default_target }}"/>
-            <button type="button" class="btn secondary" onclick="browseFolder()">Browse</button>
+            <button type="button" class="btn secondary" onclick="browseFolder()">Browse Folder</button>
+            <button type="button" class="btn secondary" onclick="browseFile()">Browse File</button>
           </div>
         </div>
         <div>
-          <label class="field-label">Mode</label>
-          <select id="mode">
-            <option value="static">Static (YARA + IOC)</option>
-            <option value="dynamic_offline">Dynamic Offline (EVTX)</option>
-            <option value="dynamic_live">Dynamic Live (Sysmon)</option>
-          </select>
+          <label class="field-label">Analysis mode</label>
+          <input value="Static only (YARA + IOC + family classification)" readonly/>
         </div>
       </div>
 
       <div class="action-row">
-        <button id="scanBtn" class="btn" onclick="runScan()">Scan Path/File</button>
+        <button id="scanBtn" class="btn" onclick="runScan()">Scan Target</button>
       </div>
     </div>
 

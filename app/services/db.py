@@ -13,7 +13,7 @@ DEFAULT_FILES = {
     "malware_profiles.json": {"profiles": []},
     "config.json": {
   "project": "ZMFF",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scan": {
     "selected_extensions": [
       ".exe",
@@ -34,7 +34,9 @@ DEFAULT_FILES = {
       ".txt",
       ".json",
       ".yar",
-      ".yara"
+      ".yara",
+      ".bin",
+      ".dat"
     ],
     "max_file_mb": 25,
     "exclude_dirs": [
@@ -45,18 +47,6 @@ DEFAULT_FILES = {
       "reports",
       "logs"
     ]
-  },
-  "dynamic": {
-    "sysmon_channel": "Microsoft-Windows-Sysmon/Operational",
-    "event_ids": [
-      1,
-      3,
-      11,
-      13,
-      22
-    ],
-    "live_poll_seconds": 2,
-    "default_window_seconds": 300
   },
   "auth": {
     "session_secret": "",

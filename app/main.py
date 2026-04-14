@@ -33,7 +33,7 @@ def menu(actor: str, role: str):
         t = Table(title=f"Main Menu - {actor} ({role})")
         t.add_column("Option", style="bold")
         t.add_column("Action")
-        t.add_row("1", "Static scan (YARA + IOC)")
+        t.add_row("1", "Targeted static scan (file or directory)")
         t.add_row("2", "Export last scan report (HTML + Excel)")
         t.add_row("3", "Show DB status")
         t.add_row("4", "Web UI instructions")

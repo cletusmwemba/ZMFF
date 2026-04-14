@@ -1,15 +1,15 @@
 {% extends "shell.html" %}
 {% block page_title %}Samples{% endblock %}
-{% block page_intro %}Reference the safe simulation files used to tune rules and validate detections.{% endblock %}
+{% block page_intro %}Reference the bundled threat-intelligence families and source material used to classify detections.{% endblock %}
 {% block content %}
 <div class="panel content-stack">
   <div>
     <div class="section-label">Reference data</div>
-    <h2 class="section-title">Simulation samples</h2>
-    <p class="section-copy">Safe simulation samples used to tune strict YARA rules and IOC correlation.</p>
+    <h2 class="section-title">Threat Catalog</h2>
+    <p class="section-copy">Bundled malware-family intelligence used for offline YARA, IOC correlation, and classification.</p>
   </div>
   <table class="table">
-    <thead><tr><th>Sample</th><th>Name</th><th>Type</th><th>Classification</th><th>Path</th></tr></thead>
+    <thead><tr><th>Family</th><th>Name</th><th>Type</th><th>Classification</th><th>Reference</th></tr></thead>
     <tbody>
       {% for s in samples %}
       <tr>

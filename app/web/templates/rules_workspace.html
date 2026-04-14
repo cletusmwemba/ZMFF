@@ -27,9 +27,10 @@
         class="rule-item"
         data-rule-id="{{ r.rule_id }}"
         data-name="{{ r.name }}"
-        data-sample="{{ r.sample_id }}"
+        data-sample="{{ r.family_label or r.sample_id }}"
         data-severity="{{ r.severity }}"
         data-strict="{{ r.strict }}"
+        data-reference="{{ r.source_reference or '' }}"
         data-source="{{ r.yara_source|e }}"
         onclick="selectRule(this)"
       >

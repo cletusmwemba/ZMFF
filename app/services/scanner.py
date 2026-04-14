@@ -53,8 +53,17 @@ class StaticScanner:
             return False
 
     def _collect_files_to_scan(self, target: Path) -> List[Path]:
-        # Walk the target tree once and keep only files that fit the configured filters.
+        # Support either a single file target or a directory tree.
         files_to_scan: List[Path] = []
+        if target.is_file():
+            try:
+                if target.stat().st_size <= self.max_bytes:
+                    return [target]
+            except Exception:
+                return []
+            if self._should_scan(target):
+                return [target]
+            return []
         for root, dirs, files in os.walk(target):
             dirs[:] = [d for d in dirs if d not in self.exclude_dirs]
             for fn in files:
@@ -74,6 +83,16 @@ class StaticScanner:
             return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":0,"yara_hits":0,"ioc_hits":0}, "risk_score": 10}
 
         files_to_scan = self._collect_files_to_scan(target)
+        if not files_to_scan:
+            findings.append(Finding(
+                "info",
+                "low",
+                "No supported files found",
+                "The selected target did not contain any files that matched the configured static scan filters.",
+                {"target": str(target), "allowed_extensions": sorted(self.exts)},
+                "Choose a supported file or directory and try again.",
+            ))
+            return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":0,"yara_hits":0,"ioc_hits":0}, "risk_score": 10}
         total = len(files_to_scan)
 
         for done, p in enumerate(files_to_scan, start=1):
@@ -113,7 +132,7 @@ class StaticScanner:
                     "yara","high","YARA match",
                     f"Matched {len(matches)} rule(s) on {p.name}. Classified as {classification['malware_type']} / {classification['family_label']}.",
                     {"path": str(p), "sha256": h, "matches": matches, "classification": classification},
-                    "Quarantine artifact; correlate with IOC + dynamic telemetry for high confidence."
+                    "Quarantine artifact and correlate with other static evidence for higher confidence."
                 ))
 
         findings.append(Finding("info","low","Static scan complete",

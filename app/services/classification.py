@@ -34,12 +34,17 @@ class ClassificationResult:
 class MalwareClassifier:
     def __init__(self, profiles: Iterable[Dict[str, Any]]):
         self.profiles = list(profiles)
-        # Fast lookup so sample IDs found in YARA/IOC results can resolve to a profile quickly.
+        # Fast lookup so rule/IOC evidence can resolve to a profile quickly.
         self.by_sample_id = {
             str(profile.get("sample_id", "")).strip(): profile
             for profile in self.profiles
             if str(profile.get("sample_id", "")).strip()
         }
+        self.by_family_label = {}
+        for profile in self.profiles:
+            family = self._profile_family_label(profile)
+            if family:
+                self.by_family_label[family] = profile
 
     def classify(
         self,
@@ -58,6 +63,8 @@ class MalwareClassifier:
         sample_ids: List[str] = []
         matched_rules: List[str] = []
         rationale: List[str] = []
+        family_hints: List[str] = []
+        malware_type_hints: List[str] = []
 
         for match in yara_matches:
             rule_name = str(match.get("rule", "")).strip()
@@ -68,6 +75,17 @@ class MalwareClassifier:
             if sample_id:
                 sample_ids.append(sample_id)
                 rationale.append(f"YARA rule {rule_name or 'unknown'} matched sample {sample_id}")
+            family_hint = self._normalize_family_label(
+                meta.get("family_label")
+                or meta.get("family")
+                or meta.get("malware_family")
+            )
+            if family_hint:
+                family_hints.append(family_hint)
+                rationale.append(f"YARA rule {rule_name or 'unknown'} identified family {family_hint}")
+            malware_type_hint = self._normalize_malware_type(meta.get("malware_type"))
+            if malware_type_hint:
+                malware_type_hints.append(malware_type_hint)
 
         matched_iocs: List[Dict[str, Any]] = []
         for hit in ioc_hits:
@@ -84,6 +102,17 @@ class MalwareClassifier:
                     or sample_id
                 )
                 rationale.append(f"IOC correlated with sample {sample_id}: {indicator}")
+            family_hint = self._normalize_family_label(
+                match.get("family_label")
+                or match.get("family")
+                or match.get("malware_family")
+            )
+            if family_hint:
+                family_hints.append(family_hint)
+                rationale.append(f"IOC metadata identified family {family_hint}")
+            malware_type_hint = self._normalize_malware_type(match.get("malware_type"))
+            if malware_type_hint:
+                malware_type_hints.append(malware_type_hint)
             matched_iocs.append(
                 {
                     "type": hit.get("type", ""),
@@ -96,19 +125,34 @@ class MalwareClassifier:
                         or ""
                     ),
                     "ioc_type": match.get("type", ""),
+                    "family_label": family_hint or "",
+                    "malware_type": malware_type_hint or "",
                 }
             )
 
         deduped_sample_ids = list(dict.fromkeys(sample_ids))
-        # Prefer an exact malware profile if any YARA/IOC evidence points to a known sample.
-        profile = self._select_profile(deduped_sample_ids)
-        malware_type = self._profile_type(profile) or self._infer_type(
-            path=path,
-            yara_matches=yara_matches,
-            suspicious_indicators=suspicious_indicators,
+        deduped_family_hints = list(dict.fromkeys(family_hints))
+        deduped_type_hints = list(dict.fromkeys(malware_type_hints))
+        # Prefer an exact malware profile if any YARA/IOC evidence points to a known sample or family.
+        profile = self._select_profile(deduped_sample_ids, deduped_family_hints)
+        malware_type = (
+            self._profile_type(profile)
+            or (deduped_type_hints[0] if deduped_type_hints else None)
+            or self._infer_type(
+                path=path,
+                yara_matches=yara_matches,
+                suspicious_indicators=suspicious_indicators,
+            )
         )
-        family_label = self._family_label(profile, malware_type)
-        confidence = self._confidence(profile=profile, yara_matches=yara_matches, ioc_hits=ioc_hits, malware_type=malware_type)
+        family_label = self._family_label(profile, malware_type, deduped_family_hints)
+        confidence = self._confidence(
+            profile=profile,
+            yara_matches=yara_matches,
+            ioc_hits=ioc_hits,
+            malware_type=malware_type,
+            family_hints=deduped_family_hints,
+            malware_type_hints=deduped_type_hints,
+        )
 
         if profile and not rationale:
             rationale.append(f"Matched malware profile {profile.get('name', profile.get('sample_id', 'unknown'))}")
@@ -128,12 +172,23 @@ class MalwareClassifier:
             rationale=list(dict.fromkeys(rationale)),
         )
 
-    def _select_profile(self, sample_ids: Iterable[str]) -> Optional[Dict[str, Any]]:
+    def _select_profile(self, sample_ids: Iterable[str], family_hints: Iterable[str]) -> Optional[Dict[str, Any]]:
         for sample_id in sample_ids:
             profile = self.by_sample_id.get(sample_id)
             if profile:
                 return profile
+        for family_hint in family_hints:
+            profile = self.by_family_label.get(family_hint)
+            if profile:
+                return profile
         return None
+
+    def _profile_family_label(self, profile: Dict[str, Any]) -> str:
+        return self._normalize_family_label(
+            profile.get("family_label")
+            or profile.get("family")
+            or profile.get("name")
+        ) or ""
 
     def _profile_type(self, profile: Optional[Dict[str, Any]]) -> Optional[str]:
         if not profile:
@@ -175,7 +230,7 @@ class MalwareClassifier:
                 return malware_type
         return "unknown"
 
-    def _family_label(self, profile: Optional[Dict[str, Any]], malware_type: str) -> str:
+    def _family_label(self, profile: Optional[Dict[str, Any]], malware_type: str, family_hints: Iterable[str]) -> str:
         if profile:
             family_label = str(profile.get("family_label", "")).strip()
             if family_label:
@@ -185,6 +240,10 @@ class MalwareClassifier:
                 normalized = re.sub(r"[^A-Z0-9]+", "_", name.upper()).strip("_")
                 if normalized:
                     return normalized
+        for family_hint in family_hints:
+            normalized = self._normalize_family_label(family_hint)
+            if normalized:
+                return normalized
         if malware_type != "unknown":
             return f"GENERIC_{malware_type.upper()}"
         return "UNCLASSIFIED"
@@ -196,6 +255,8 @@ class MalwareClassifier:
         yara_matches: Iterable[Dict[str, Any]],
         ioc_hits: Iterable[Dict[str, Any]],
         malware_type: str,
+        family_hints: Iterable[str],
+        malware_type_hints: Iterable[str],
     ) -> str:
         # Confidence is highest when a known profile is supported by YARA,
         # lower when the result comes from IOC-only or keyword-only inference.
@@ -203,6 +264,23 @@ class MalwareClassifier:
             return "high"
         if profile and list(ioc_hits):
             return "medium"
+        if list(yara_matches) and (list(malware_type_hints) or list(family_hints)):
+            return "high"
+        if list(ioc_hits) and (list(malware_type_hints) or list(family_hints)):
+            return "medium"
         if malware_type != "unknown":
             return "low"
         return "unknown"
+
+    @staticmethod
+    def _normalize_family_label(value: Any) -> Optional[str]:
+        text = str(value or "").strip()
+        if not text:
+            return None
+        normalized = re.sub(r"[^A-Z0-9]+", "_", text.upper()).strip("_")
+        return normalized or None
+
+    @staticmethod
+    def _normalize_malware_type(value: Any) -> Optional[str]:
+        text = str(value or "").strip().lower()
+        return text if text in MALWARE_TYPE_KEYWORDS else None

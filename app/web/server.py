@@ -18,7 +18,6 @@ from app.services.auth import AuthService
 from app.services.logger import AuditLogger
 from app.services.scanner import Scanner
 from app.services.reporting import ReportService
-from app.services.dynamic import DynamicAnalyzer
 from app.services.triage import TriageService
 from app.services.cases import CaseService
 
@@ -35,7 +34,6 @@ auth = AuthService(db)
 logger = AuditLogger()
 scanner = Scanner(db)
 reporter = ReportService(db)
-dynamic = DynamicAnalyzer(db)
 triage = TriageService(db)
 cases = CaseService()
 SCAN_PROGRESS: Dict[str, Dict[str, Any]] = {}
@@ -353,68 +351,18 @@ def scan(request: Request, target: str = Form(...), mode: str = Form("static")):
     actor = user["username"]
     p = Path(target).expanduser()
 
-    if mode == "static":
-        # Synchronous scan route used when the caller wants an immediate result.
-        rec = scanner.run_static(p, actor=actor)
-        reporter.export_scan(rec["scan_id"])
-        logger.log_event(actor=actor, action="scan_static_web", details={"scan_id": rec["scan_id"], "target": target})
-        return {"ok": True, "scan_id": rec["scan_id"], "findings_count": len(rec.get("findings",[])),
-                "report_html": f"/report/html/{rec['scan_id']}", "report_xlsx": f"/report/xlsx/{rec['scan_id']}"}
+    if mode != "static":
+        return JSONResponse({"ok": False, "message": "Only static scanning is enabled in this build"}, status_code=400)
 
-    if mode == "dynamic_offline":
-        result = dynamic.analyze_offline_evtx(p)
-        scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
-        record = {
-            "scan_id": scan_id,
-            "time_utc": datetime.now(timezone.utc).isoformat(),
-            "actor": actor,
-            "mode": "dynamic_offline",
-            "target": str(p),
-            "risk_score": 60 if (result.get("ok") and result.get("events")) else 10,
-            "stats": result.get("stats", {}),
-            "findings": [{
-                "kind": "info" if result.get("ok") else "error",
-                "severity": "medium" if result.get("ok") else "low",
-                "title": "Dynamic offline analysis",
-                "message": result.get("message","Parsed EVTX") if not result.get("ok") else f"Events parsed: {len(result.get('events',[]))}",
-                "evidence": {"events_sample": result.get("events",[])[:5]},
-                "recommendation": "Export Sysmon EVTX and analyze offline; correlate IOC hits."
-            }]
-        }
-        db.append_scan(record)
-        reporter.export_scan(scan_id)
-        return {"ok": True, "scan_id": scan_id, "findings_count": len(record["findings"]),
-                "report_html": f"/report/html/{scan_id}", "report_xlsx": f"/report/xlsx/{scan_id}"}
+    # Synchronous scan route used when the caller wants an immediate result.
+    rec = scanner.run_static(p, actor=actor)
+    reporter.export_scan(rec["scan_id"])
+    logger.log_event(actor=actor, action="scan_static_web", details={"scan_id": rec["scan_id"], "target": target})
+    return {"ok": True, "scan_id": rec["scan_id"], "findings_count": len(rec.get("findings",[])),
+            "report_html": f"/report/html/{rec['scan_id']}", "report_xlsx": f"/report/xlsx/{rec['scan_id']}"}
 
-    if mode == "dynamic_live":
-        result = dynamic.monitor_live_sysmon(seconds=20)
-        scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
-        record = {
-            "scan_id": scan_id,
-            "time_utc": datetime.now(timezone.utc).isoformat(),
-            "actor": actor,
-            "mode": "dynamic_live",
-            "target": "Sysmon live window",
-            "risk_score": 65 if (result.get("ok") and result.get("events")) else 10,
-            "stats": result.get("stats", {}),
-            "findings": [{
-                "kind": "info" if result.get("ok") else "error",
-                "severity": "medium" if result.get("ok") else "low",
-                "title": "Dynamic live monitoring",
-                "message": result.get("message","Live events captured") if not result.get("ok") else f"Events captured: {len(result.get('events',[]))}",
-                "evidence": {"events_sample": result.get("events",[])[:8]},
-                "recommendation": "Run Sysmon and capture endpoint telemetry; correlate with IOC markers."
-            }]
-        }
-        db.append_scan(record)
-        reporter.export_scan(scan_id)
-        return {"ok": True, "scan_id": scan_id, "findings_count": len(record["findings"]),
-                "report_html": f"/report/html/{scan_id}", "report_xlsx": f"/report/xlsx/{scan_id}"}
-
-    return JSONResponse({"ok": False, "message": "Unknown mode"}, status_code=400)
-
-@app.post("/browse")
-def browse(request: Request):
+@app.post("/browse/folder")
+def browse_folder(request: Request):
     auth_error = _require_auth_with_csrf(request)
     if auth_error:
         return auth_error
@@ -434,6 +382,27 @@ def browse(request: Request):
         return {"ok": False, "message": "No folder selected"}
     return {"ok": True, "path": path}
 
+@app.post("/browse/file")
+def browse_file(request: Request):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
+
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        path = filedialog.askopenfilename(title="Select file to scan")
+        root.destroy()
+    except Exception as ex:
+        return {"ok": False, "message": f"File picker failed: {ex}"}
+
+    if not path:
+        return {"ok": False, "message": "No file selected"}
+    return {"ok": True, "path": path}
+
 @app.post("/scan/start")
 def scan_start(request: Request, target: str = Form(...), mode: str = Form("static")):
     auth_error = _require_auth_with_csrf(request)
@@ -444,6 +413,8 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
 
     actor = user["username"]
     p = Path(target).expanduser()
+    if mode != "static":
+        return JSONResponse({"ok": False, "message": "Only static scanning is enabled in this build"}, status_code=400)
     scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
     SCAN_PROGRESS[scan_id] = {
         "status": "queued",
@@ -458,97 +429,26 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
     def worker():
         # Long-running scans are pushed to a background thread so the UI can poll progress.
         try:
-            if mode == "static":
-                def progress_cb(done: int, total: int, current_file: str):
-                    SCAN_PROGRESS[scan_id].update({
-                        "status": "running",
-                        "progress": (done / total) if total else 1.0,
-                        "current_file": current_file,
-                    })
-
-                rec = scanner.run_static_with_progress(p, actor=actor, progress_cb=progress_cb, scan_id=scan_id)
-                reporter.export_scan(scan_id)
-                logger.log_event(actor=actor, action="scan_static_web", details={"scan_id": scan_id, "target": target})
+            def progress_cb(done: int, total: int, current_file: str):
                 SCAN_PROGRESS[scan_id].update({
-                    "status": "complete",
-                    "progress": 1.0,
-                    "current_file": "",
-                    "done": True,
-                    "findings_count": len(rec.get("findings", [])),
-                    "report_html": f"/report/html/{scan_id}",
-                    "report_xlsx": f"/report/xlsx/{scan_id}",
+                    "status": "running",
+                    "progress": (done / total) if total else 1.0,
+                    "current_file": current_file,
                 })
-                return
 
-            if mode == "dynamic_offline":
-                SCAN_PROGRESS[scan_id].update({"status": "running", "progress": 0.1, "current_file": str(p)})
-                result = dynamic.analyze_offline_evtx(p)
-                SCAN_PROGRESS[scan_id].update({"status": "running", "progress": 0.75, "current_file": str(p)})
-                record = {
-                    "scan_id": scan_id,
-                    "time_utc": datetime.now(timezone.utc).isoformat(),
-                    "actor": actor,
-                    "mode": "dynamic_offline",
-                    "target": str(p),
-                    "risk_score": 60 if (result.get("ok") and result.get("events")) else 10,
-                    "stats": result.get("stats", {}),
-                    "findings": [{
-                        "kind": "info" if result.get("ok") else "error",
-                        "severity": "medium" if result.get("ok") else "low",
-                        "title": "Dynamic offline analysis",
-                        "message": result.get("message","Parsed EVTX") if not result.get("ok") else f"Events parsed: {len(result.get('events',[]))}",
-                        "evidence": {"events_sample": result.get("events",[])[:5]},
-                        "recommendation": "Export Sysmon EVTX and analyze offline; correlate IOC hits."
-                    }]
-                }
-                db.append_scan(record)
-                reporter.export_scan(scan_id)
-                SCAN_PROGRESS[scan_id].update({
-                    "status": "complete",
-                    "progress": 1.0,
-                    "current_file": "",
-                    "done": True,
-                    "findings_count": len(record["findings"]),
-                    "report_html": f"/report/html/{scan_id}",
-                    "report_xlsx": f"/report/xlsx/{scan_id}",
-                })
-                return
-
-            if mode == "dynamic_live":
-                SCAN_PROGRESS[scan_id].update({"status": "running", "progress": 0.1, "current_file": "Sysmon live window"})
-                result = dynamic.monitor_live_sysmon(seconds=20)
-                SCAN_PROGRESS[scan_id].update({"status": "running", "progress": 0.85, "current_file": "Sysmon live window"})
-                record = {
-                    "scan_id": scan_id,
-                    "time_utc": datetime.now(timezone.utc).isoformat(),
-                    "actor": actor,
-                    "mode": "dynamic_live",
-                    "target": "Sysmon live window",
-                    "risk_score": 65 if (result.get("ok") and result.get("events")) else 10,
-                    "stats": result.get("stats", {}),
-                    "findings": [{
-                        "kind": "info" if result.get("ok") else "error",
-                        "severity": "medium" if result.get("ok") else "low",
-                        "title": "Dynamic live monitoring",
-                        "message": result.get("message","Live events captured") if not result.get("ok") else f"Events captured: {len(result.get('events',[]))}",
-                        "evidence": {"events_sample": result.get("events",[])[:8]},
-                        "recommendation": "Run Sysmon and capture endpoint telemetry; correlate with IOC markers."
-                    }]
-                }
-                db.append_scan(record)
-                reporter.export_scan(scan_id)
-                SCAN_PROGRESS[scan_id].update({
-                    "status": "complete",
-                    "progress": 1.0,
-                    "current_file": "",
-                    "done": True,
-                    "findings_count": len(record["findings"]),
-                    "report_html": f"/report/html/{scan_id}",
-                    "report_xlsx": f"/report/xlsx/{scan_id}",
-                })
-                return
-
-            raise ValueError("Unknown mode")
+            rec = scanner.run_static_with_progress(p, actor=actor, progress_cb=progress_cb, scan_id=scan_id)
+            reporter.export_scan(scan_id)
+            logger.log_event(actor=actor, action="scan_static_web", details={"scan_id": scan_id, "target": target})
+            SCAN_PROGRESS[scan_id].update({
+                "status": "complete",
+                "progress": 1.0,
+                "current_file": "",
+                "done": True,
+                "findings_count": len(rec.get("findings", [])),
+                "report_html": f"/report/html/{scan_id}",
+                "report_xlsx": f"/report/xlsx/{scan_id}",
+            })
+            return
         except Exception as ex:
             SCAN_PROGRESS[scan_id].update({
                 "status": f"error: {ex}",
@@ -741,21 +641,19 @@ def samples(request: Request):
     user = get_user(request)
     if not user:
         return RedirectResponse("/", status_code=303)
-    # This page exposes the sample catalog stored in the malware profile database.
+    # This page exposes the offline threat-intelligence catalog stored in the malware profile database.
     prof = db.read("malware_profiles.json").get("profiles", [])
     display = []
     for p in prof:
-        sid = p.get("sample_id")
-        # Show the actual registered artifact path for each sample instead of a generic placeholder.
-        expected_artifacts = p.get("expected_artifacts", []) or []
+        references = p.get("references", []) or []
         display.append(
             {
-                "sample_id": sid,
-                "type": p.get("type", "unknown"),
-                "path": expected_artifacts[0] if expected_artifacts else "",
+                "sample_id": p.get("family_label") or p.get("sample_id") or p.get("name"),
+                "type": p.get("classification", "unknown"),
+                "path": references[0] if references else "",
                 "classification": p.get("classification", "unknown"),
                 "family_label": p.get("family_label", ""),
-                "name": p.get("name", sid),
+                "name": p.get("name", p.get("family_label", "unknown")),
             }
         )
     return templates.TemplateResponse(

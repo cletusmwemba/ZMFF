@@ -1,16 +1,14 @@
 # ZMFF - Zambian Malware Forensics Framework (Offline)
 
-Offline framework for **ethical, controlled simulation** and high-accuracy detection.
+Offline framework for **static malware triage and explainable detection**.
 
 Features:
 - Host Triage (offline endpoint hunting): discovery of running process binaries, persistence artifacts, and common drop locations
 - Explainable risk scoring (0-100) with rule hits and human-readable reasons
 - Malware-family classification using local profiles, YARA metadata, IOC correlation, and evidence keywords
 - Case export bundle: `report.json`, `hashes.csv`, `persistence.json`, optional quarantine copies
-- Static manual mode: strict YARA scan on selected file types + IOC correlation
-- Dynamic:
-  - Mode 1 Live: Sysmon monitor (Windows + Sysmon + pywin32)
-  - Mode 2 Offline: EVTX analysis (Windows + Sysmon + python-evtx)
+- Targeted static scan for a single file or an entire directory
+- Curated malware-family classification using rule metadata, IOC correlation, and static indicators
 - Reports: HTML + Excel
 - Security: local login (bcrypt) + audit logging
 - UI: interactive offline Web dashboard + CLI
@@ -21,11 +19,6 @@ py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-Optional Windows-only dynamic deps:
-```powershell
-pip install -r requirements-win.txt
 ```
 
 ## Run
@@ -44,7 +37,7 @@ Default login: admin / admin123
 ## Triage Modes
 - Quick Triage (Recommended): 7-day window, running processes + persistence + common drop locations.
 - Full System Scan: broader file discovery with configurable directories, days, and exclusions.
-- Scan Path/File: existing manual mode for targeted folder/file scans.
+- Targeted Static Scan: scan one file or a full directory with static detection only.
 
 ## CLI Triage
 ```powershell
@@ -60,17 +53,14 @@ python -m app.main triage --full --days 30 --dir C:\Users\User\Downloads --case 
 
 ## Demo Scenario
 1. Log in to the web UI and open the `Scan` workspace.
-2. Run a static scan against `samples\static_sample` to show a strict YARA detection and malware-family classification.
-3. Run a full triage scan and include `samples\dynamic_sample` in the extra directories field to show triage finding, scoring, and classification.
+2. Run a static scan against a known sample or evidence folder to show a YARA detection and malware-family classification.
+3. Run a full triage scan and include an evidence directory to show triage finding, scoring, and classification.
 4. Open the generated case in `Reports`, review the selected finding details, and export the case bundle files.
 5. Use the `Samples` page to show that the project stores classified simulation families and their registered artifact paths.
 
 ## Limitations
-- Dynamic modes do not scan file content directly; they analyze Sysmon/EVTX telemetry and IOC text from event logs.
-- `dynamic_live` requires Windows, Sysmon, and `pywin32`.
-- `dynamic_offline` requires a Sysmon EVTX file and `python-evtx`.
 - IOC correlation supports `path_contains`, `sha256`, and `content_contains`; moved samples can still match when hash/content indicators are present.
-- Sample-family matches are designed for safe simulation and demonstration, not for production malware intelligence coverage.
+- Detection coverage depends on the bundled offline rule and IOC library; unknown malware families may still require additional intelligence.
 
 ## Screenshots
 - Capture guide: `docs/screenshots/README.md`
