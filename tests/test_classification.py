@@ -98,3 +98,56 @@ def test_classifier_uses_sha_or_content_ioc_indicators_in_rationale():
     assert result.malware_type == "trojan"
     assert result.family_label == "STATIC_SIGNATURE_SAMPLE"
     assert any("abc123" in reason for reason in result.rationale)
+
+
+def test_classifier_uses_public_rule_metadata_without_profile_sample_id():
+    classifier = MalwareClassifier(
+        [
+            {
+                "name": "WannaCry Ransomware",
+                "classification": "ransomware",
+                "family_label": "WANNACRY",
+            }
+        ]
+    )
+
+    result = classifier.classify(
+        path="C:/evidence/wcry.bin",
+        yara_matches=[
+            {
+                "rule": "ZMFF_WANNACRY_PUBLIC_INDICATORS",
+                "meta": {
+                    "family": "WannaCry",
+                    "family_label": "WANNACRY",
+                    "malware_type": "ransomware",
+                },
+            }
+        ],
+    )
+
+    assert result.malware_type == "ransomware"
+    assert result.family_label == "WANNACRY"
+    assert result.confidence == "high"
+
+
+def test_classifier_uses_public_ioc_metadata_for_family_inference():
+    classifier = MalwareClassifier([])
+
+    result = classifier.classify(
+        path="C:/evidence/renamed.bin",
+        ioc_hits=[
+            {
+                "type": "file_ioc",
+                "match": {
+                    "family_label": "ASYNCRAT",
+                    "malware_type": "trojan",
+                    "sha256": "deadbeef",
+                    "type": "public_sample_hash",
+                },
+            }
+        ],
+    )
+
+    assert result.malware_type == "trojan"
+    assert result.family_label == "ASYNCRAT"
+    assert result.confidence == "medium"
