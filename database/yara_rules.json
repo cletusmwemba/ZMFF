@@ -1,34 +1,74 @@
 {
-    "rules":  [
-                  {
-                      "rule_id":  "YARA-PUBLIC-WANNACRY-001",
-                      "name":  "ZMFF_WANNACRY_PUBLIC_INDICATORS",
-                      "family_label":  "WANNACRY",
-                      "severity":  "high",
-                      "strict":  false,
-                      "source_name":  "Public reporting and YARA community references",
-                      "source_reference":  "https://github.com/Yara-Rules/rules",
-                      "yara_source":  "rule ZMFF_WANNACRY_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public WannaCry family indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"WannaCry\"\n    family_label = \"WANNACRY\"\n    reference = \"https://congkhainguyen.github.io/malware/triage/wannacry\"\n\n  strings:\n    $a = \"@WanaDecryptor@.exe\" ascii wide nocase\n    $b = \"@Please_Read_Me@.txt\" ascii wide nocase\n    $c = \"WanaCrypt0r\" ascii wide nocase\n    $d = \"mssecsvc.exe\" ascii wide nocase\n    $e = \"tasksche.exe\" ascii wide nocase\n    $f = \".wnry\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($a,$b,$c,$d,$e,$f)\n}"
-                  },
-                  {
-                      "rule_id":  "YARA-PUBLIC-LOCKBIT-001",
-                      "name":  "ZMFF_LOCKBIT_PUBLIC_INDICATORS",
-                      "family_label":  "LOCKBIT",
-                      "severity":  "high",
-                      "strict":  false,
-                      "source_name":  "Public reporting and defensive signatures",
-                      "source_reference":  "https://github.com/Neo23x0/signature-base",
-                      "yara_source":  "rule ZMFF_LOCKBIT_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public LockBit family indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"LockBit\"\n    family_label = \"LOCKBIT\"\n    reference = \"https://rhisac.org/threat-intelligence/lockbit-3-0-builder-code-leak-technical-analysis/\"\n\n  strings:\n    $a = \"Restore-My-Files.txt\" ascii wide nocase\n    $b = \"LockBit Black\" ascii wide nocase\n    $c = \"LockBit\" ascii wide nocase\n    $d = \".lockbit\" ascii wide nocase\n    $e = \"hltvwnet\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($a,$b,$c,$d,$e)\n}"
-                  },
-                  {
-                      "rule_id":  "YARA-PUBLIC-STEALER-001",
-                      "name":  "ZMFF_PUBLIC_STEALER_BEHAVIORAL_STRINGS",
-                      "family_label":  "GENERIC_STEALER",
-                      "severity":  "medium",
-                      "strict":  false,
-                      "source_name":  "Public stealer tradecraft references",
-                      "source_reference":  "https://github.com/Neo23x0/signature-base",
-                      "yara_source":  "rule ZMFF_PUBLIC_STEALER_BEHAVIORAL_STRINGS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public credential stealer tradecraft strings for triage\"\n    malware_type = \"spyware\"\n    family = \"Generic Stealer\"\n    family_label = \"GENERIC_STEALER\"\n\n  strings:\n    $a = \"Login Data\" ascii wide\n    $b = \"Local State\" ascii wide\n    $c = \"System.Net.Mail\" ascii wide\n    $d = \"Mozilla\\\\Firefox\\\\Profiles\" ascii wide\n    $e = \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Shell Folders\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
-                  }
-              ]
+  "rules": [
+    {
+      "rule_id": "YARA-PUBLIC-WANNACRY-001",
+      "name": "ZMFF_WANNACRY_PUBLIC_INDICATORS",
+      "family_label": "WANNACRY",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Public reporting and YARA community references",
+      "source_reference": "https://github.com/Yara-Rules/rules",
+      "yara_source": "rule ZMFF_WANNACRY_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public WannaCry family indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"WannaCry\"\n    family_label = \"WANNACRY\"\n    reference = \"https://congkhainguyen.github.io/malware/triage/wannacry\"\n\n  strings:\n    $a = \"@WanaDecryptor@.exe\" ascii wide nocase\n    $b = \"@Please_Read_Me@.txt\" ascii wide nocase\n    $c = \"WanaCrypt0r\" ascii wide nocase\n    $d = \"mssecsvc.exe\" ascii wide nocase\n    $e = \"tasksche.exe\" ascii wide nocase\n    $f = \".wnry\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($a,$b,$c,$d,$e,$f)\n}"
+    },
+    {
+      "rule_id": "YARA-PUBLIC-LOCKBIT-001",
+      "name": "ZMFF_LOCKBIT_PUBLIC_INDICATORS",
+      "family_label": "LOCKBIT",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Public reporting and defensive signatures",
+      "source_reference": "https://github.com/Neo23x0/signature-base",
+      "yara_source": "rule ZMFF_LOCKBIT_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public LockBit family indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"LockBit\"\n    family_label = \"LOCKBIT\"\n    reference = \"https://rhisac.org/threat-intelligence/lockbit-3-0-builder-code-leak-technical-analysis/\"\n\n  strings:\n    $a = \"Restore-My-Files.txt\" ascii wide nocase\n    $b = \"LockBit Black\" ascii wide nocase\n    $c = \"LockBit\" ascii wide nocase\n    $d = \".lockbit\" ascii wide nocase\n    $e = \"hltvwnet\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of ($a,$b,$c,$d,$e)\n}"
+    },
+    {
+      "rule_id": "YARA-PUBLIC-STEALER-001",
+      "name": "ZMFF_PUBLIC_STEALER_BEHAVIORAL_STRINGS",
+      "family_label": "GENERIC_STEALER",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Public stealer tradecraft references",
+      "source_reference": "https://github.com/Neo23x0/signature-base",
+      "yara_source": "rule ZMFF_PUBLIC_STEALER_BEHAVIORAL_STRINGS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public credential stealer tradecraft strings for triage\"\n    malware_type = \"spyware\"\n    family = \"Generic Stealer\"\n    family_label = \"GENERIC_STEALER\"\n\n  strings:\n    $a = \"Login Data\" ascii wide\n    $b = \"Local State\" ascii wide\n    $c = \"System.Net.Mail\" ascii wide\n    $d = \"Mozilla\\\\Firefox\\\\Profiles\" ascii wide\n    $e = \"SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Shell Folders\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-PUBLIC-CONFICKER-001",
+      "name": "ZMFF_CONFICKER_PUBLIC_INDICATORS",
+      "family_label": "CONFICKER",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Microsoft Security Intelligence",
+      "source_reference": "https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Worm%3AWin32%2FConficker.C",
+      "yara_source": "rule ZMFF_CONFICKER_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public Conficker worm indicators from Microsoft threat documentation\"\n    malware_type = \"worm\"\n    family = \"Conficker\"\n    family_label = \"CONFICKER\"\n    reference = \"https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Worm%3AWin32%2FConficker.C\"\n\n  strings:\n    $a = \"rundll32.exe\" ascii wide nocase\n    $b = \"netsvcs\" ascii wide nocase\n    $c = \"%ProgramFiles%\\\\Internet Explorer\" ascii wide nocase\n    $d = \"%ProgramFiles%\\\\Movie Maker\" ascii wide nocase\n    $e = \"\\\\\\\\.\\\\pipe\\\\System_\" ascii wide nocase\n    $f = \"RECYCLER\" ascii wide nocase\n    $g = \"netsh interface tcp set global autotuning=disabled\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-PUBLIC-SALITY-001",
+      "name": "ZMFF_SALITY_PUBLIC_INDICATORS",
+      "family_label": "SALITY",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Microsoft Security Intelligence",
+      "source_reference": "https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Virus%3AWin32%2FSality.R",
+      "yara_source": "rule ZMFF_SALITY_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public Sality virus indicators from Microsoft threat documentation\"\n    malware_type = \"virus\"\n    family = \"Sality\"\n    family_label = \"SALITY\"\n    reference = \"https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Virus%3AWin32%2FSality.R\"\n\n  strings:\n    $a = \"vcmgcd32.dll\" ascii wide nocase\n    $b = \"vcmgcd32.dl_\" ascii wide nocase\n    $c = \"_kuku_joker_v3.09_\" ascii wide nocase\n    $d = \"KUKU300a\" ascii wide nocase\n    $e = \"KUKU301a\" ascii wide nocase\n    $f = \"MCIDRV_VER\" ascii wide nocase\n    $g = \"DEVICE=48920sivux27761\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of them\n}"
+    },
+    {
+      "rule_id": "YARA-PUBLIC-NJRAT-001",
+      "name": "ZMFF_NJRAT_PUBLIC_INDICATORS",
+      "family_label": "NJRAT",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Malpedia and Microsoft Security Intelligence",
+      "source_reference": "https://malpedia.caad.fkie.fraunhofer.de/details/win.njrat",
+      "yara_source": "rule ZMFF_NJRAT_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public NjRAT indicators derived from public defensive signatures\"\n    malware_type = \"trojan\"\n    family = \"NjRAT\"\n    family_label = \"NJRAT\"\n    reference = \"https://malpedia.caad.fkie.fraunhofer.de/details/win.njrat\"\n\n  strings:\n    $a1 = \"netsh firewall add allowedprogram \" ascii wide\n    $a2 = \"SEE_MASK_NOZONECHECKS\" ascii wide\n    $b1 = \"[TAP]\" ascii wide\n    $b2 = \" & exit\" ascii wide\n    $c1 = \"md.exe /k ping 0 & del \" ascii wide\n    $c2 = \"cmd.exe /c ping 127.0.0.1 & del\" ascii wide\n    $c3 = \"cmd.exe /c ping\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 1 of ($a*) and 1 of ($b*) and 1 of ($c*)\n}"
+    },
+    {
+      "rule_id": "YARA-PUBLIC-REVIL-001",
+      "name": "ZMFF_REVIL_PUBLIC_INDICATORS",
+      "family_label": "REVIL",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Intel 471 and public malware analysis",
+      "source_reference": "https://www.intel471.com/blog/revil-ransomware-as-a-service-an-analysis-of-a-ransomware-affiliate-operation",
+      "yara_source": "rule ZMFF_REVIL_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public REvil or Sodinokibi ransomware indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"REvil\"\n    family_label = \"REVIL\"\n    reference = \"https://www.intel471.com/blog/revil-ransomware-as-a-service-an-analysis-of-a-ransomware-affiliate-operation\"\n\n  strings:\n    $a = \"ServicesActive\" ascii wide nocase\n    $b = \"expand 32-byte k\" ascii wide nocase\n    $c = \"expand 16-byte k\" ascii wide nocase\n    $d = \"ERR0R D0UBLE RUN!\" ascii wide nocase\n    $e = \"vmcompute.exe\" ascii wide nocase\n    $f = \"vmwp.exe\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
+    }
+  ]
 }
