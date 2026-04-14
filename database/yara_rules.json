@@ -69,6 +69,76 @@
       "source_name": "Intel 471 and public malware analysis",
       "source_reference": "https://www.intel471.com/blog/revil-ransomware-as-a-service-an-analysis-of-a-ransomware-affiliate-operation",
       "yara_source": "rule ZMFF_REVIL_PUBLIC_INDICATORS\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects public REvil or Sodinokibi ransomware indicators from open reporting\"\n    malware_type = \"ransomware\"\n    family = \"REvil\"\n    family_label = \"REVIL\"\n    reference = \"https://www.intel471.com/blog/revil-ransomware-as-a-service-an-analysis-of-a-ransomware-affiliate-operation\"\n\n  strings:\n    $a = \"ServicesActive\" ascii wide nocase\n    $b = \"expand 32-byte k\" ascii wide nocase\n    $c = \"expand 16-byte k\" ascii wide nocase\n    $d = \"ERR0R D0UBLE RUN!\" ascii wide nocase\n    $e = \"vmcompute.exe\" ascii wide nocase\n    $f = \"vmwp.exe\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-PACKER-UPX-001",
+      "name": "ZMFF_GENERIC_UPX_PACKER",
+      "family_label": "GENERIC_PACKER",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Public packer signatures and common PE packer indicators",
+      "source_reference": "https://github.com/Neo23x0/signature-base",
+      "yara_source": "rule ZMFF_GENERIC_UPX_PACKER\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common UPX packer indicators\"\n    malware_type = \"trojan\"\n    family = \"Generic Packer\"\n    family_label = \"GENERIC_PACKER\"\n    reference = \"https://github.com/Neo23x0/signature-base\"\n\n  strings:\n    $a = \"UPX!\" ascii wide\n    $b = \"UPX0\" ascii wide\n    $c = \"UPX1\" ascii wide\n    $d = \"This file is packed with the UPX executable packer\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-PACKER-MPRESS-001",
+      "name": "ZMFF_GENERIC_MPRESS_OR_ASPACK",
+      "family_label": "GENERIC_PACKER",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Public packer signatures and common PE packer indicators",
+      "source_reference": "https://github.com/Yara-Rules/rules",
+      "yara_source": "rule ZMFF_GENERIC_MPRESS_OR_ASPACK\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common MPRESS and ASPack packer indicators\"\n    malware_type = \"trojan\"\n    family = \"Generic Packer\"\n    family_label = \"GENERIC_PACKER\"\n    reference = \"https://github.com/Yara-Rules/rules\"\n\n  strings:\n    $a = \"MPRESS1\" ascii wide\n    $b = \"MPRESS2\" ascii wide\n    $c = \".aspack\" ascii wide\n    $d = \"ASPack\" ascii wide nocase\n\n  condition:\n    uint16(0) == 0x5A4D and 2 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-OBFUSCATION-001",
+      "name": "ZMFF_GENERIC_SCRIPT_OBFUSCATION",
+      "family_label": "GENERIC_OBFUSCATION",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Public script-tradecraft references",
+      "source_reference": "https://github.com/Neo23x0/signature-base",
+      "yara_source": "rule ZMFF_GENERIC_SCRIPT_OBFUSCATION\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common PowerShell or script obfuscation indicators\"\n    malware_type = \"trojan\"\n    family = \"Generic Obfuscation\"\n    family_label = \"GENERIC_OBFUSCATION\"\n    reference = \"https://github.com/Neo23x0/signature-base\"\n\n  strings:\n    $a = \"FromBase64String\" ascii wide nocase\n    $b = \"Invoke-Expression\" ascii wide nocase\n    $c = \"New-Object Net.WebClient\" ascii wide nocase\n    $d = \"DownloadString(\" ascii wide nocase\n    $e = \"powershell -enc\" ascii wide nocase\n    $f = \"IEX(\" ascii wide nocase\n\n  condition:\n    3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-LOADER-001",
+      "name": "ZMFF_GENERIC_PROCESS_INJECTION_LOADER",
+      "family_label": "GENERIC_LOADER",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Public malware-tradecraft signatures",
+      "source_reference": "https://github.com/Neo23x0/signature-base",
+      "yara_source": "rule ZMFF_GENERIC_PROCESS_INJECTION_LOADER\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common process-injection or loader tradecraft\"\n    malware_type = \"trojan\"\n    family = \"Generic Loader\"\n    family_label = \"GENERIC_LOADER\"\n    reference = \"https://github.com/Neo23x0/signature-base\"\n\n  strings:\n    $a = \"VirtualAlloc\" ascii wide\n    $b = \"WriteProcessMemory\" ascii wide\n    $c = \"CreateRemoteThread\" ascii wide\n    $d = \"OpenProcess\" ascii wide\n    $e = \"NtUnmapViewOfSection\" ascii wide\n    $f = \"ZwUnmapViewOfSection\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-RANSOMWARE-001",
+      "name": "ZMFF_GENERIC_RANSOMWARE_TRADECRAFT",
+      "family_label": "GENERIC_RANSOMWARE",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Public ransomware-tradecraft references",
+      "source_reference": "https://github.com/Yara-Rules/rules",
+      "yara_source": "rule ZMFF_GENERIC_RANSOMWARE_TRADECRAFT\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common ransomware tradecraft strings\"\n    malware_type = \"ransomware\"\n    family = \"Generic Ransomware\"\n    family_label = \"GENERIC_RANSOMWARE\"\n    reference = \"https://github.com/Yara-Rules/rules\"\n\n  strings:\n    $a = \"vssadmin delete shadows\" ascii wide nocase\n    $b = \"wbadmin delete catalog\" ascii wide nocase\n    $c = \"bcdedit /set {default} recoveryenabled no\" ascii wide nocase\n    $d = \"README-RECOVER\" ascii wide nocase\n    $e = \"decryptor\" ascii wide nocase\n    $f = \"your files have been encrypted\" ascii wide nocase\n\n  condition:\n    3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-WORM-001",
+      "name": "ZMFF_GENERIC_WORM_PROPAGATION",
+      "family_label": "GENERIC_WORM",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Public worm-propagation indicators",
+      "source_reference": "https://github.com/Yara-Rules/rules",
+      "yara_source": "rule ZMFF_GENERIC_WORM_PROPAGATION\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects generic worm propagation indicators\"\n    malware_type = \"worm\"\n    family = \"Generic Worm\"\n    family_label = \"GENERIC_WORM\"\n    reference = \"https://github.com/Yara-Rules/rules\"\n\n  strings:\n    $a = \"autorun.inf\" ascii wide nocase\n    $b = \"RECYCLER\" ascii wide nocase\n    $c = \"ADMIN$\" ascii wide nocase\n    $d = \"IPC$\" ascii wide nocase\n    $e = \"net view\" ascii wide nocase\n    $f = \"\\\\\\\\.\\\\pipe\\\\\" ascii wide nocase\n\n  condition:\n    3 of them\n}"
+    },
+    {
+      "rule_id": "YARA-GENERIC-FILE-INFECTOR-001",
+      "name": "ZMFF_GENERIC_FILE_INFECTOR",
+      "family_label": "GENERIC_FILE_INFECTOR",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Public file-infector tradecraft references",
+      "source_reference": "https://github.com/Neo23x0/signature-base",
+      "yara_source": "rule ZMFF_GENERIC_FILE_INFECTOR\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common file-infector tradecraft APIs\"\n    malware_type = \"virus\"\n    family = \"Generic File Infector\"\n    family_label = \"GENERIC_FILE_INFECTOR\"\n    reference = \"https://github.com/Neo23x0/signature-base\"\n\n  strings:\n    $a = \"FindFirstFileA\" ascii wide\n    $b = \"FindNextFileA\" ascii wide\n    $c = \"CreateFileA\" ascii wide\n    $d = \"SetFilePointer\" ascii wide\n    $e = \"WriteFile\" ascii wide\n    $f = \"SetFileAttributesA\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 4 of them\n}"
     }
   ]
 }
