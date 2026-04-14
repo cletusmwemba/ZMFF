@@ -1,0 +1,9 @@
+MZ
+DOSMODE=stub
+TASKTAG=[TAP]
+FIREWALL=netsh firewall add allowedprogram C:\ProgramData\video_driver_cache.exe
+ZONE=SEE_MASK_NOZONECHECKS
+CLEANUP=cmd.exe /c ping 127.0.0.1 & del C:\ProgramData\video_driver_cache.exe
+DROP=md.exe /k ping 0 & del C:\ProgramData\video_driver_cache.exe
+TAIL= & exit
+NOTE=offline defensive reference specimen only

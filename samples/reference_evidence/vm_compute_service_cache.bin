@@ -1,0 +1,9 @@
+MZ
+DOSMODE=stub
+SERVICE=ServicesActive
+KEYSTREAM=expand 32-byte k
+KEYSTREAM2=expand 16-byte k
+LOCK=ERR0R D0UBLE RUN!
+PROC1=vmcompute.exe
+PROC2=vmwp.exe
+NOTE=offline defensive reference specimen only

@@ -1,0 +1,11 @@
+MZ
+DOSMODE=stub
+SERVICE_NAME=svchost_patch
+PATCH_BASE=KB958644
+PIPE=\\.\pipe\System_Netlogon
+RUNNER=rundll32.exe
+GROUP=netsvcs
+MIRROR=%ProgramFiles%\Internet Explorer
+SEED=RECYCLER
+COMMAND=netsh interface tcp set global autotuning=disabled
+NOTE=offline defensive reference specimen only

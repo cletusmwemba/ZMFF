@@ -1,0 +1,10 @@
+MZ
+DOSMODE=stub
+MODULE=vcmgcd32.dll
+ARCHIVE=vcmgcd32.dl_
+MUTEX=_kuku_joker_v3.09_
+MARKER=KUKU300a
+MARKER2=KUKU301a
+VERSION=MCIDRV_VER
+DEVICE=48920sivux27761
+NOTE=offline defensive reference specimen only
