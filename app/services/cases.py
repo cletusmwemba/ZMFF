@@ -7,7 +7,6 @@ from typing import Any, Dict, List, Optional
 import csv
 import json
 import platform
-import shutil
 import socket
 
 from app.core.paths import RUNTIME_CASES_DIR, ensure_runtime_layout
@@ -30,14 +29,34 @@ class CaseInfo:
 class CaseService:
     def __init__(self, base_dir: Path = CASES_DIR):
         self.base_dir = base_dir
+        self.deleted_index_path = self.base_dir / ".deleted_cases.json"
         ensure_runtime_layout()
         self.base_dir.mkdir(parents=True, exist_ok=True)
 
+    def _next_case_id(self) -> str:
+        day_stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+        prefix = f"CASE-{day_stamp}-"
+        seq = 1
+        if self.base_dir.exists():
+            for item in self.base_dir.iterdir():
+                if not item.is_dir():
+                    continue
+                name = item.name
+                if not name.startswith(prefix):
+                    continue
+                suffix = name[len(prefix):]
+                seq_part = suffix.split("_", 1)[0]
+                try:
+                    seq = max(seq, int(seq_part) + 1)
+                except ValueError:
+                    continue
+        return f"{prefix}{seq:03d}"
+
     def _case_dir(self, case_name: str) -> Path:
-        # Case directories are timestamped so each run gets its own forensic bundle.
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        # Case directories use a visible sequence so operators can reference them easily.
+        case_id = self._next_case_id()
         safe_name = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in case_name).strip("_") or "case"
-        return self.base_dir / f"{safe_name}_{stamp}"
+        return self.base_dir / f"{case_id}_{safe_name}"
 
     def create_case(
         self,
@@ -106,13 +125,31 @@ class CaseService:
             "quarantined_count": len(quarantine_meta),
         }
 
+    def _deleted_case_ids(self) -> set[str]:
+        if not self.deleted_index_path.exists():
+            return set()
+        try:
+            payload = json.loads(self.deleted_index_path.read_text(encoding="utf-8"))
+        except Exception:
+            return set()
+        return set(str(item).strip() for item in payload.get("deleted_case_ids", []) if str(item).strip())
+
+    def _write_deleted_case_ids(self, case_ids: set[str]) -> None:
+        self.deleted_index_path.write_text(
+            json.dumps({"deleted_case_ids": sorted(case_ids)}, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
     def list_cases(self, limit: int = 100) -> List[Dict[str, Any]]:
         # The UI uses this to build the case list without reading every file in detail.
         items: List[Dict[str, Any]] = []
+        deleted_case_ids = self._deleted_case_ids()
         if not self.base_dir.exists():
             return []
         for d in sorted(self.base_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
             if not d.is_dir():
+                continue
+            if d.name in deleted_case_ids:
                 continue
             report = d / "report.json"
             if not report.exists():
@@ -139,6 +176,8 @@ class CaseService:
 
     def load_case_report(self, case_id: str) -> Optional[Dict[str, Any]]:
         # Load the full saved case bundle for the reports viewer.
+        if case_id in self._deleted_case_ids():
+            return None
         p = self.base_dir / case_id / "report.json"
         if not p.exists():
             return None
@@ -146,6 +185,17 @@ class CaseService:
             return json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             return None
+
+    def delete_case(self, case_id: str) -> bool:
+        case_dir = self.base_dir / case_id
+        if not case_dir.exists() or not case_dir.is_dir():
+            return False
+        deleted_case_ids = self._deleted_case_ids()
+        if case_id in deleted_case_ids:
+            return False
+        deleted_case_ids.add(case_id)
+        self._write_deleted_case_ids(deleted_case_ids)
+        return True
 
     @staticmethod
     def _write_hashes_csv(path: Path, findings: List[Dict[str, Any]]) -> None:

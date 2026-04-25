@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.core.util import sha256_file
 from app.services.db import JsonDB
-from app.services.scanner import StaticScanner
+from app.services.scanner import ScanCancelledError, StaticScanner
 
 
 def _workspace_tmp(name: str) -> Path:
@@ -95,3 +95,23 @@ def test_static_scanner_accepts_single_file_target_without_known_extension():
     classification = result["findings"][0]["evidence"]["classification"]
     assert classification["malware_type"] == "ransomware"
     assert classification["family_label"] == "WANNACRY"
+
+
+def test_static_scanner_supports_operator_cancellation():
+    root = _workspace_tmp("scanner_cancel")
+    db = JsonDB(root / "db")
+    db.ensure_initialized()
+
+    scan_dir = root / "incoming"
+    scan_dir.mkdir(parents=True, exist_ok=True)
+    sample = scan_dir / "candidate.bin"
+    sample.write_text("harmless content", encoding="utf-8")
+
+    scanner = StaticScanner(db)
+
+    try:
+        scanner.scan_with_progress(scan_dir, should_stop=lambda: True)
+    except ScanCancelledError as ex:
+        assert "canceled" in str(ex).lower()
+    else:
+        raise AssertionError("Expected scan cancellation to raise ScanCancelledError")

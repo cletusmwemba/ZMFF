@@ -49,8 +49,11 @@
     <div id="reportSummary" class="small report-summary">Open a case</div>
     <div class="action-row case-chip-row">
       {% for c in recent_cases[:8] %}
-      <button type="button" class="tag tag-button" onclick="openCaseReport('{{ c.case_id }}')">{{ c.name }}</button>
+      <button type="button" class="tag tag-button" data-case-id="{{ c.case_id }}" onclick="openCaseReport('{{ c.case_id }}')">{{ c.name }}</button>
       {% endfor %}
+    </div>
+    <div class="action-row" style="margin-top:12px;">
+      <button id="deleteCaseBtn" type="button" class="btn secondary" style="display:none;" onclick="deleteCurrentCase()">Delete Current Case</button>
     </div>
 
     <table class="table interactive-table" style="margin-top:16px;">

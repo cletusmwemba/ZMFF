@@ -20,6 +20,10 @@ class Finding:
     evidence: Dict[str, Any]
     recommendation: str
 
+
+class ScanCancelledError(RuntimeError):
+    pass
+
 def severity_score(sev: str) -> int:
     # A simple severity-to-score mapping used for the overall scan summary.
     return {"low": 20, "medium": 55, "high": 85}.get(sev, 10)
@@ -72,7 +76,7 @@ class StaticScanner:
                     files_to_scan.append(p)
         return files_to_scan
 
-    def scan_with_progress(self, target: Path, progress_cb=None) -> Dict[str, Any]:
+    def scan_with_progress(self, target: Path, progress_cb=None, should_stop=None) -> Dict[str, Any]:
         findings: List[Finding] = []
         scanned = 0
         yara_hits = 0
@@ -96,6 +100,8 @@ class StaticScanner:
         total = len(files_to_scan)
 
         for done, p in enumerate(files_to_scan, start=1):
+            if should_stop and should_stop():
+                raise ScanCancelledError("Scan canceled by operator.")
             # The optional callback lets the web UI show file-by-file progress.
             if progress_cb:
                 try:
@@ -107,8 +113,12 @@ class StaticScanner:
                 h = sha256_file(p)
             except Exception:
                 h = None
+            if should_stop and should_stop():
+                raise ScanCancelledError("Scan canceled by operator.")
 
             for hit in self.iocs.match_paths(p, sha256=h):
+                if should_stop and should_stop():
+                    raise ScanCancelledError("Scan canceled by operator.")
                 ioc_hits += 1
                 # IOC-only classification still helps the user understand what family
                 # the matched artifact is most likely related to.
@@ -121,6 +131,8 @@ class StaticScanner:
                 ))
 
             try:
+                if should_stop and should_stop():
+                    raise ScanCancelledError("Scan canceled by operator.")
                 matches = self.yara.scan_file(p)
             except Exception:
                 matches = []
@@ -142,8 +154,8 @@ class StaticScanner:
         risk = min(100, max([severity_score(f.severity) for f in findings] + [0]))
         return {"findings":[asdict(f) for f in findings], "stats":{"scanned_files":scanned,"yara_hits":yara_hits,"ioc_hits":ioc_hits}, "risk_score": risk}
 
-    def scan(self, target: Path) -> Dict[str, Any]:
-        return self.scan_with_progress(target, progress_cb=None)
+    def scan(self, target: Path, should_stop=None) -> Dict[str, Any]:
+        return self.scan_with_progress(target, progress_cb=None, should_stop=should_stop)
 
 class Scanner:
     def __init__(self, db: JsonDB):
@@ -167,9 +179,9 @@ class Scanner:
         self.db.append_scan(rec)
         return rec
 
-    def run_static_with_progress(self, target: Path, actor: str, progress_cb, scan_id: str) -> Dict[str, Any]:
+    def run_static_with_progress(self, target: Path, actor: str, progress_cb, scan_id: str, should_stop=None) -> Dict[str, Any]:
         # The web UI supplies the scan ID up front so it can poll status while work runs.
-        result = self.static.scan_with_progress(target, progress_cb=progress_cb)
+        result = self.static.scan_with_progress(target, progress_cb=progress_cb, should_stop=should_stop)
         rec = {
             "scan_id": scan_id,
             "time_utc": datetime.now(timezone.utc).isoformat(),

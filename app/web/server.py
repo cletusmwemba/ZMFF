@@ -25,9 +25,9 @@ from app.core.paths import (
 from app.services.db import JsonDB
 from app.services.auth import AuthService
 from app.services.logger import AuditLogger
-from app.services.scanner import Scanner
+from app.services.scanner import ScanCancelledError, Scanner
 from app.services.reporting import ReportService
-from app.services.triage import TriageService
+from app.services.triage import TriageCancelledError, TriageService
 from app.services.cases import CaseService
 
 ROOT = BUNDLED_ROOT
@@ -48,6 +48,18 @@ triage = TriageService(db)
 cases = CaseService()
 SCAN_PROGRESS: Dict[str, Dict[str, Any]] = {}
 TRIAGE_PROGRESS: Dict[str, Dict[str, Any]] = {}
+
+
+def _asset_version() -> str:
+    js_path = BUNDLED_STATIC_DIR / "js" / "app.js"
+    css_path = BUNDLED_STATIC_DIR / "css" / "style.css"
+    latest = 0.0
+    for path in (js_path, css_path):
+        try:
+            latest = max(latest, path.stat().st_mtime)
+        except OSError:
+            continue
+    return str(int(latest or datetime.now(timezone.utc).timestamp()))
 
 def _ensure_auth_config() -> Dict[str, Any]:
     # Persist auth defaults in config.json so sessions survive restarts consistently.
@@ -98,6 +110,7 @@ def _render_login(
             "user": None,
             "role": None,
             "runtime_home": str(RUNTIME_HOME),
+            "asset_version": _asset_version(),
             "active_nav": "login",
         },
     )
@@ -128,6 +141,7 @@ def _build_workspace_context(request: Request, user: Dict[str, Any], active_view
         "demo_reference_target": str(DEMO_REFERENCE_TARGET),
         "runtime_home": str(RUNTIME_HOME),
         "runtime_reports_dir": str(RUNTIME_REPORTS_DIR),
+        "asset_version": _asset_version(),
         "active_view": active_view,
         "active_nav": "rules" if active_view == "rules" else active_view,
         "summary_metrics": {
@@ -151,6 +165,7 @@ def _render_workspace(request: Request, active_view: str = "dashboard") -> HTMLR
         "scan": "scan_view.html",
         "cases": "cases_view.html",
         "reports": "reports_view.html",
+        "iocs": "iocs_view.html",
         "settings": "settings_view.html",
     }
     template_name = template_map.get(active_view, "dashboard_view.html")
@@ -229,6 +244,12 @@ def _delete_report_files(scan_id: str) -> None:
             html_path.unlink()
     except Exception:
         pass
+
+
+def _report_files_exist(scan_id: str) -> bool:
+    html_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.html"
+    xlsx_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
+    return html_path.exists() or xlsx_path.exists()
     try:
         if xlsx_path.exists():
             xlsx_path.unlink()
@@ -258,6 +279,28 @@ def cases_view(request: Request):
 @app.get("/reports", response_class=HTMLResponse)
 def reports_view(request: Request):
     return _render_workspace(request, "reports")
+
+
+@app.get("/iocs", response_class=HTMLResponse)
+def iocs_view(request: Request):
+    user = get_user(request)
+    if not user:
+        return _render_login(request)
+    ioc_data = db.read("iocs.json")
+    sections = [
+        ("File IOCs", ioc_data.get("file_iocs", [])),
+        ("Registry IOCs", ioc_data.get("registry_iocs", [])),
+        ("Network IOCs", ioc_data.get("network_iocs", [])),
+        ("Process IOCs", ioc_data.get("process_iocs", [])),
+    ]
+    return templates.TemplateResponse(
+        "iocs_view.html",
+        {
+            **_build_workspace_context(request, user, "iocs"),
+            "ioc_sections": sections,
+            "active_nav": "iocs",
+        },
+    )
 
 
 @app.get("/settings", response_class=HTMLResponse)
@@ -435,6 +478,7 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
         "progress": 0.0,
         "current_file": "",
         "done": False,
+        "cancel_requested": False,
         "findings_count": 0,
         "report_html": None,
         "report_xlsx": None,
@@ -450,7 +494,13 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
                     "current_file": current_file,
                 })
 
-            rec = scanner.run_static_with_progress(p, actor=actor, progress_cb=progress_cb, scan_id=scan_id)
+            rec = scanner.run_static_with_progress(
+                p,
+                actor=actor,
+                progress_cb=progress_cb,
+                scan_id=scan_id,
+                should_stop=lambda: bool(SCAN_PROGRESS.get(scan_id, {}).get("cancel_requested")),
+            )
             reporter.export_scan(scan_id)
             logger.log_event(actor=actor, action="scan_static_web", details={"scan_id": scan_id, "target": target})
             SCAN_PROGRESS[scan_id].update({
@@ -462,6 +512,15 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
                 "report_html": f"/report/html/{scan_id}",
                 "report_xlsx": f"/report/xlsx/{scan_id}",
             })
+            return
+        except ScanCancelledError as ex:
+            SCAN_PROGRESS[scan_id].update({
+                "status": str(ex),
+                "progress": 1.0,
+                "current_file": "",
+                "done": True,
+            })
+            logger.log_event(actor=actor, action="scan_static_canceled_web", details={"scan_id": scan_id, "target": target})
             return
         except Exception as ex:
             SCAN_PROGRESS[scan_id].update({
@@ -479,6 +538,21 @@ def scan_progress(scan_id: str):
     if not state:
         return JSONResponse({"ok": False, "message": "Scan not found"}, status_code=404)
     return state
+
+
+@app.post("/scan/stop/{scan_id}")
+def scan_stop(request: Request, scan_id: str):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
+    state = SCAN_PROGRESS.get(scan_id)
+    if not state:
+        return JSONResponse({"ok": False, "message": "Scan not found"}, status_code=404)
+    if state.get("done"):
+        return {"ok": False, "message": "Scan already finished", "scan_id": scan_id}
+    state["cancel_requested"] = True
+    state["status"] = "Cancel requested..."
+    return {"ok": True, "scan_id": scan_id}
 
 
 @app.post("/triage/start")
@@ -505,6 +579,7 @@ def triage_start(
         "status": "queued",
         "progress": 0.0,
         "done": False,
+        "cancel_requested": False,
         "case_id": None,
         "summary": {},
         "report_json": None,
@@ -530,9 +605,17 @@ def triage_start(
 
             TRIAGE_PROGRESS[triage_id].update({"status": "running", "progress": 0.01})
             if mode == "full":
-                report = triage.run_full_scan(config=triage_config, progress_cb=progress_cb).to_dict()
+                report = triage.run_full_scan(
+                    config=triage_config,
+                    progress_cb=progress_cb,
+                    should_stop=lambda: bool(TRIAGE_PROGRESS.get(triage_id, {}).get("cancel_requested")),
+                ).to_dict()
             else:
-                report = triage.run_quick_triage(config=triage_config, progress_cb=progress_cb).to_dict()
+                report = triage.run_quick_triage(
+                    config=triage_config,
+                    progress_cb=progress_cb,
+                    should_stop=lambda: bool(TRIAGE_PROGRESS.get(triage_id, {}).get("cancel_requested")),
+                ).to_dict()
 
             case_out = cases.create_case(
                 case_name=case_name or "triage_case",
@@ -558,6 +641,9 @@ def triage_start(
                     "persistence_json": f"/cases/{case_out['case_id']}/file/persistence.json",
                 }
             )
+        except TriageCancelledError as ex:
+            TRIAGE_PROGRESS[triage_id].update({"status": str(ex), "progress": 1.0, "done": True})
+            logger.log_event(actor=actor, action="triage_canceled_web", details={"triage_id": triage_id, "mode": mode})
         except Exception as ex:
             TRIAGE_PROGRESS[triage_id].update({"status": f"error: {ex}", "progress": 1.0, "done": True})
 
@@ -571,6 +657,21 @@ def triage_progress(triage_id: str):
     if not state:
         return JSONResponse({"ok": False, "message": "Triage not found"}, status_code=404)
     return state
+
+
+@app.post("/triage/stop/{triage_id}")
+def stop_triage(request: Request, triage_id: str):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
+    state = TRIAGE_PROGRESS.get(triage_id)
+    if not state:
+        return JSONResponse({"ok": False, "message": "Triage not found"}, status_code=404)
+    if state.get("done"):
+        return {"ok": False, "message": "Triage already finished", "triage_id": triage_id}
+    state["cancel_requested"] = True
+    state["status"] = "Cancel requested..."
+    return {"ok": True, "triage_id": triage_id}
 
 
 @app.get("/cases")
@@ -590,6 +691,26 @@ def case_report(request: Request, case_id: str):
     if not payload:
         return JSONResponse({"ok": False, "message": "Case not found"}, status_code=404)
     return {"ok": True, "report": payload}
+
+
+@app.post("/cases/delete/{case_id}")
+def delete_case(request: Request, case_id: str):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    try:
+        deleted = cases.delete_case(case_id)
+    except Exception as ex:
+        return JSONResponse({"ok": False, "message": f"Could not delete case: {ex}"}, status_code=500)
+
+    if not deleted:
+        return JSONResponse({"ok": False, "message": "Case not found"}, status_code=404)
+
+    logger.log_event(actor=user["username"], action="case_delete_web", details={"case_id": case_id})
+    return {"ok": True, "case_id": case_id}
 
 
 @app.get("/cases/{case_id}/file/{name}")
@@ -621,6 +742,21 @@ def delete_scan(request: Request, scan_id: str):
     _delete_report_files(scan_id)
     SCAN_PROGRESS.pop(scan_id, None)
     logger.log_event(actor=user["username"], action="scan_delete_web", details={"scan_id": scan_id})
+    return {"ok": True, "scan_id": scan_id}
+
+
+@app.post("/reports/delete/{scan_id}")
+def delete_report_files(request: Request, scan_id: str):
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    if not _report_files_exist(scan_id):
+        return JSONResponse({"ok": False, "message": "Report files not found"}, status_code=404)
+    _delete_report_files(scan_id)
+    logger.log_event(actor=user["username"], action="report_delete_web", details={"scan_id": scan_id})
     return {"ok": True, "scan_id": scan_id}
 
 @app.post("/scans/clear")
@@ -678,6 +814,7 @@ def samples(request: Request):
             "role": user["role"],
             "samples": display,
             "runtime_home": str(RUNTIME_HOME),
+            "asset_version": _asset_version(),
             "active_nav": "samples",
         },
     )
@@ -696,6 +833,7 @@ def rules(request: Request):
             "role": user["role"],
             "rules": rules,
             "runtime_home": str(RUNTIME_HOME),
+            "asset_version": _asset_version(),
             "active_nav": "rules",
         },
     )

@@ -1,0 +1,50 @@
+{% extends "shell.html" %}
+{% block page_title %}IOCs{% endblock %}
+{% block page_intro %}Indicator workspace{% endblock %}
+{% block content %}
+<section class="split-workspace">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Indicators</div>
+        <h3 class="panel-title">IOC library</h3>
+      </div>
+      <div class="toolbar-row">
+        <input id="iocSearch" class="search-input" placeholder="Search indicators" oninput="filterIocList()"/>
+      </div>
+    </div>
+
+    <div id="iocList" class="rule-list">
+      {% for section_name, items in ioc_sections %}
+        {% for item in items %}
+        <button
+          type="button"
+          class="rule-item ioc-item"
+          data-ioc-section="{{ section_name }}"
+          data-ioc-search="{{ (item.indicator or item.sha256 or item.path_contains or item.content_contains or item.type or '')|lower }}"
+          data-ioc-title="{{ item.indicator or item.sha256 or item.path_contains or item.content_contains or item.type or 'Indicator' }}"
+          data-ioc-family="{{ item.family_label or item.sample_id or '' }}"
+          data-ioc-type="{{ item.malware_type or item.type or '' }}"
+          data-ioc-reference="{{ item.source_reference or '' }}"
+          data-ioc-value="{{ item.indicator or item.sha256 or item.path_contains or item.content_contains or '' }}"
+          onclick="selectIoc(this)"
+        >
+          <span class="rule-item-title">{{ item.indicator or item.sha256 or item.path_contains or item.content_contains or item.type or 'Indicator' }}</span>
+          <span class="rule-item-meta">{{ section_name }}{% if item.family_label %} | {{ item.family_label }}{% endif %}</span>
+        </button>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside class="panel inspector-panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Selected IOC</div>
+        <h3 class="panel-title">Inspector</h3>
+      </div>
+    </div>
+    <div id="iocInspector" class="inspector-empty">Select an IOC</div>
+  </aside>
+</section>
+{% endblock %}

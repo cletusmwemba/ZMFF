@@ -14,6 +14,7 @@
         <div id="scanToolsMenu" class="dropdown-menu">
           <a href="/samples">View Samples</a>
           <a href="/rules">View YARA Rules</a>
+          <a href="/iocs">View IOCs</a>
         </div>
       </div>
     </div>
@@ -102,6 +103,7 @@
       <div class="action-row">
         <button type="button" class="btn secondary" onclick="useDemoReferenceSet('{{ demo_reference_target }}')">Use Demo Reference Set</button>
         <button id="scanBtn" class="btn" onclick="runScan()">Scan Target</button>
+        <button id="stopScanBtn" type="button" class="btn secondary" onclick="stopCurrentJob()" disabled>Stop Current Scan</button>
       </div>
     </div>
 
@@ -114,6 +116,9 @@
         <div id="progressBar" class="progress-bar"></div>
       </div>
       <div id="progressText" class="small" style="margin-top:8px;">Idle.</div>
+      <div class="action-row" style="margin-top:10px;">
+        <button id="progressStopBtn" type="button" class="btn secondary" onclick="stopCurrentJob()" disabled>Cancel Running Job</button>
+      </div>
     </div>
 
     <div id="resultBox"></div>

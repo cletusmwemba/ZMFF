@@ -2,6 +2,7 @@ import shutil
 import uuid
 from pathlib import Path
 
+from app.core.paths import RUNTIME_HOME
 from app.services.cases import CaseService
 
 
@@ -44,6 +45,7 @@ def test_create_case_writes_expected_bundle_files():
     assert (case_dir / "report.json").exists()
     assert (case_dir / "hashes.csv").exists()
     assert (case_dir / "persistence.json").exists()
+    assert out["case_id"].startswith("CASE-")
 
 
 def test_create_case_hashes_csv_contains_path_hash_and_score():
@@ -98,3 +100,56 @@ def test_list_cases_returns_summary_from_saved_report():
     assert listed[0]["case_id"] == out["case_id"]
     assert listed[0]["summary"]["high_risk"] == 2
     assert listed[0]["summary"]["scored_findings"] == 3
+
+
+def test_create_case_assigns_distinctive_incrementing_case_ids():
+    root = _workspace_tmp("cases_sequence")
+    service = CaseService(root / "cases")
+
+    common_report = {
+        "summary": {"high_risk": 0, "scored_findings": 0},
+        "persistence": {},
+        "findings": [],
+    }
+
+    first = service.create_case(
+        case_name="alpha",
+        examiner="examiner",
+        scan_config={"mode": "quick"},
+        triage_report=common_report,
+    )
+    second = service.create_case(
+        case_name="beta",
+        examiner="examiner",
+        scan_config={"mode": "quick"},
+        triage_report=common_report,
+    )
+
+    assert first["case_id"].startswith("CASE-")
+    assert second["case_id"].startswith("CASE-")
+    assert first["case_id"] != second["case_id"]
+    assert first["case_id"].split("_", 1)[0].endswith("-001")
+    assert second["case_id"].split("_", 1)[0].endswith("-002")
+
+
+def test_delete_case_removes_case_directory():
+    root = RUNTIME_HOME / "test_cases_delete" / uuid.uuid4().hex
+    service = CaseService(root / "cases")
+
+    try:
+        created = service.create_case(
+            case_name="to_delete",
+            examiner="examiner",
+            scan_config={"mode": "quick"},
+            triage_report={"summary": {}, "persistence": {}, "findings": []},
+        )
+
+        case_dir = Path(created["case_path"])
+        assert case_dir.exists()
+        assert service.delete_case(created["case_id"]) is True
+        assert case_dir.exists()
+        assert service.load_case_report(created["case_id"]) is None
+        assert all(item["case_id"] != created["case_id"] for item in service.list_cases(limit=10))
+        assert service.delete_case(created["case_id"]) is False
+    finally:
+        shutil.rmtree(root, ignore_errors=True)

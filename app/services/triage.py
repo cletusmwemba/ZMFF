@@ -113,6 +113,10 @@ class TriageResult:
         return asdict(self)
 
 
+class TriageCancelledError(RuntimeError):
+    pass
+
+
 def _load_yara_sources(db: JsonDB) -> List[str]:
     rules = db.read("yara_rules.json").get("rules", [])
     return [r.get("yara_source", "") for r in rules if r.get("yara_source")]
@@ -301,6 +305,7 @@ class TriageService:
         self,
         config: Optional[Dict[str, Any]] = None,
         progress_cb: Optional[Callable[[float, str], None]] = None,
+        should_stop: Optional[Callable[[], bool]] = None,
     ) -> TriageResult:
         cfg = {
             "mode": "quick",
@@ -315,12 +320,13 @@ class TriageService:
         }
         if config:
             cfg.update(config)
-        return self._run(mode="quick", config=cfg, progress_cb=progress_cb)
+        return self._run(mode="quick", config=cfg, progress_cb=progress_cb, should_stop=should_stop)
 
     def run_full_scan(
         self,
         config: Optional[Dict[str, Any]] = None,
         progress_cb: Optional[Callable[[float, str], None]] = None,
+        should_stop: Optional[Callable[[], bool]] = None,
     ) -> TriageResult:
         cfg = {
             "mode": "full",
@@ -335,7 +341,7 @@ class TriageService:
         }
         if config:
             cfg.update(config)
-        return self._run(mode="full", config=cfg, progress_cb=progress_cb)
+        return self._run(mode="full", config=cfg, progress_cb=progress_cb, should_stop=should_stop)
 
     def _run(
         self,
@@ -343,10 +349,17 @@ class TriageService:
         mode: str,
         config: Dict[str, Any],
         progress_cb: Optional[Callable[[float, str], None]],
+        should_stop: Optional[Callable[[], bool]],
     ) -> TriageResult:
         started = datetime.now(timezone.utc).isoformat()
         errors: List[Dict[str, Any]] = []
+
+        def check_cancel() -> None:
+            if should_stop and should_stop():
+                raise TriageCancelledError("Triage canceled by operator.")
+
         # Phase 1: collect candidates from the live system and persistence locations.
+        check_cancel()
         if progress_cb:
             progress_cb(0.02, "Discovering running processes")
         try:
@@ -357,6 +370,7 @@ class TriageService:
             process_candidates = []
             errors.append({"item": "discover_running_process_binaries", "error": str(ex)})
 
+        check_cancel()
         if progress_cb:
             progress_cb(0.15, "Discovering persistence artifacts")
         try:
@@ -419,6 +433,7 @@ class TriageService:
         drop_candidates: List[Candidate] = []
         if config.get("include_drop_locations", True):
             # Phase 2: add recently created/modified files from common suspicious locations.
+            check_cancel()
             if progress_cb:
                 progress_cb(0.28, "Scanning common drop locations")
             try:
@@ -432,6 +447,7 @@ class TriageService:
 
         custom_candidates: List[Candidate] = []
         for d in config.get("directories", []) or []:
+            check_cancel()
             p = Path(d)
             if not p.exists():
                 continue
@@ -458,6 +474,7 @@ class TriageService:
 
         def analyze_candidate(candidate: Candidate) -> TriageFinding:
             # Phase 3: inspect one candidate and turn all evidence into a scored finding.
+            check_cancel()
             analysis = AnalysisResult(candidate_id=candidate.id or "")
             analysis.path_user_writable = is_user_writable_location(candidate.path)
             analysis.is_running_process = "process" in candidate.source
@@ -511,16 +528,19 @@ class TriageService:
                 analysis.to_dict(),
                 time_range_days=int(config.get("time_range_days", 7)),
             )
+            check_cancel()
             return TriageFinding(candidate=candidate.to_dict(), analysis=analysis.to_dict(), score=score.to_dict())
 
         if progress_cb:
             progress_cb(0.35, f"Analyzing {total} candidate(s)")
         if total:
             # Candidate analysis is parallelized because files can be inspected independently.
-            with ThreadPoolExecutor(max_workers=workers) as pool:
+            pool = ThreadPoolExecutor(max_workers=workers)
+            try:
                 futures = [pool.submit(analyze_candidate, c) for c in all_candidates]
                 done = 0
                 for fut in as_completed(futures):
+                    check_cancel()
                     done += 1
                     try:
                         findings.append(fut.result())
@@ -529,6 +549,8 @@ class TriageService:
                     if progress_cb:
                         progress = 0.35 + (0.6 * (done / total))
                         progress_cb(progress, f"Analyzed {done}/{total}")
+            finally:
+                pool.shutdown(wait=False, cancel_futures=True)
 
         findings.sort(key=lambda x: (x.score.get("score", 0), x.candidate.get("path", "")), reverse=True)
         finished = datetime.now(timezone.utc).isoformat()

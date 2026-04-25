@@ -1,5 +1,6 @@
 let currentCaseReport = null;
 let currentCasePreviewId = null;
+let currentJob = null;
 
 function setScanTab(tabName) {
   const buttons = document.querySelectorAll('[data-scan-tab]');
@@ -47,6 +48,8 @@ async function runScan() {
   box.innerHTML = '';
   btn.disabled = true;
   btn.textContent = 'Scanning...';
+  currentJob = { type: 'scan', id: null, pending: true };
+  setJobControls(false, 'scan');
 
   try {
     const r = await csrfFetch('/scan/start', { method: 'POST', body });
@@ -54,6 +57,8 @@ async function runScan() {
     if (!r.ok || !start.ok || !start.scan_id) {
       throw new Error((start && start.message) || 'Could not start scan.');
     }
+    currentJob = { type: 'scan', id: start.scan_id, pending: false };
+    setJobControls(true, 'scan');
 
     const finalState = await pollProgress(start.scan_id);
     const findings = Number(finalState.findings_count || 0);
@@ -61,13 +66,17 @@ async function runScan() {
       '<br><span class="small">Findings: ' + findings + '</span></div>';
     if (finalState.report_html) {
       box.innerHTML += '<div class="flash"><a class="btn" href="' + finalState.report_html + '">Open HTML report</a> ' +
-        '<a class="btn secondary" href="' + finalState.report_xlsx + '">Download Excel</a></div>';
+        '<a class="btn secondary" href="' + finalState.report_xlsx + '">Download Excel</a> ' +
+        '<button type="button" class="btn secondary" onclick="deleteReport(\'' + escapeJs(start.scan_id) + '\')">Delete Report</button> ' +
+        '<button type="button" class="btn secondary" onclick="deleteScan(\'' + escapeJs(start.scan_id) + '\')">Delete Scan</button></div>';
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Scan failed.';
     updateProgressUI(1, 'Scan failed.', msg);
     box.innerHTML = '<div class="flash"><b>Scan error:</b> ' + msg + '</div>';
   } finally {
+    currentJob = null;
+    setJobControls(false, '');
     btn.disabled = false;
     btn.textContent = 'Scan Target';
   }
@@ -107,6 +116,8 @@ async function runTriage(mode) {
   quickBtn.disabled = true;
   fullBtn.disabled = true;
   box.innerHTML = '';
+  currentJob = { type: 'triage', id: null, pending: true };
+  setJobControls(false, 'triage');
 
   try {
     const r = await csrfFetch('/triage/start', { method: 'POST', body });
@@ -114,6 +125,8 @@ async function runTriage(mode) {
     if (!r.ok || !start.ok || !start.triage_id) {
       throw new Error((start && start.message) || 'Could not start triage.');
     }
+    currentJob = { type: 'triage', id: start.triage_id, pending: false };
+    setJobControls(true, 'triage');
 
     const finalState = await pollTriageProgress(start.triage_id);
     const summary = finalState.summary || {};
@@ -135,6 +148,8 @@ async function runTriage(mode) {
     updateProgressUI(1, 'Triage failed.', msg);
     box.innerHTML = '<div class="flash"><b>Triage error:</b> ' + msg + '</div>';
   } finally {
+    currentJob = null;
+    setJobControls(false, '');
     quickBtn.disabled = false;
     fullBtn.disabled = false;
   }
@@ -158,6 +173,10 @@ async function pollProgress(scanId) {
         if (state.done) {
           clearInterval(timer);
           if ((state.status || '').toLowerCase().startsWith('error:')) {
+            reject(new Error(state.status));
+            return;
+          }
+          if ((state.status || '').toLowerCase().indexOf('canceled') !== -1) {
             reject(new Error(state.status));
             return;
           }
@@ -190,6 +209,10 @@ async function pollTriageProgress(triageId) {
         if (state.done) {
           clearInterval(timer);
           if ((state.status || '').toLowerCase().startsWith('error:')) {
+            reject(new Error(state.status));
+            return;
+          }
+          if ((state.status || '').toLowerCase().indexOf('canceled') !== -1) {
             reject(new Error(state.status));
             return;
           }
@@ -227,6 +250,59 @@ function updateProgressUI(progress, status, currentFile) {
   }
 }
 
+function currentCaseId() {
+  const caseInfo = ((currentCaseReport || {}).case) || {};
+  return String(caseInfo.id || '').trim();
+}
+
+function setJobControls(active, kind) {
+  const stopBtn = document.getElementById('stopScanBtn');
+  const progressStopBtn = document.getElementById('progressStopBtn');
+  const label = kind === 'triage' ? 'Stop Current Triage' : 'Stop Current Scan';
+  if (stopBtn) {
+    stopBtn.disabled = !active;
+    stopBtn.textContent = active ? label : 'Stop Current Scan';
+  }
+  if (progressStopBtn) {
+    progressStopBtn.disabled = !active;
+  }
+}
+
+async function stopCurrentJob() {
+  const box = document.getElementById('resultBox');
+  if (!currentJob) {
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Cancel:</b> There is no active job to stop.</div>';
+    }
+    return;
+  }
+  if (!currentJob.id) {
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Cancel:</b> Job is still starting. Try again in a moment.</div>';
+    }
+    return;
+  }
+  const route = currentJob.type === 'triage' ? '/triage/stop/' : '/scan/stop/';
+  try {
+    setJobControls(false, currentJob.type);
+    const r = await csrfFetch(route + encodeURIComponent(currentJob.id), { method: 'POST' });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Cancel failed.');
+    }
+    updateProgressUI(0, 'Cancel requested...', '');
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Cancel requested:</b> ' + escapeHtml(currentJob.id) + '</div>';
+    }
+  } catch (err) {
+    setJobControls(true, currentJob.type);
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Cancel error:</b> ' +
+        escapeHtml(err instanceof Error ? err.message : 'Cancel failed.') + '</div>';
+    }
+  }
+}
+
 async function refreshCases() {
   const table = document.getElementById('casesTable');
   if (!table) return;
@@ -252,7 +328,10 @@ async function refreshCases() {
         '<td class="small">' + escapeHtml(c.examiner || '') + '</td>' +
         '<td>' + Number(summary.high_risk || 0) + '</td>' +
         '<td>' + Number(summary.scored_findings || 0) + '</td>' +
-        '<td><button class="btn secondary" type="button" onclick="openCaseFromWorkspace(\'' + escapeJs(c.case_id || '') + '\')">Open</button></td>' +
+        '<td><div class="action-row">' +
+        '<button class="btn secondary" type="button" onclick="openCaseFromWorkspace(\'' + escapeJs(c.case_id || '') + '\')">Open</button>' +
+        '<button class="btn secondary" type="button" onclick="deleteCase(\'' + escapeJs(c.case_id || '') + '\')">Delete</button>' +
+        '</div></td>' +
         '</tr>';
     }).join('');
     filterCasesTable();
@@ -336,6 +415,7 @@ async function previewCase(caseId) {
       '</div>' +
       '<div class="action-row">' +
       '<button type="button" class="btn" onclick="openCaseFromWorkspace(\'' + escapeJs(caseId) + '\')">Open Report</button>' +
+      '<button type="button" class="btn secondary" onclick="deleteCase(\'' + escapeJs(caseId) + '\')">Delete Case</button>' +
       '<a class="btn secondary" href="/cases/' + encodeURIComponent(caseId) + '/file/report.json">report.json</a>' +
       '</div>';
   } catch (err) {
@@ -383,6 +463,7 @@ async function openCaseReport(caseId) {
     const reportBtn = document.getElementById('exportReportJson');
     const hashesBtn = document.getElementById('exportHashesCsv');
     const persBtn = document.getElementById('exportPersistenceJson');
+    const deleteBtn = document.getElementById('deleteCaseBtn');
     if (reportBtn) {
       reportBtn.style.display = 'inline-flex';
       reportBtn.href = '/cases/' + encodeURIComponent(caseId) + '/file/report.json';
@@ -395,6 +476,10 @@ async function openCaseReport(caseId) {
       persBtn.style.display = 'inline-flex';
       persBtn.href = '/cases/' + encodeURIComponent(caseId) + '/file/persistence.json';
     }
+    if (deleteBtn) {
+      deleteBtn.style.display = 'inline-flex';
+      deleteBtn.setAttribute('data-case-id', caseId);
+    }
     renderCaseFindings();
   } catch (err) {
     if (summary) {
@@ -402,6 +487,11 @@ async function openCaseReport(caseId) {
     }
     if (details) {
       details.innerHTML = 'No finding details available.';
+    }
+    const deleteBtn = document.getElementById('deleteCaseBtn');
+    if (deleteBtn) {
+      deleteBtn.style.display = 'none';
+      deleteBtn.removeAttribute('data-case-id');
     }
   }
 }
@@ -559,6 +649,7 @@ function initializeWorkspace() {
 
   filterCasesTable();
   filterRuleList();
+  filterIocList();
 
   try {
     const pendingCase = sessionStorage.getItem('zmffOpenCase');
@@ -572,7 +663,11 @@ function initializeWorkspace() {
 
   const firstRule = document.querySelector('.rule-item');
   if (firstRule) {
-    selectRule(firstRule);
+    if (firstRule.classList.contains('ioc-item')) {
+      selectIoc(firstRule);
+    } else {
+      selectRule(firstRule);
+    }
   }
 
   const firstCase = document.querySelector('.case-row');
@@ -638,6 +733,91 @@ async function deleteScan(scanId) {
   }
 }
 
+async function deleteReport(scanId) {
+  const box = document.getElementById('resultBox');
+  if (!confirm('Delete report files for ' + scanId + '?')) {
+    return;
+  }
+
+  try {
+    const r = await csrfFetch('/reports/delete/' + encodeURIComponent(scanId), { method: 'POST' });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Delete report failed.');
+    }
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Report deleted:</b> ' + escapeHtml(scanId) + '</div>';
+      return;
+    }
+    location.reload();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Delete report failed.';
+    if (box) {
+      box.innerHTML = '<div class="flash"><b>Delete report error:</b> ' + msg + '</div>';
+    }
+  }
+}
+
+async function deleteCase(caseId) {
+  const summary = document.getElementById('reportSummary');
+  const inspector = document.getElementById('caseInspector');
+  if (!confirm('Delete case ' + caseId + ' and all files inside it?')) {
+    return;
+  }
+
+  try {
+    const r = await csrfFetch('/cases/delete/' + encodeURIComponent(caseId), { method: 'POST' });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Delete case failed.');
+    }
+
+    if (currentCaseId() === caseId) {
+      currentCaseReport = null;
+      const rowsEl = document.getElementById('reportRows');
+      const details = document.getElementById('findingDetails');
+      const deleteBtn = document.getElementById('deleteCaseBtn');
+      if (summary) summary.textContent = 'Case deleted.';
+      if (rowsEl) rowsEl.innerHTML = '<tr><td colspan="6" class="small">No report loaded.</td></tr>';
+      if (details) details.innerHTML = 'Select a finding';
+      if (deleteBtn) {
+        deleteBtn.style.display = 'none';
+        deleteBtn.removeAttribute('data-case-id');
+      }
+    }
+
+    if (inspector && currentCasePreviewId === caseId) {
+      inspector.innerHTML = '<div class="small">Case deleted.</div>';
+      currentCasePreviewId = null;
+    }
+
+    await refreshCases();
+    document.querySelectorAll('.case-chip-row .tag-button').forEach((button) => {
+      if ((button.getAttribute('data-case-id') || '').trim() === (caseId || '').trim()) {
+        button.remove();
+      }
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Delete case failed.';
+    if (summary) {
+      summary.textContent = msg;
+    } else if (inspector) {
+      inspector.innerHTML = '<div class="small">' + escapeHtml(msg) + '</div>';
+    }
+  }
+}
+
+function deleteCurrentCase() {
+  const deleteBtn = document.getElementById('deleteCaseBtn');
+  const caseId = deleteBtn ? deleteBtn.getAttribute('data-case-id') || currentCaseId() : currentCaseId();
+  if (!caseId) {
+    const summary = document.getElementById('reportSummary');
+    if (summary) summary.textContent = 'No case selected.';
+    return;
+  }
+  deleteCase(caseId);
+}
+
 async function clearScans() {
   const box = document.getElementById('resultBox');
   if (!confirm('Clear all scan history and related reports?')) {
@@ -678,6 +858,67 @@ function escapeHtml(input) {
 
 function escapeJs(input) {
   return String(input).replaceAll('\\', '\\\\').replaceAll("'", "\\'");
+}
+
+function goBackView() {
+  window.history.back();
+}
+
+function goForwardView() {
+  window.history.forward();
+}
+
+function filterIocList() {
+  const list = document.getElementById('iocList');
+  const search = document.getElementById('iocSearch');
+  if (!list || !search) return;
+  const query = String(search.value || '').trim().toLowerCase();
+  let visible = 0;
+
+  list.querySelectorAll('.ioc-item').forEach((item) => {
+    const hay = ((item.getAttribute('data-ioc-search') || '') + ' ' + (item.textContent || '')).toLowerCase();
+    const match = !query || hay.indexOf(query) !== -1;
+    item.style.display = match ? '' : 'none';
+    if (match) visible += 1;
+  });
+
+  let empty = document.getElementById('iocListEmpty');
+  if (!visible) {
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.id = 'iocListEmpty';
+      empty.className = 'empty-state small';
+      empty.textContent = 'No indicators match';
+      list.appendChild(empty);
+    }
+  } else if (empty) {
+    empty.remove();
+  }
+}
+
+function selectIoc(button) {
+  const inspector = document.getElementById('iocInspector');
+  if (!button || !inspector) return;
+  document.querySelectorAll('.ioc-item').forEach((item) => item.classList.remove('active'));
+  button.classList.add('active');
+  const title = button.getAttribute('data-ioc-title') || 'Indicator';
+  const section = button.getAttribute('data-ioc-section') || '';
+  const family = button.getAttribute('data-ioc-family') || 'Not provided';
+  const type = button.getAttribute('data-ioc-type') || 'Not provided';
+  const value = button.getAttribute('data-ioc-value') || 'Not provided';
+  const reference = button.getAttribute('data-ioc-reference') || 'Not provided';
+  inspector.innerHTML =
+    '<div class="inspector-block">' +
+    '<div class="section-label">Indicator</div>' +
+    '<div class="inspector-title">' + escapeHtml(title) + '</div>' +
+    '<div class="small">' + escapeHtml(section) + '</div>' +
+    '</div>' +
+    '<div class="inspector-stats">' +
+    '<div><span>Family</span><b>' + escapeHtml(family) + '</b></div>' +
+    '<div><span>Type</span><b>' + escapeHtml(type) + '</b></div>' +
+    '</div>' +
+    '<div class="small" style="margin-top:12px;"><b>Value:</b> ' + escapeHtml(value) + '</div>' +
+    '<div class="small" style="margin-top:12px;"><b>Reference:</b> ' + escapeHtml(reference) + '</div>';
 }
 
 document.addEventListener('DOMContentLoaded', initializeWorkspace);

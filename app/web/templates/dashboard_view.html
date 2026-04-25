@@ -13,6 +13,7 @@
         <a class="btn" href="/scan">Start Scan</a>
         <a class="btn secondary" href="/cases-ui">Cases</a>
         <a class="btn secondary" href="/reports">Reports</a>
+        <a class="btn secondary" href="/iocs">IOCs</a>
       </div>
     </div>
 
@@ -54,11 +55,16 @@
       </div>
       <div class="activity-list">
         {% for s in recent_scans[:5] %}
-        <button type="button" class="activity-item" onclick="window.location.href='/report/html/{{ s.scan_id }}'">
+        <div class="activity-item">
           <span class="activity-kicker">Scan</span>
           <span class="activity-title">{{ s.scan_id }}</span>
           <span class="activity-meta">{{ s.time_utc }}</span>
-        </button>
+          <div class="action-row" style="margin-top:8px;">
+            <a class="btn secondary" href="/report/html/{{ s.scan_id }}">Open</a>
+            <button type="button" class="btn secondary" onclick="deleteReport('{{ s.scan_id }}')">Delete Report</button>
+            <button type="button" class="btn secondary" onclick="deleteScan('{{ s.scan_id }}')">Delete Scan</button>
+          </div>
+        </div>
         {% endfor %}
         {% for c in recent_cases[:3] %}
         <button type="button" class="activity-item" onclick="openCaseFromWorkspace('{{ c.case_id }}')">

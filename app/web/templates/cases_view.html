@@ -21,7 +21,7 @@
     </div>
 
     <table class="table interactive-table" id="casesTable">
-      <thead><tr><th>Date</th><th>Case</th><th>Examiner</th><th>High</th><th>Findings</th><th>Open</th></tr></thead>
+      <thead><tr><th>Date</th><th>Case</th><th>Examiner</th><th>High</th><th>Findings</th><th>Actions</th></tr></thead>
       <tbody>
         {% for c in recent_cases %}
         <tr class="case-row" data-case-id="{{ c.case_id }}" onclick="previewCase('{{ c.case_id }}')">
@@ -30,7 +30,12 @@
           <td class="small">{{ c.examiner }}</td>
           <td>{{ c.summary.high_risk if c.summary else 0 }}</td>
           <td>{{ c.summary.scored_findings if c.summary else 0 }}</td>
-          <td><button class="btn secondary" type="button" onclick="event.stopPropagation(); openCaseFromWorkspace('{{ c.case_id }}')">Open</button></td>
+          <td>
+            <div class="action-row">
+              <button class="btn secondary" type="button" onclick="event.stopPropagation(); openCaseFromWorkspace('{{ c.case_id }}')">Open</button>
+              <button class="btn secondary" type="button" onclick="event.stopPropagation(); deleteCase('{{ c.case_id }}')">Delete</button>
+            </div>
+          </td>
         </tr>
         {% endfor %}
         {% if recent_cases|length == 0 %}
