@@ -624,6 +624,11 @@ function filterRuleList() {
 function selectRule(button) {
   const inspector = document.getElementById('ruleInspector');
   if (!button || !inspector) return;
+  const manageActions = button.getAttribute('data-can-manage') === 'true'
+    ? '<div class="action-row" style="margin-top:12px;">' +
+      '<button type="button" class="btn secondary" onclick="deleteRule(\'' + escapeJs(button.getAttribute('data-rule-id') || '') + '\')">Delete Rule</button>' +
+      '</div>'
+    : '';
   document.querySelectorAll('.rule-item').forEach((item) => item.classList.remove('active'));
   button.classList.add('active');
   inspector.innerHTML =
@@ -638,7 +643,47 @@ function selectRule(button) {
     '<div><span>Strict</span><b>' + escapeHtml(button.getAttribute('data-strict') || '-') + '</b></div>' +
     '</div>' +
     '<div class="small" style="margin-top:12px;"><b>Reference:</b> ' + escapeHtml(button.getAttribute('data-reference') || 'Not provided') + '</div>' +
+    manageActions +
     '<pre style="white-space:pre-wrap; margin-top:16px;">' + escapeHtml(button.getAttribute('data-source') || '') + '</pre>';
+}
+
+function toggleRuleForm() {
+  const form = document.getElementById('ruleAddForm');
+  if (!form) return;
+  form.style.display = form.style.display === 'none' ? 'grid' : 'none';
+}
+
+async function addRule(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const msg = document.getElementById('ruleFormMessage');
+  try {
+    const r = await csrfFetch('/rules/add', { method: 'POST', body: new FormData(form) });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Rule save failed.');
+    }
+    location.reload();
+  } catch (err) {
+    if (msg) msg.textContent = err instanceof Error ? err.message : 'Rule save failed.';
+  }
+}
+
+async function deleteRule(ruleId) {
+  if (!ruleId || !confirm('Delete rule ' + ruleId + '?')) return;
+  try {
+    const r = await csrfFetch('/rules/delete/' + encodeURIComponent(ruleId), { method: 'POST' });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Rule delete failed.');
+    }
+    location.reload();
+  } catch (err) {
+    const inspector = document.getElementById('ruleInspector');
+    if (inspector) {
+      inspector.innerHTML = '<div class="small">' + escapeHtml(err instanceof Error ? err.message : 'Rule delete failed.') + '</div>';
+    }
+  }
 }
 
 function initializeWorkspace() {
@@ -761,7 +806,7 @@ async function deleteReport(scanId) {
 async function deleteCase(caseId) {
   const summary = document.getElementById('reportSummary');
   const inspector = document.getElementById('caseInspector');
-  if (!confirm('Delete case ' + caseId + ' and all files inside it?')) {
+  if (!confirm('Delete case ' + caseId + ' from ZMFF? Case files will be removed when the OS permits it.')) {
     return;
   }
 
@@ -907,6 +952,13 @@ function selectIoc(button) {
   const type = button.getAttribute('data-ioc-type') || 'Not provided';
   const value = button.getAttribute('data-ioc-value') || 'Not provided';
   const reference = button.getAttribute('data-ioc-reference') || 'Not provided';
+  const sectionKey = button.getAttribute('data-ioc-section-key') || '';
+  const index = button.getAttribute('data-ioc-index') || '';
+  const manageActions = button.getAttribute('data-can-manage') === 'true'
+    ? '<div class="action-row" style="margin-top:12px;">' +
+      '<button type="button" class="btn secondary" onclick="deleteIoc(\'' + escapeJs(sectionKey) + '\', ' + Number(index || 0) + ')">Delete IOC</button>' +
+      '</div>'
+    : '';
   inspector.innerHTML =
     '<div class="inspector-block">' +
     '<div class="section-label">Indicator</div>' +
@@ -918,7 +970,67 @@ function selectIoc(button) {
     '<div><span>Type</span><b>' + escapeHtml(type) + '</b></div>' +
     '</div>' +
     '<div class="small" style="margin-top:12px;"><b>Value:</b> ' + escapeHtml(value) + '</div>' +
-    '<div class="small" style="margin-top:12px;"><b>Reference:</b> ' + escapeHtml(reference) + '</div>';
+    '<div class="small" style="margin-top:12px;"><b>Reference:</b> ' + escapeHtml(reference) + '</div>' +
+    manageActions;
+}
+
+function toggleIocForm() {
+  const form = document.getElementById('iocAddForm');
+  if (!form) return;
+  form.style.display = form.style.display === 'none' ? 'grid' : 'none';
+}
+
+async function addIoc(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const msg = document.getElementById('iocFormMessage');
+  try {
+    const r = await csrfFetch('/iocs/add', { method: 'POST', body: new FormData(form) });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'IOC save failed.');
+    }
+    location.reload();
+  } catch (err) {
+    if (msg) msg.textContent = err instanceof Error ? err.message : 'IOC save failed.';
+  }
+}
+
+async function deleteIoc(section, index) {
+  if (!section || !confirm('Delete this IOC?')) return;
+  const body = new FormData();
+  body.append('section', section);
+  body.append('index', String(index));
+  try {
+    const r = await csrfFetch('/iocs/delete', { method: 'POST', body });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'IOC delete failed.');
+    }
+    location.reload();
+  } catch (err) {
+    const inspector = document.getElementById('iocInspector');
+    if (inspector) {
+      inspector.innerHTML = '<div class="small">' + escapeHtml(err instanceof Error ? err.message : 'IOC delete failed.') + '</div>';
+    }
+  }
+}
+
+async function setTemporaryPassword(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const msg = document.getElementById('temporaryPasswordMessage');
+  try {
+    const r = await csrfFetch('/users/temporary-password', { method: 'POST', body: new FormData(form) });
+    const data = await safeJson(r);
+    if (!r.ok || !data.ok) {
+      throw new Error((data && data.message) || 'Password update failed.');
+    }
+    form.reset();
+    if (msg) msg.textContent = 'Temporary password set. The user must change it on next login.';
+  } catch (err) {
+    if (msg) msg.textContent = err instanceof Error ? err.message : 'Password update failed.';
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initializeWorkspace);

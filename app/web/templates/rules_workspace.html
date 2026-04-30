@@ -17,8 +17,33 @@
           <option value="medium">Medium</option>
           <option value="low">Low</option>
         </select>
+        {% if role == 'administrator' %}
+        <button type="button" class="btn secondary" onclick="toggleRuleForm()">Add Rule</button>
+        {% endif %}
       </div>
     </div>
+
+    {% if role == 'administrator' %}
+    <form id="ruleAddForm" class="flash stack-form" style="display:none;" onsubmit="addRule(event)">
+      <div class="row">
+        <input name="rule_id" placeholder="Rule ID"/>
+        <input name="name" placeholder="Display name"/>
+        <input name="family_label" placeholder="Family label"/>
+        <select name="severity">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <input name="source_reference" placeholder="Source reference"/>
+      <textarea name="yara_source" rows="10" placeholder="Paste YARA rule source" required></textarea>
+      <div class="action-row">
+        <button class="btn" type="submit">Save Rule</button>
+        <button class="btn secondary" type="button" onclick="toggleRuleForm()">Cancel</button>
+      </div>
+      <div id="ruleFormMessage" class="small"></div>
+    </form>
+    {% endif %}
 
     <div id="ruleList" class="rule-list">
       {% for r in rules %}
@@ -32,6 +57,7 @@
         data-strict="{{ r.strict }}"
         data-reference="{{ r.source_reference or '' }}"
         data-source="{{ r.yara_source|e }}"
+        data-can-manage="{{ 'true' if role == 'administrator' else 'false' }}"
         onclick="selectRule(this)"
       >
         <span class="rule-item-title">{{ r.name }}</span>

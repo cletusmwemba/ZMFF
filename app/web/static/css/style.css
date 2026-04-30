@@ -38,7 +38,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -321,7 +322,8 @@ p {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   border: 1px solid var(--border);
   background: rgba(8, 15, 25, 0.95);
@@ -333,9 +335,21 @@ select {
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
   border-color: rgba(79, 161, 255, 0.55);
   box-shadow: 0 0 0 3px rgba(79, 161, 255, 0.12);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+
+.stack-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .btn {

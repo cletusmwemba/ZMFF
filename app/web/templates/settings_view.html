@@ -48,5 +48,22 @@
       </div>
     </div>
   </div>
+
+  {% if role == 'administrator' %}
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Account recovery</div>
+        <h3 class="panel-title">Temporary password</h3>
+      </div>
+    </div>
+    <form class="settings-grid" onsubmit="setTemporaryPassword(event)">
+      <input name="username" placeholder="Username" value="admin"/>
+      <input name="temporary_password" type="password" placeholder="Temporary password"/>
+      <button class="btn" type="submit">Set Temporary Password</button>
+      <div id="temporaryPasswordMessage" class="small"></div>
+    </form>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}

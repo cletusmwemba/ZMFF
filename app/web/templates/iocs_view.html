@@ -11,22 +11,58 @@
       </div>
       <div class="toolbar-row">
         <input id="iocSearch" class="search-input" placeholder="Search indicators" oninput="filterIocList()"/>
+        {% if role == 'administrator' %}
+        <button type="button" class="btn secondary" onclick="toggleIocForm()">Add IOC</button>
+        {% endif %}
       </div>
     </div>
 
+    {% if role == 'administrator' %}
+    <form id="iocAddForm" class="flash stack-form" style="display:none;" onsubmit="addIoc(event)">
+      <div class="row">
+        <select name="section">
+          <option value="file_iocs">File</option>
+          <option value="network_iocs">Network</option>
+          <option value="registry_iocs">Registry</option>
+          <option value="process_iocs">Process</option>
+        </select>
+        <input name="family_label" placeholder="Family label"/>
+        <input name="malware_type" placeholder="Malware type"/>
+        <input name="ioc_type" placeholder="IOC type" value="operator_indicator"/>
+      </div>
+      <div class="row">
+        <input name="indicator" placeholder="Network/process/registry indicator"/>
+        <input name="sha256" placeholder="SHA256"/>
+      </div>
+      <div class="row">
+        <input name="path_contains" placeholder="Path contains"/>
+        <input name="content_contains" placeholder="Content contains"/>
+      </div>
+      <input name="source_reference" placeholder="Source reference"/>
+      <div class="action-row">
+        <button class="btn" type="submit">Save IOC</button>
+        <button class="btn secondary" type="button" onclick="toggleIocForm()">Cancel</button>
+      </div>
+      <div id="iocFormMessage" class="small"></div>
+    </form>
+    {% endif %}
+
     <div id="iocList" class="rule-list">
-      {% for section_name, items in ioc_sections %}
+      {% for section_name, section_key, items in ioc_sections %}
         {% for item in items %}
         <button
           type="button"
           class="rule-item ioc-item"
           data-ioc-section="{{ section_name }}"
+          data-ioc-section-key="{{ section_key }}"
+          data-ioc-index="{{ loop.index0 }}"
           data-ioc-search="{{ (item.indicator or item.sha256 or item.path_contains or item.content_contains or item.type or '')|lower }}"
           data-ioc-title="{{ item.indicator or item.sha256 or item.path_contains or item.content_contains or item.type or 'Indicator' }}"
           data-ioc-family="{{ item.family_label or item.sample_id or '' }}"
           data-ioc-type="{{ item.malware_type or item.type or '' }}"
           data-ioc-reference="{{ item.source_reference or '' }}"
           data-ioc-value="{{ item.indicator or item.sha256 or item.path_contains or item.content_contains or '' }}"
+          data-can-manage="{{ 'true' if role == 'administrator' else 'false' }}"
           onclick="selectIoc(this)"
         >
           <span class="rule-item-title">{{ item.indicator or item.sha256 or item.path_contains or item.content_contains or item.type or 'Indicator' }}</span>
