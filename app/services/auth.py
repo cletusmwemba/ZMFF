@@ -105,3 +105,21 @@ class AuthService:
             self.db.write("users.json", data)
             return {"ok": True, "role": user.get("role", "user")}
         return {"ok": False, "message": "User not found"}
+
+    def set_temporary_password(self, username: str, temporary_password: str) -> Dict[str, Any]:
+        temporary_password = str(temporary_password or "")
+        if len(temporary_password) < 12:
+            return {"ok": False, "message": "Temporary password must be at least 12 characters long"}
+
+        data = self.db.read("users.json")
+        users = data.get("users", [])
+        for user in users:
+            if user.get("username") != username:
+                continue
+            user["password_hash"] = self.hash_password(temporary_password)
+            user["password_reset_required"] = True
+            user["password_changed_at"] = datetime.now(timezone.utc).isoformat()
+            data["users"] = users
+            self.db.write("users.json", data)
+            return {"ok": True, "role": user.get("role", "user")}
+        return {"ok": False, "message": "User not found"}

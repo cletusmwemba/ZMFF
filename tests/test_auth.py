@@ -46,3 +46,16 @@ def test_reset_password_rejects_short_values():
 
     assert reset["ok"] is False
     assert "at least 12 characters" in reset["message"]
+
+
+def test_temporary_password_forces_next_login_reset():
+    db = JsonDB(_workspace_tmp("auth_temporary"))
+    db.ensure_initialized()
+    auth = AuthService(db)
+
+    changed = auth.set_temporary_password("admin", "Temporary1234")
+    assert changed["ok"] is True
+
+    result = auth.login("admin", "Temporary1234")
+    assert result["ok"] is True
+    assert result["password_reset_required"] is True

@@ -2,11 +2,11 @@
   "users": [
     {
       "username": "admin",
-      "password_hash": "$2b$12$9lvVjJgk6uPpKpAdnb5CReRFMG4jAOfWC39hvsiBIn177GYs72H3m",
+      "password_hash": "$2b$12$PX7mYIxzAkSoMPINlkou2OhQZkXLyNmIjSCqeiFGIocefj0yoV4aO",
       "role": "administrator",
       "is_active": true,
-      "password_reset_required": false,
-      "password_changed_at": "2026-03-31T18:42:36.984421+00:00"
+      "password_reset_required": true,
+      "password_changed_at": null
     }
   ]
 }

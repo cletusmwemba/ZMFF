@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import secrets
 import threading
 from datetime import datetime, timezone
@@ -25,7 +26,7 @@ from app.core.paths import (
 from app.services.db import JsonDB
 from app.services.auth import AuthService
 from app.services.logger import AuditLogger
-from app.services.scanner import ScanCancelledError, Scanner
+from app.services.scanner import ScanCancelledError, Scanner, make_scan_id
 from app.services.reporting import ReportService
 from app.services.triage import TriageCancelledError, TriageService
 from app.services.cases import CaseService
@@ -48,6 +49,7 @@ triage = TriageService(db)
 cases = CaseService()
 SCAN_PROGRESS: Dict[str, Dict[str, Any]] = {}
 TRIAGE_PROGRESS: Dict[str, Dict[str, Any]] = {}
+IOC_SECTIONS = {"file_iocs", "registry_iocs", "network_iocs", "process_iocs"}
 
 
 def _asset_version() -> str:
@@ -236,25 +238,73 @@ def _require_auth_with_csrf(request: Request) -> Optional[JSONResponse]:
         return JSONResponse({"ok": False, "message": "Invalid CSRF token"}, status_code=403)
     return None
 
+
+def _require_auth(request: Request) -> Optional[JSONResponse]:
+    if not get_user(request):
+        return JSONResponse({"ok": False, "message": "Not authenticated"}, status_code=401)
+    return None
+
+
+def _require_admin_with_csrf(request: Request) -> Optional[JSONResponse]:
+    auth_error = _require_auth_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    if not user or user.get("role") != "administrator":
+        return JSONResponse({"ok": False, "message": "Administrator access required"}, status_code=403)
+    return None
+
+
+def _reload_analysis_services() -> None:
+    global scanner, triage
+    scanner = Scanner(db)
+    triage = TriageService(db)
+
+
+def _rule_name_from_source(source: str) -> str:
+    match = re.search(r"\brule\s+([A-Za-z_][A-Za-z0-9_]*)", source)
+    return match.group(1) if match else ""
+
+
+def _validate_yara_source(source: str) -> Optional[str]:
+    source = str(source or "").strip()
+    if not source:
+        return "YARA source is required"
+    try:
+        import yara
+
+        yara.compile(source=source)
+    except Exception as ex:
+        return f"Invalid YARA source: {ex}"
+    if not _rule_name_from_source(source):
+        return "YARA source must contain a rule name"
+    return None
+
+
+def _write_rule_library(payload: Dict[str, Any]) -> None:
+    db.write("yara_rules.json", payload)
+    _reload_analysis_services()
+
+
+def _write_ioc_library(payload: Dict[str, Any]) -> None:
+    db.write("iocs.json", payload)
+    _reload_analysis_services()
+
 def _delete_report_files(scan_id: str) -> None:
     html_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.html"
     xlsx_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
-    try:
-        if html_path.exists():
-            html_path.unlink()
-    except Exception:
-        pass
+    for path in (html_path, xlsx_path):
+        try:
+            if path.exists():
+                path.unlink()
+        except Exception:
+            pass
 
 
 def _report_files_exist(scan_id: str) -> bool:
     html_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.html"
     xlsx_path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
     return html_path.exists() or xlsx_path.exists()
-    try:
-        if xlsx_path.exists():
-            xlsx_path.unlink()
-    except Exception:
-        pass
 
 @app.get("/", response_class=HTMLResponse)
 def root(request: Request):
@@ -288,10 +338,10 @@ def iocs_view(request: Request):
         return _render_login(request)
     ioc_data = db.read("iocs.json")
     sections = [
-        ("File IOCs", ioc_data.get("file_iocs", [])),
-        ("Registry IOCs", ioc_data.get("registry_iocs", [])),
-        ("Network IOCs", ioc_data.get("network_iocs", [])),
-        ("Process IOCs", ioc_data.get("process_iocs", [])),
+        ("File IOCs", "file_iocs", ioc_data.get("file_iocs", [])),
+        ("Registry IOCs", "registry_iocs", ioc_data.get("registry_iocs", [])),
+        ("Network IOCs", "network_iocs", ioc_data.get("network_iocs", [])),
+        ("Process IOCs", "process_iocs", ioc_data.get("process_iocs", [])),
     ]
     return templates.TemplateResponse(
         "iocs_view.html",
@@ -332,17 +382,10 @@ def do_login(request: Request, username: str = Form(...), password: str = Form(.
 @app.post("/forgot-password")
 def forgot_password(request: Request, username: str = Form(...)):
     username = str(username or "").strip()
-    user = auth.get_user(username)
-    if not user or not user.get("is_active", True):
-        return _render_login(request, error="User not found or inactive", username=username or "admin")
-
-    reset_token = RESET_SERIALIZER.dumps({"username": username})
-    logger.log_event(actor=username, action="password_forgot_requested_web", details={})
+    logger.log_event(actor=username or "unknown", action="password_forgot_requested_web", details={"reset_issued": False})
     return _render_login(
         request,
-        message="Password reset started. Set a new password below.",
-        reset_required=True,
-        reset_token=reset_token,
+        message="Password recovery requires an administrator to reset the account. No password reset token was issued.",
         username=username,
     )
 
@@ -472,7 +515,7 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
     p = Path(target).expanduser()
     if mode != "static":
         return JSONResponse({"ok": False, "message": "Only static scanning is enabled in this build"}, status_code=400)
-    scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
+    scan_id = make_scan_id()
     SCAN_PROGRESS[scan_id] = {
         "status": "queued",
         "progress": 0.0,
@@ -533,7 +576,10 @@ def scan_start(request: Request, target: str = Form(...), mode: str = Form("stat
     return {"ok": True, "scan_id": scan_id}
 
 @app.get("/scan/progress/{scan_id}")
-def scan_progress(scan_id: str):
+def scan_progress(request: Request, scan_id: str):
+    auth_error = _require_auth(request)
+    if auth_error:
+        return auth_error
     state = SCAN_PROGRESS.get(scan_id)
     if not state:
         return JSONResponse({"ok": False, "message": "Scan not found"}, status_code=404)
@@ -574,7 +620,7 @@ def triage_start(
     assert user is not None
 
     actor = user["username"]
-    triage_id = datetime.now(timezone.utc).strftime("TRIAGE-%Y%m%d-%H%M%S")
+    triage_id = f"{datetime.now(timezone.utc).strftime('TRIAGE-%Y%m%d-%H%M%S-%f')}-{secrets.token_hex(3).upper()}"
     TRIAGE_PROGRESS[triage_id] = {
         "status": "queued",
         "progress": 0.0,
@@ -652,7 +698,10 @@ def triage_start(
 
 
 @app.get("/triage/progress/{triage_id}")
-def triage_progress(triage_id: str):
+def triage_progress(request: Request, triage_id: str):
+    auth_error = _require_auth(request)
+    if auth_error:
+        return auth_error
     state = TRIAGE_PROGRESS.get(triage_id)
     if not state:
         return JSONResponse({"ok": False, "message": "Triage not found"}, status_code=404)
@@ -786,6 +835,167 @@ def report_xlsx(scan_id: str):
     path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
     return FileResponse(str(path), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
+
+@app.post("/rules/add")
+def add_rule(
+    request: Request,
+    rule_id: str = Form(""),
+    name: str = Form(""),
+    family_label: str = Form(""),
+    severity: str = Form("medium"),
+    source_reference: str = Form(""),
+    yara_source: str = Form(...),
+):
+    auth_error = _require_admin_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    validation_error = _validate_yara_source(yara_source)
+    if validation_error:
+        return JSONResponse({"ok": False, "message": validation_error}, status_code=400)
+
+    payload = db.read("yara_rules.json")
+    rules = payload.get("rules", [])
+    generated_name = _rule_name_from_source(yara_source)
+    final_rule_id = str(rule_id or f"YARA-CUSTOM-{secrets.token_hex(4).upper()}").strip()
+    if any(str(item.get("rule_id", "")).lower() == final_rule_id.lower() for item in rules):
+        return JSONResponse({"ok": False, "message": "Rule ID already exists"}, status_code=409)
+
+    item = {
+        "rule_id": final_rule_id,
+        "name": str(name or generated_name or final_rule_id).strip(),
+        "family_label": str(family_label or "CUSTOM").strip(),
+        "severity": str(severity or "medium").strip().lower(),
+        "strict": False,
+        "source_name": "Operator import",
+        "source_reference": str(source_reference or "").strip(),
+        "yara_source": str(yara_source or "").strip(),
+    }
+    if item["severity"] not in {"low", "medium", "high"}:
+        return JSONResponse({"ok": False, "message": "Severity must be low, medium, or high"}, status_code=400)
+
+    rules.append(item)
+    payload["rules"] = rules
+    _write_rule_library(payload)
+    logger.log_event(actor=user["username"], action="rule_add_web", details={"rule_id": final_rule_id})
+    return {"ok": True, "rule": item}
+
+
+@app.post("/rules/delete/{rule_id}")
+def delete_rule(request: Request, rule_id: str):
+    auth_error = _require_admin_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    payload = db.read("yara_rules.json")
+    rules = payload.get("rules", [])
+    before = len(rules)
+    rules = [item for item in rules if str(item.get("rule_id", "")) != rule_id]
+    if len(rules) == before:
+        return JSONResponse({"ok": False, "message": "Rule not found"}, status_code=404)
+    payload["rules"] = rules
+    _write_rule_library(payload)
+    logger.log_event(actor=user["username"], action="rule_delete_web", details={"rule_id": rule_id})
+    return {"ok": True, "rule_id": rule_id}
+
+
+@app.post("/iocs/add")
+def add_ioc(
+    request: Request,
+    section: str = Form("file_iocs"),
+    indicator: str = Form(""),
+    sha256: str = Form(""),
+    path_contains: str = Form(""),
+    content_contains: str = Form(""),
+    family_label: str = Form(""),
+    malware_type: str = Form(""),
+    ioc_type: str = Form("operator_indicator"),
+    source_reference: str = Form(""),
+):
+    auth_error = _require_admin_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    section = str(section or "").strip()
+    if section not in IOC_SECTIONS:
+        return JSONResponse({"ok": False, "message": "Unsupported IOC section"}, status_code=400)
+
+    item = {
+        "family_label": str(family_label or "").strip(),
+        "malware_type": str(malware_type or "").strip(),
+        "type": str(ioc_type or "operator_indicator").strip(),
+        "source_reference": str(source_reference or "").strip(),
+    }
+    for key, value in {
+        "indicator": indicator,
+        "sha256": sha256,
+        "path_contains": path_contains,
+        "content_contains": content_contains,
+    }.items():
+        value = str(value or "").strip()
+        if value:
+            item[key] = value
+    if not any(item.get(key) for key in ("indicator", "sha256", "path_contains", "content_contains")):
+        return JSONResponse({"ok": False, "message": "Provide at least one IOC value"}, status_code=400)
+    if item.get("sha256") and not re.fullmatch(r"[A-Fa-f0-9]{64}", str(item["sha256"])):
+        return JSONResponse({"ok": False, "message": "SHA256 must be 64 hex characters"}, status_code=400)
+
+    payload = db.read("iocs.json")
+    entries = payload.get(section, [])
+    entries.append(item)
+    payload[section] = entries
+    _write_ioc_library(payload)
+    logger.log_event(actor=user["username"], action="ioc_add_web", details={"section": section, "type": item.get("type")})
+    return {"ok": True, "ioc": item}
+
+
+@app.post("/iocs/delete")
+def delete_ioc(request: Request, section: str = Form(...), index: int = Form(...)):
+    auth_error = _require_admin_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    section = str(section or "").strip()
+    if section not in IOC_SECTIONS:
+        return JSONResponse({"ok": False, "message": "Unsupported IOC section"}, status_code=400)
+    payload = db.read("iocs.json")
+    entries = payload.get(section, [])
+    if index < 0 or index >= len(entries):
+        return JSONResponse({"ok": False, "message": "IOC not found"}, status_code=404)
+    removed = entries.pop(index)
+    payload[section] = entries
+    _write_ioc_library(payload)
+    logger.log_event(actor=user["username"], action="ioc_delete_web", details={"section": section, "index": index})
+    return {"ok": True, "removed": removed}
+
+
+@app.post("/users/temporary-password")
+def set_temporary_password(
+    request: Request,
+    username: str = Form(...),
+    temporary_password: str = Form(...),
+):
+    auth_error = _require_admin_with_csrf(request)
+    if auth_error:
+        return auth_error
+    user = get_user(request)
+    assert user is not None
+
+    username = str(username or "").strip()
+    result = auth.set_temporary_password(username, temporary_password)
+    if not result.get("ok"):
+        return JSONResponse({"ok": False, "message": result.get("message", "Password reset failed")}, status_code=400)
+    logger.log_event(actor=user["username"], action="temporary_password_set_web", details={"target_user": username})
+    return {"ok": True, "username": username}
+
 @app.get("/samples", response_class=HTMLResponse)
 def samples(request: Request):
     user = get_user(request)
@@ -831,6 +1041,7 @@ def rules(request: Request):
             "request": request,
             "user": user["username"],
             "role": user["role"],
+            "csrf_token": user["csrf_token"],
             "rules": rules,
             "runtime_home": str(RUNTIME_HOME),
             "asset_version": _asset_version(),

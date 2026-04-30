@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import List, Dict, Any
 from datetime import datetime, timezone
 import os
+import uuid
 
 from app.services.db import JsonDB
 from app.core.util import sha256_file
@@ -23,6 +24,10 @@ class Finding:
 
 class ScanCancelledError(RuntimeError):
     pass
+
+
+def make_scan_id() -> str:
+    return f"{datetime.now(timezone.utc).strftime('SCAN-%Y%m%d-%H%M%S-%f')}-{uuid.uuid4().hex[:6].upper()}"
 
 def severity_score(sev: str) -> int:
     # A simple severity-to-score mapping used for the overall scan summary.
@@ -164,7 +169,7 @@ class Scanner:
 
     def run_static(self, target: Path, actor: str) -> Dict[str, Any]:
         # Wrap raw static scan results in a stored scan record for reporting/history.
-        scan_id = datetime.now(timezone.utc).strftime("SCAN-%Y%m%d-%H%M%S")
+        scan_id = make_scan_id()
         result = self.static.scan(target)
         rec = {
             "scan_id": scan_id,

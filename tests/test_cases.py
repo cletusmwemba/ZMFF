@@ -2,7 +2,6 @@ import shutil
 import uuid
 from pathlib import Path
 
-from app.core.paths import RUNTIME_HOME
 from app.services.cases import CaseService
 
 
@@ -133,7 +132,7 @@ def test_create_case_assigns_distinctive_incrementing_case_ids():
 
 
 def test_delete_case_removes_case_directory():
-    root = RUNTIME_HOME / "test_cases_delete" / uuid.uuid4().hex
+    root = _workspace_tmp("cases_delete")
     service = CaseService(root / "cases")
 
     try:
@@ -147,7 +146,6 @@ def test_delete_case_removes_case_directory():
         case_dir = Path(created["case_path"])
         assert case_dir.exists()
         assert service.delete_case(created["case_id"]) is True
-        assert case_dir.exists()
         assert service.load_case_report(created["case_id"]) is None
         assert all(item["case_id"] != created["case_id"] for item in service.list_cases(limit=10))
         assert service.delete_case(created["case_id"]) is False

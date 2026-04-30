@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional
 import csv
 import json
 import platform
+import shutil
 import socket
 
 from app.core.paths import RUNTIME_CASES_DIR, ensure_runtime_layout
@@ -187,14 +188,22 @@ class CaseService:
             return None
 
     def delete_case(self, case_id: str) -> bool:
-        case_dir = self.base_dir / case_id
-        if not case_dir.exists() or not case_dir.is_dir():
-            return False
         deleted_case_ids = self._deleted_case_ids()
         if case_id in deleted_case_ids:
             return False
-        deleted_case_ids.add(case_id)
-        self._write_deleted_case_ids(deleted_case_ids)
+        case_dir = self.base_dir / case_id
+        try:
+            base = self.base_dir.resolve()
+            target = case_dir.resolve()
+        except Exception:
+            return False
+        if target.parent != base or not target.exists() or not target.is_dir():
+            return False
+        try:
+            shutil.rmtree(target)
+        except OSError:
+            deleted_case_ids.add(case_id)
+            self._write_deleted_case_ids(deleted_case_ids)
         return True
 
     @staticmethod

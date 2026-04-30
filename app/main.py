@@ -97,17 +97,11 @@ def _prompt_password(label: str, *, default: str | None = None) -> str:
 def _forgot_password_flow(auth: AuthService) -> None:
     console.print(Panel.fit("Forgot Password", title="Account Recovery"))
     username = Prompt.ask("Username", default="admin")
-    new_password = _prompt_password("New password")
-    confirm_password = _prompt_password("Confirm new password")
-    if new_password != confirm_password:
-        console.print("[red]Passwords do not match.[/red]")
-        return
-    reset_result = auth.reset_password(username, new_password)
-    if reset_result.get("ok"):
-        AuditLogger().log_event(actor=username, action="password_forgot_reset_cli", details={})
-        console.print(Panel.fit("[green]Password updated. Please sign in with your new password.[/green]", title="Success"))
-        return
-    console.print(Panel.fit(f"[red]{reset_result.get('message', 'Password reset failed')}[/red]", title="Denied"))
+    AuditLogger().log_event(actor=username, action="password_forgot_requested_cli", details={"reset_issued": False})
+    console.print(Panel.fit(
+        "Password recovery requires an administrator to reset the account. No password was changed.",
+        title="Administrator Required",
+    ))
 
 def run():
     # The CLI supports two paths:
