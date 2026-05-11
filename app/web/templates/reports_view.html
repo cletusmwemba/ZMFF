@@ -7,6 +7,53 @@
     <div class="panel-header">
       <div>
         <div class="section-label">Reports</div>
+        <h3 class="panel-title">Saved scan reports</h3>
+      </div>
+    </div>
+
+    <div class="table-scroll saved-reports-wrap">
+      <table class="table saved-reports-table">
+        <thead><tr><th>Scan</th><th>Target</th><th>Risk</th><th>Findings</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for s in recent_scans %}
+          <tr>
+            <td><b>{{ s.scan_id }}</b><br/><span class="small">{{ s.time_utc }}</span></td>
+            <td class="small">{{ s.target }}</td>
+            <td>{{ s.risk_score }}</td>
+            <td>{{ s.findings|length }}</td>
+            <td>
+              <div class="action-row">
+                <a class="btn secondary" href="/report/html/{{ s.scan_id }}">Open HTML</a>
+                <a class="btn secondary" href="/report/xlsx/{{ s.scan_id }}">Excel</a>
+                <button type="button" class="btn secondary" onclick="deleteReport('{{ s.scan_id }}')">Delete Report</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if recent_scans|length == 0 %}
+          <tr><td colspan="5" class="small">No scan reports yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="panel inspector-panel detail-panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Report format</div>
+        <h3 class="panel-title">HTML report</h3>
+      </div>
+    </div>
+    <div class="flash detail-box">Open a saved HTML report to view the full scan report with Evidence, Recommendation, and Mitigation sections.</div>
+  </aside>
+</section>
+
+<section class="split-workspace reports-case-workspace">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="section-label">Cases</div>
         <h3 class="panel-title">Findings workspace</h3>
       </div>
     </div>
@@ -56,12 +103,14 @@
       <button id="deleteCaseBtn" type="button" class="btn secondary" style="display:none;" onclick="deleteCurrentCase()">Delete Current Case</button>
     </div>
 
-    <table class="table interactive-table" style="margin-top:16px;">
-      <thead><tr><th>Risk</th><th>Type</th><th>Family</th><th>Score</th><th>Path</th><th>View</th></tr></thead>
-      <tbody id="reportRows">
-        <tr><td colspan="6" class="small">No report loaded.</td></tr>
-      </tbody>
-    </table>
+    <div class="table-scroll findings-table-wrap">
+      <table class="table interactive-table findings-table">
+        <thead><tr><th>Risk</th><th>Type</th><th>Family</th><th>Score</th><th>Path</th><th>View</th></tr></thead>
+        <tbody id="reportRows">
+          <tr><td colspan="6" class="small">No report loaded.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <aside class="panel inspector-panel detail-panel">

@@ -828,11 +828,27 @@ def clear_scans(request: Request):
 @app.get("/report/html/{scan_id}")
 def report_html(scan_id: str):
     path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.html"
+    needs_refresh = not path.exists()
+    if path.exists():
+        try:
+            needs_refresh = "Mitigation" not in path.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            needs_refresh = True
+    if needs_refresh:
+        try:
+            reporter.export_scan(scan_id)
+        except ValueError:
+            return JSONResponse({"ok": False, "message": "Report not found"}, status_code=404)
     return FileResponse(str(path), media_type="text/html")
 
 @app.get("/report/xlsx/{scan_id}")
 def report_xlsx(scan_id: str):
     path = RUNTIME_REPORTS_DIR / f"scan_report_{scan_id}.xlsx"
+    if not path.exists():
+        try:
+            reporter.export_scan(scan_id)
+        except ValueError:
+            return JSONResponse({"ok": False, "message": "Report not found"}, status_code=404)
     return FileResponse(str(path), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 

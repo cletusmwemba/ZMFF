@@ -59,6 +59,7 @@ def test_export_html_escapes_untrusted_fields():
     assert "&lt;b&gt;bad&lt;/b&gt;" in html
     assert "ransomware" in html
     assert "RANSOMWARE_SIMULATION" in html
+    assert "Mitigation" in html
 
 
 def test_export_xlsx_includes_classification_columns():
@@ -98,11 +99,12 @@ def test_export_xlsx_includes_classification_columns():
     wb = load_workbook(out_path)
     ws = wb["Findings"]
 
-    header = [ws.cell(row=8, column=idx).value for idx in range(1, 11)]
-    row = [ws.cell(row=9, column=idx).value for idx in range(1, 11)]
+    header = [ws.cell(row=8, column=idx).value for idx in range(1, 12)]
+    row = [ws.cell(row=9, column=idx).value for idx in range(1, 12)]
 
-    assert header == ["Severity", "Kind", "Type", "Family", "Confidence", "Confidence Score", "Title", "Message", "Evidence", "Recommendation"]
+    assert header == ["Severity", "Kind", "Type", "Family", "Confidence", "Confidence Score", "Title", "Message", "Evidence", "Recommendation", "Mitigation"]
     assert row[2] == "ransomware"
     assert row[3] == "RANSOMWARE_SIMULATION"
     assert row[4] == "high"
     assert row[5] == 92
+    assert "Restore from known-good offline backups" in row[10]
