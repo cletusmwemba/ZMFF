@@ -22,7 +22,7 @@
     <div class="scan-tabs" role="tablist" aria-label="Scan modes">
       <button type="button" class="tab-btn active" data-scan-tab="quick" onclick="setScanTab('quick')">Quick Triage</button>
       <button type="button" class="tab-btn" data-scan-tab="full" onclick="setScanTab('full')">Full Scan</button>
-      <button type="button" class="tab-btn" data-scan-tab="manual" onclick="setScanTab('manual')">Targeted Static Scan</button>
+      <button type="button" class="tab-btn" data-scan-tab="manual" onclick="setScanTab('manual')">Targeted Scan</button>
     </div>
 
     <div class="scan-pane active" data-scan-pane="quick">
@@ -91,7 +91,7 @@
           <div class="input-action">
             <input id="target" value="{{ default_target }}"/>
             <button type="button" class="btn secondary" onclick="browseFolder()">Browse Folder</button>
-            <button type="button" class="btn secondary" onclick="browseFile()">Browse File</button>
+            <button type="button" class="btn secondary" onclick="browseFile()">Select File</button>
           </div>
         </div>
         <div>
