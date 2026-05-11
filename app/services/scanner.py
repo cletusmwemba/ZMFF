@@ -40,7 +40,7 @@ class StaticScanner:
         scan_cfg = cfg.get("scan", {})
         selected_extensions = scan_cfg.get(
             "selected_extensions",
-            [".exe", ".dll", ".sys", ".scr", ".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".msi", ".docm", ".xlsm", ".pptm", ".lnk", ".txt", ".json", ".yar", ".yara"],
+            [".exe", ".dll", ".sys", ".scr", ".ps1", ".bat", ".cmd", ".vbs", ".js", ".hta", ".msi", ".docm", ".xlsm", ".pptm", ".pdf", ".html", ".htm", ".lnk", ".txt", ".json", ".yar", ".yara"],
         )
         self.exts = set(str(x).lower() for x in selected_extensions)
         self.max_bytes = int(scan_cfg.get("max_file_mb", 25)) * 1024 * 1024

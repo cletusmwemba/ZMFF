@@ -139,6 +139,66 @@
       "source_name": "Public file-infector tradecraft references",
       "source_reference": "https://github.com/Neo23x0/signature-base",
       "yara_source": "rule ZMFF_GENERIC_FILE_INFECTOR\n{\n  meta:\n    author = \"ZMFF\"\n    description = \"Detects common file-infector tradecraft APIs\"\n    malware_type = \"virus\"\n    family = \"Generic File Infector\"\n    family_label = \"GENERIC_FILE_INFECTOR\"\n    reference = \"https://github.com/Neo23x0/signature-base\"\n\n  strings:\n    $a = \"FindFirstFileA\" ascii wide\n    $b = \"FindNextFileA\" ascii wide\n    $c = \"CreateFileA\" ascii wide\n    $d = \"SetFilePointer\" ascii wide\n    $e = \"WriteFile\" ascii wide\n    $f = \"SetFileAttributesA\" ascii wide\n\n  condition:\n    uint16(0) == 0x5A4D and 4 of them\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-PDF-CRIMSONLEDGER-001",
+      "name": "DEFENSE_SIM_PDF_CRIMSONLEDGER_A",
+      "family_label": "CRIMSONLEDGER",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Local defensive simulation corpus",
+      "source_reference": "local://samples/defense_simulation_documents",
+      "yara_source": "rule DEFENSE_SIM_PDF_CRIMSONLEDGER_A\n{\n  meta:\n    author = \"Defensive Simulation\"\n    description = \"Detects harmless CrimsonLedger PDF trojan simulation marker\"\n    malware_type = \"trojan\"\n    family = \"CrimsonLedger\"\n    family_label = \"CRIMSONLEDGER\"\n\n  strings:\n    $marker = \"SIMULATION-ONLY:DEFENSE-SAMPLE:CRIMSONLEDGER-PDF-A\" ascii wide\n    $lure = \"Quarterly invoice remittance verification\" ascii wide nocase\n\n  condition:\n    $marker and $lure\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-PDF-NIGHTHARBOR-001",
+      "name": "DEFENSE_SIM_PDF_NIGHTHARBOR_B",
+      "family_label": "NIGHTHARBOR",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Local defensive simulation corpus",
+      "source_reference": "local://samples/defense_simulation_documents",
+      "yara_source": "rule DEFENSE_SIM_PDF_NIGHTHARBOR_B\n{\n  meta:\n    author = \"Defensive Simulation\"\n    description = \"Detects harmless NightHarbor PDF loader simulation marker\"\n    malware_type = \"trojan\"\n    family = \"NightHarbor\"\n    family_label = \"NIGHTHARBOR\"\n\n  strings:\n    $marker = \"SIMULATION-ONLY:DEFENSE-SAMPLE:NIGHTHARBOR-PDF-B\" ascii wide\n    $lure = \"secure document gateway preview\" ascii wide nocase\n\n  condition:\n    $marker and $lure\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-HTML-AZUREBAIT-001",
+      "name": "DEFENSE_SIM_HTML_AZUREBAIT_A",
+      "family_label": "AZUREBAIT",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Local defensive simulation corpus",
+      "source_reference": "local://samples/defense_simulation_documents",
+      "yara_source": "rule DEFENSE_SIM_HTML_AZUREBAIT_A\n{\n  meta:\n    author = \"Defensive Simulation\"\n    description = \"Detects harmless AzureBait HTML credential-phishing simulation marker\"\n    malware_type = \"spyware\"\n    family = \"AzureBait\"\n    family_label = \"AZUREBAIT\"\n\n  strings:\n    $marker = \"SIMULATION-ONLY:DEFENSE-SAMPLE:AZUREBAIT-HTML-A\" ascii wide\n    $lure = \"Microsoft 365 document session expired\" ascii wide nocase\n\n  condition:\n    $marker and $lure\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-HTML-GLASSBRIDGE-001",
+      "name": "DEFENSE_SIM_HTML_GLASSBRIDGE_B",
+      "family_label": "GLASSBRIDGE",
+      "severity": "medium",
+      "strict": false,
+      "source_name": "Local defensive simulation corpus",
+      "source_reference": "local://samples/defense_simulation_documents",
+      "yara_source": "rule DEFENSE_SIM_HTML_GLASSBRIDGE_B\n{\n  meta:\n    author = \"Defensive Simulation\"\n    description = \"Detects harmless GlassBridge HTML redirector simulation marker\"\n    malware_type = \"trojan\"\n    family = \"GlassBridge\"\n    family_label = \"GLASSBRIDGE\"\n\n  strings:\n    $marker = \"SIMULATION-ONLY:DEFENSE-SAMPLE:GLASSBRIDGE-HTML-B\" ascii wide\n    $lure = \"encrypted file transfer portal\" ascii wide nocase\n\n  condition:\n    $marker and $lure\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-XLSM-COPPERTRAIL-001",
+      "name": "DEFENSE_SIM_XLSM_COPPERTRAIL_A",
+      "family_label": "COPPERTRAIL",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Local defensive simulation corpus",
+      "source_reference": "local://samples/defense_simulation_documents",
+      "yara_source": "rule DEFENSE_SIM_XLSM_COPPERTRAIL_A\n{\n  meta:\n    author = \"Defensive Simulation\"\n    description = \"Detects harmless CopperTrail XLSM macro-loader simulation marker\"\n    malware_type = \"trojan\"\n    family = \"CopperTrail\"\n    family_label = \"COPPERTRAIL\"\n\n  strings:\n    $marker = \"SIMULATION-ONLY:DEFENSE-SAMPLE:COPPERTRAIL-XLSM-A\" ascii wide\n    $lure = \"auto_open workbook reconciliation\" ascii wide nocase\n\n  condition:\n    $marker and $lure\n}"
+    },
+    {
+      "rule_id": "YARA-SIM-XLSM-LEDGERJACK-001",
+      "name": "DEFENSE_SIM_XLSM_LEDGERJACK_B",
+      "family_label": "LEDGERJACK",
+      "severity": "high",
+      "strict": false,
+      "source_name": "Local defensive simulation corpus",
+      "source_reference": "local://samples/defense_simulation_documents",
+      "yara_source": "rule DEFENSE_SIM_XLSM_LEDGERJACK_B\n{\n  meta:\n    author = \"Defensive Simulation\"\n    description = \"Detects harmless LedgerJack XLSM downloader simulation marker\"\n    malware_type = \"trojan\"\n    family = \"LedgerJack\"\n    family_label = \"LEDGERJACK\"\n\n  strings:\n    $marker = \"SIMULATION-ONLY:DEFENSE-SAMPLE:LEDGERJACK-XLSM-B\" ascii wide\n    $lure = \"supplier aging ledger macro update\" ascii wide nocase\n\n  condition:\n    $marker and $lure\n}"
     }
   ]
 }
