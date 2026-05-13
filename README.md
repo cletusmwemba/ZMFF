@@ -34,6 +34,25 @@ python -m app.web.server
 
 Default login: admin / admin123
 
+## Build Windows Installer
+Install the application dependencies and PyInstaller build dependency:
+```powershell
+pip install -r requirements.txt
+pip install -r requirements-build.txt
+```
+
+To produce standalone executables:
+```powershell
+.\scripts\build_installer.ps1 -SkipInstaller
+```
+
+To produce `installer\output\ZMFF-Setup.exe`, install Inno Setup 6 and run:
+```powershell
+.\scripts\build_installer.ps1
+```
+
+The installer creates Start Menu shortcuts for the Web UI and CLI. Installed runtime data is stored in `%LOCALAPPDATA%\ZMFF`, so reports, cases, logs, and local database files remain writable outside the install directory.
+
 ## Triage Modes
 - Quick Triage (Recommended): 7-day window, running processes + persistence + common drop locations.
 - Full System Scan: broader file discovery with configurable directories, days, and exclusions.
