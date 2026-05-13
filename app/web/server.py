@@ -4,6 +4,7 @@ import os
 import re
 import secrets
 import threading
+import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -33,6 +34,8 @@ from app.services.cases import CaseService
 
 ROOT = BUNDLED_ROOT
 DEMO_REFERENCE_TARGET = BUNDLED_SAMPLES_DIR / "reference_evidence"
+WEB_HOST = "127.0.0.1"
+WEB_PORT = 8000
 templates = Jinja2Templates(directory=str(BUNDLED_TEMPLATES_DIR))
 
 app = FastAPI(title="ZMFF")
@@ -1065,9 +1068,20 @@ def rules(request: Request):
         },
     )
 
+def _open_browser(url: str) -> None:
+    try:
+        webbrowser.open_new_tab(url)
+    except Exception:
+        pass
+
+
 def main():
     import uvicorn
-    uvicorn.run("app.web.server:app", host="127.0.0.1", port=8000, reload=False)
+    url = f"http://{WEB_HOST}:{WEB_PORT}/"
+    if os.environ.get("ZMFF_NO_BROWSER", "").strip().lower() not in {"1", "true", "yes"}:
+        threading.Timer(1.0, _open_browser, args=(url,)).start()
+    print(f"ZMFF web UI running at {url}")
+    uvicorn.run(app, host=WEB_HOST, port=WEB_PORT, reload=False)
 
 if __name__ == "__main__":
     main()

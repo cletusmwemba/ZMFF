@@ -6,7 +6,15 @@ from pathlib import Path
 
 
 APP_NAME = "ZMFF"
-BUNDLED_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _bundled_root() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
+    return Path(__file__).resolve().parents[2]
+
+
+BUNDLED_ROOT = _bundled_root()
 
 
 def _default_runtime_home() -> Path:
